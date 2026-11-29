@@ -3355,6 +3355,13 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 #viewAll_v2 .rr-tabs .on,#viewAll_v2 .bookPeriodTab.on{border-bottom-color:var(--rc-gs,var(--accent))!important;color:var(--rc-tx)!important}
 #viewAll_v2 .rr-card>h2::before{width:6px!important;height:6px!important;border-radius:1.5px!important;background:var(--rc-gs,var(--accent))!important}
 
+/* B안: 위쪽 제목을 작은 한 줄로 (2026-11-29) */
+.lifeTop{padding-top:10px!important;padding-bottom:4px!important;min-height:0!important;margin-bottom:0!important}
+#lifeTitle{font-size:15px!important;letter-spacing:.06em}
+#lifeTitle *{font-size:12px!important}
+.lifeTop button{transform:scale(.8)}
+.booksHead .booksTitle,.backupHero{display:none!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -16388,6 +16395,16 @@ document.addEventListener('pointerdown',e=>{
   if(b.contains(a))return;
   e.preventDefault();
 },true);
+
+/* 여러 개 입력칸(태그): 빈 칸에서 지우기(←)를 누르면 마지막 것을 지움 */
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t||!t.classList||!t.classList.contains('tplAdd')||t.value!=='')return;
+  if(e.key!=='Backspace'&&e.keyCode!==8)return;
+  const m=(t.getAttribute('oninput')||'').match(/tplFilterChips\((\d+)/);if(!m||typeof tplS==='undefined'||!tplS)return;
+  const i=+m[1],a=tplS.vals[i];if(!Array.isArray(a)||!a.length)return;
+  e.preventDefault();tplMultiDel(i,a.length-1);
+  setTimeout(()=>{const n=[...document.querySelectorAll('.tplAdd')].find(x=>(x.getAttribute('oninput')||'').includes('tplFilterChips('+i+','));n&&n.focus();},30);
+});
 
 </script>
 
