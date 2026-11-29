@@ -3362,6 +3362,8 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .lifeTop button{transform:scale(.8)}
 .booksHead .booksTitle,.backupHero{display:none!important}
 
+.snackQuickBtn.qtRun{box-shadow:inset 0 0 0 1.5px var(--rc-gs)}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -13243,7 +13245,9 @@ const SW_DEFS={
         {id:'check',ic:'star',name:'했는지만',desc:'톡 눌러서 표시해요',ex:'음주 ✓'},
         {id:'numeric',ic:'scale',name:'숫자',desc:'값을 적어요',ex:'몸무게 52.3kg',more:d=>swInline('단위','unit','kg','',false)},
         {id:'meal',ic:'pencil',name:'메모',desc:'짧은 글로 남겨요',ex:'간식: 쿠키 2개'},
-        {id:'mood',ic:'smile',name:'상태',desc:'1~5단계로 고르고 메모도 남겨요',ex:'두통 3단계'}],
+        {id:'mood',ic:'smile',name:'상태',desc:'1~5단계로 고르고 메모도 남겨요',ex:'두통 3단계'},
+        {id:'count',ic:'pulse',name:'횟수',desc:'누를 때마다 +1',ex:'물 마시기 3회'},
+        {id:'time',ic:'timer',name:'시간',desc:'타이머로 재거나 몇 분 했는지 적어요',ex:'산책 25분'}],
         check:d=>{if(!d.type)d.type='check';if(d.type==='numeric'&&!String(d.unit||'').trim()){appAlert('단위를 적어 주세요. (예: kg)');return false;}return true;}})
     ],
     fill:d=>{SW_ORIG.ql('');const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
@@ -16405,6 +16409,243 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();tplMultiDel(i,a.length-1);
   setTimeout(()=>{const n=[...document.querySelectorAll('.tplAdd')].find(x=>(x.getAttribute('oninput')||'').includes('tplFilterChips('+i+','));n&&n.focus();},30);
 });
+
+/* ===== 기록 종류 통일 1단계 (2026-11-29)
+   일상 루틴 · 프리타임에서도 숫자 · 상태 · 프리다이빙 기록을 쓸 수 있게.
+   저장은 퀵로그 방식 그대로(숨은 퀵로그 항목 rl_루틴id)에 하고, 루틴은 '했음'만 따라감 → 기존 기록은 손대지 않음 ===== */
+const LT_TYPES={numeric:'숫자 · 잰 값을 기록',mood:'상태 · 1~5단계와 메모',static:'프리다이빙 · 훈련 타이머와 다이빙 기록'};
+const ltDefId=rid=>'rl_'+rid;
+function ltOf(r){return r&&r.lt&&LT_TYPES[r.lt]?r.lt:'';}
+function ltEnsureDef(r){
+  const lt=ltOf(r);if(!lt)return;
+  const defs=loadOneOffDefinitions(),id=ltDefId(r.id),i=defs.findIndex(d=>d.id===id);
+  const d={...(i>=0?defs[i]:{}),id,icon:r.icon||'',name:r.name,type:lt,unit:lt==='numeric'?String(r.ltUnit||''):'',hidden:true};
+  if(i>=0)defs[i]=d;else defs.push(d);
+  saveOneOffDefinitions(defs);
+  if(lt==='numeric'){try{syncOneOffNumericDefs();}catch(e){}}
+}
+function ltDropDef(rid){
+  const defs=loadOneOffDefinitions(),id=ltDefId(rid);if(!defs.some(d=>d.id===id))return;
+  saveOneOffDefinitions(defs.filter(d=>d.id!==id));try{syncOneOffNumericDefs();}catch(e){}
+}
+/* 그날 기록이 있는지 (퀵로그와 같은 기준) */
+function ltCount(r,k){
+  const lt=ltOf(r),id=ltDefId(r.id);
+  try{
+    if(lt==='static')return {n:stSessions(k).length};
+    if(lt==='numeric'){const v=dailyCareNumericValue(k,id);if(v===null||v===undefined||v===''||!isFinite(Number(v)))return {n:0};return {n:1,t:`${formatDailyCareNumber(v)}${r.ltUnit||''}`};}
+    const a=oneOffLogsOn(k,id);
+    if(!a.length)return {n:0};
+    const x=a[a.length-1].x;return {n:a.length,t:lt==='mood'?(MOOD_LABELS[x.value]||''):''};
+  }catch(e){return {n:0};}
+}
+/* 루틴의 '했음'을 퀵로그 기록에 맞춤 */
+let ltSyncing=false;
+function ltSync(keys){
+  if(ltSyncing)return;ltSyncing=true;
+  try{
+    const rs=loadLifeRoutines().filter(ltOf);if(!rs.length)return;
+    const all=loadLifeLogs();let ch=false;
+    (keys||[lifeLogKey()]).filter(Boolean).forEach(k=>{
+      const arr=Array.isArray(all[k])?all[k]:[];
+      rs.forEach(r=>{
+        const c=ltCount(r,k),i=arr.findIndex(x=>x&&x.routineId===r.id);
+        if(c.n>0){
+          const memo=c.t||'';
+          if(i<0){arr.push({routineId:r.id,completed:true,value:null,duration:null,memo,loggedAt:new Date().toISOString(),linked:true});ch=true;}
+          else if(arr[i].linked&&(arr[i].memo!==memo||!arr[i].completed)){arr[i]={...arr[i],completed:true,memo};ch=true;}
+        }else if(i>=0&&arr[i].linked){arr.splice(i,1);ch=true;}
+      });
+      all[k]=arr;
+    });
+    if(ch)saveLifeLogs(all);
+  }catch(e){}finally{ltSyncing=false;}
+}
+(function(){
+  /* 루틴 편집창: 기록 종류에 숫자 · 상태 · 프리다이빙 추가 */
+  const sel=document.getElementById('rType');
+  if(sel)Object.keys(LT_TYPES).forEach(v=>{if(!sel.querySelector(`option[value="${v}"]`)){const o=document.createElement('option');o.value=v;o.textContent=LT_TYPES[v];sel.appendChild(o);}});
+  const co=document.getElementById('rCountOptions');
+  if(co&&!document.getElementById('rLtUnitWrap')){
+    const w=document.createElement('div');w.id='rLtUnitWrap';w.className='lifeField hide';
+    w.innerHTML='<label>단위 (선택)</label><input id="rLtUnit" maxlength="8" placeholder="예: kg, cm, 분">';
+    co.after(w);
+  }
+  const tf=toggleRoutineTypeFields;toggleRoutineTypeFields=function(){const r=tf.apply(this,arguments);try{document.getElementById('rLtUnitWrap')?.classList.toggle('hide',document.getElementById('rType').value!=='numeric');}catch(e){}return r;};
+  const om=RW_ORIG_OPEN;
+  /* 편집창을 열 때: 숨은 기록 종류를 다시 보여 줌 */
+  const op=openRoutineModal;openRoutineModal=function(id){
+    const r=op.apply(this,arguments);
+    try{const rt=id&&loadLifeRoutines().find(x=>x.id===id);if(rt&&ltOf(rt)){document.getElementById('rType').value=rt.lt;const u=document.getElementById('rLtUnit');if(u)u.value=rt.ltUnit||'';toggleRoutineTypeFields();}}catch(e){}
+    return r;
+  };
+  /* 저장: 숫자·상태·프리다이빙은 '체크' 루틴으로 저장하고 기록 종류를 따로 붙임 */
+  const sv=saveRoutineFromModal;saveRoutineFromModal=function(){
+    const t=document.getElementById('rType'),type=t?t.value:'';
+    const idEl=document.getElementById('rId');
+    if(idEl&&!idEl.value)idEl.value=`life_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+    const id=idEl?idEl.value:'';
+    const unit=(document.getElementById('rLtUnit')?.value||'').trim();
+    const isLt=!!LT_TYPES[type];
+    if(isLt)t.value='check';
+    const r=sv.apply(this,arguments);
+    if(isLt)t.value=type;
+    try{
+      const list=loadLifeRoutines(),i=list.findIndex(x=>x.id===id);
+      if(i>=0){
+        if(isLt){list[i]={...list[i],type:'check',lt:type,ltUnit:type==='numeric'?unit:''};saveLifeRoutines(list);ltEnsureDef(list[i]);ltSync([lifeLogKey()]);renderLifeGuide();}
+        else if(list[i].lt){const n={...list[i]};delete n.lt;delete n.ltUnit;list[i]=n;saveLifeRoutines(list);ltDropDef(id);}
+      }
+    }catch(e){}
+    return r;
+  };
+  /* 루틴을 지우면 숨은 퀵로그 항목도 정리 (기록은 그대로 남음) */
+  const dl=deleteRoutineFromModal;deleteRoutineFromModal=async function(){
+    const id=document.getElementById('rId')?.value;const r=await dl.apply(this,arguments);
+    try{if(id&&!loadLifeRoutines().some(x=>x.id===id))ltDropDef(id);}catch(e){}
+    return r;
+  };
+  /* 누르면: 그 기록 종류의 입력창 */
+  const tap=handleRoutineRowTap;handleRoutineRowTap=function(ev,id){
+    if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button,input,select,textarea,a'))return tap.apply(this,arguments);
+    const r=loadLifeRoutines().find(x=>x.id===id);
+    if(r&&ltOf(r)){ltEnsureDef(r);openOneOffQuick(ltDefId(id));return;}
+    return tap.apply(this,arguments);
+  };
+  const tg=toggleLifeRoutine;toggleLifeRoutine=function(id){
+    const r=loadLifeRoutines().find(x=>x.id===id);
+    if(r&&ltOf(r)){ltEnsureDef(r);openOneOffQuick(ltDefId(id));return;}
+    return tg.apply(this,arguments);
+  };
+  /* 퀵로그 목록·설정에는 숨은 항목(rl_)을 안 보이게 */
+  let hideLinked=0;
+  const ld=loadOneOffDefinitions;loadOneOffDefinitions=function(){const a=ld.apply(this,arguments);return hideLinked?a.filter(d=>!String(d.id).startsWith('rl_')):a;};
+  ['renderOneOffSettings','renderOneOffQuick'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){hideLinked++;try{return f.apply(this,arguments);}finally{hideLinked--;}};});
+  /* 화면을 그릴 때마다 '했음' 맞추기 */
+  const rg=renderLifeGuide;renderLifeGuide=function(){try{ltSync([lifeLogKey(),typeof activeDateKey!=='undefined'?activeDateKey:null]);}catch(e){}return rg.apply(this,arguments);};
+  const so=saveOneOffLogs;saveOneOffLogs=function(){const r=so.apply(this,arguments);setTimeout(()=>{try{ltSync([lifeLogKey(),typeof activeDateKey!=='undefined'?activeDateKey:null]);renderLifeGuide();}catch(e){}},0);return r;};
+  try{const ks=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);ks.push(getLocalDateKey(d));}ltSync(ks);}catch(e){}
+  /* 위젯: 이런 루틴은 체크 대신 기록창(프리다이빙은 앱) */
+  if(typeof lgWidgetData==='function'){
+    const wd=lgWidgetData;lgWidgetData=function(){
+      const d=wd.apply(this,arguments);
+      try{const rs=loadLifeRoutines();(d.blocks||[]).forEach(b=>(b.items||[]).forEach(it=>{const r=rs.find(x=>x.id===it.id);const lt=ltOf(r);if(lt)it.kind=lt==='static'?'app':'input';}));}catch(e){}
+      return d;
+    };
+  }
+})();
+
+/* 루틴 추가 단계 화면에도 숫자 · 상태 · 프리다이빙 */
+(function(){
+  if(typeof RW_TYPES==='undefined')return;
+  [{id:'numeric',ic:'pulse',name:'숫자',desc:'잰 값을 기록',ex:'체중 52.3kg'},
+   {id:'mood',ic:'heart',name:'상태',desc:'1~5단계와 메모',ex:'컨디션 좋음'},
+   {id:'static',ic:'wind',name:'프리다이빙',desc:'훈련 타이머와 다이빙 기록',ex:'CO2 8세트'}].forEach(t=>{if(!RW_TYPES.some(x=>x.id===t.id))RW_TYPES.push(t);});
+})();
+
+/* 숫자 기록·프리다이빙 기록 뒤에도 루틴 '했음' 맞추기 */
+(function(){
+  const run=()=>setTimeout(()=>{try{ltSync([lifeLogKey(),typeof activeDateKey!=='undefined'?activeDateKey:null]);renderLifeGuide();}catch(e){}},0);
+  ['saveCustomDailyCareNumericPopup','clearCustomDailyCareNumericPopup'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);run();return r;};});
+  const rq=renderOneOffQuick;renderOneOffQuick=function(){const r=rq.apply(this,arguments);try{ltSync([lifeLogKey()]);}catch(e){}return r;};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run();});
+})();
+
+/* ===== 기록 종류 통일 1단계 (2) 퀵로그에도 횟수 · 시간 (2026-11-29)
+   저장은 퀵로그 '숫자' 방식 그대로(그날 합계) → 단위만 회/분. 어떤 종류인지는 qlKinds_v1에 따로 ===== */
+const QK_KEY='qlKinds_v1',QT_KEY='qlTimer_v1';
+function qkAll(){try{return JSON.parse(localStorage.getItem(QK_KEY)||'{}')||{};}catch(e){return {};}}
+function qkOf(id){return qkAll()[id]||'';}
+function qkSet(id,k){const a=qkAll();if(k)a[id]=k;else delete a[id];try{localStorage.setItem(QK_KEY,JSON.stringify(a));}catch(e){}}
+function qtGet(){try{const t=JSON.parse(localStorage.getItem(QT_KEY)||'null');return t&&t.id&&t.start?t:null;}catch(e){return null;}}
+function qtSet(t){try{if(t)localStorage.setItem(QT_KEY,JSON.stringify(t));else localStorage.removeItem(QT_KEY);}catch(e){}}
+function qkAdd(id,delta){
+  const k=lifeLogKey(),cur=Number(dailyCareNumericValue(k,id))||0;
+  writeDailyCareMetricValue(k,id,Math.max(0,cur+Number(delta||0)));
+  try{renderOneOffQuick();renderCustomDailyCare();renderDailyCareDashboard();renderLifeGuide();}catch(e){}
+  return Math.max(0,cur+Number(delta||0));
+}
+(function(){
+  const sel=document.getElementById('oneOffEditType');
+  if(sel){
+    [['count','횟수 · 몇 번 했는지 기록'],['time','시간 · 몇 분 했는지 기록 (타이머 가능)']].forEach(([v,t])=>{if(!sel.querySelector(`option[value="${v}"]`)){const o=document.createElement('option');o.value=v;o.textContent=t;const st=sel.querySelector('option[value="static"]');sel.insertBefore(o,st||null);}});
+  }
+  const uf=updateOneOffEditorFields;updateOneOffEditorFields=function(){
+    const r=uf.apply(this,arguments);
+    try{
+      const t=document.getElementById('oneOffEditType')?.value,unit=document.getElementById('oneOffUnitField'),h=document.getElementById('oneOffTypeHint');
+      if(t==='count'){if(unit)unit.hidden=false;if(h)h.textContent='누를 때마다 +1, 그날 합계로 보여요. 단위를 적지 않으면 \'회\'예요.';}
+      if(t==='time'){if(unit)unit.hidden=true;if(h)h.textContent='타이머로 재거나 몇 분 했는지 직접 적어요. 그날 합계로 보여요.';}
+    }catch(e){}
+    return r;
+  };
+  const oe=openOneOffRecordEditor;openOneOffRecordEditor=function(id){
+    const r=oe.apply(this,arguments);
+    try{const k=id&&qkOf(id);if(k){document.getElementById('oneOffEditType').value=k;if(k==='time')document.getElementById('oneOffEditUnit').value='분';updateOneOffEditorFields();}}catch(e){}
+    return r;
+  };
+  const se=saveOneOffRecordEditor;saveOneOffRecordEditor=function(){
+    const t=document.getElementById('oneOffEditType'),u=document.getElementById('oneOffEditUnit');
+    const kind=t?t.value:'',id=document.getElementById('oneOffEditId')?.value||'',name=(document.getElementById('oneOffEditName')?.value||'').trim();
+    const isK=kind==='count'||kind==='time';
+    if(isK){t.value='numeric';if(kind==='time')u.value='분';else if(!u.value.trim())u.value='회';}
+    const before=new Set(loadOneOffDefinitions().map(d=>d.id));
+    const r=se.apply(this,arguments);
+    if(isK){t.value=kind;}
+    try{
+      let did=id;
+      if(!did){const nd=loadOneOffDefinitions().filter(d=>!before.has(d.id)&&d.name===name);did=nd.length?nd[nd.length-1].id:'';}
+      if(did)qkSet(did,isK?kind:'');
+      renderOneOffQuick();
+    }catch(e){}
+    return r;
+  };
+  /* 누르면: 횟수 = +1 / 시간 = 타이머 시작·종료 (직접 입력도 가능) */
+  const oq=openOneOffQuick;openOneOffQuick=function(id){
+    const k=qkOf(id);if(!k)return oq.apply(this,arguments);
+    const d=loadOneOffDefinitions().find(x=>x.id===id);if(!d)return;
+    try{syncOneOffNumericDefs();}catch(e){}
+    const nm=[d.icon&&!/^⟪/.test(d.icon)?d.icon:'',d.name].filter(Boolean).join(' ');
+    const today=Number(dailyCareNumericValue(lifeLogKey(),id))||0;
+    if(k==='count'){
+      showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}${d.unit||'회'}`,[
+        {label:'+1',kind:'primary',run:()=>{const n=qkAdd(id,1);try{appToast(`${d.name} ${formatDailyCareNumber(n)}${d.unit||'회'}`);}catch(e){}}},
+        {label:'직접 고치기',run:()=>openCustomDailyCareNumericPopup(id)},
+        {label:'닫기',run:()=>{}}]);
+      return;
+    }
+    const t=qtGet();
+    if(t&&t.id===id){
+      const min=Math.max(1,Math.round((Date.now()-t.start)/60000));
+      showRoutineActionSheet(`${nm} · ${min}분째 재는 중`,[
+        {label:`종료하고 ${min}분 기록`,kind:'primary',run:()=>{qtSet(null);const n=qkAdd(id,min);try{appToast(`${d.name} 오늘 ${formatDailyCareNumber(n)}분`);}catch(e){}}},
+        {label:'타이머 취소',run:()=>{qtSet(null);renderOneOffQuick();}},
+        {label:'닫기',run:()=>{}}]);
+      return;
+    }
+    const acts=[];
+    if(t&&t.id!==id){const od=loadOneOffDefinitions().find(x=>x.id===t.id);acts.push({label:`${od?od.name:'다른 기록'} 재는 중 · 그대로 두기`,run:()=>{}});}
+    else acts.push({label:'타이머 시작',kind:'primary',run:()=>{qtSet({id,start:Date.now()});renderOneOffQuick();try{appToast(`${d.name} 타이머를 시작했어요`);}catch(e){}}});
+    acts.push({label:'몇 분 했는지 적기',run:()=>openCustomDailyCareNumericPopup(id)});
+    acts.push({label:'닫기',run:()=>{}});
+    showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}분`,acts);
+  };
+  /* 재는 중이면 버튼에 표시 */
+  const rq=renderOneOffQuick;renderOneOffQuick=function(){
+    const r=rq.apply(this,arguments);
+    try{
+      const t=qtGet();
+      document.querySelectorAll('#oneOffQuickRow .snackQuickBtn').forEach(b=>{
+        const m=/openOneOffQuick\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
+        b.classList.toggle('qtRun',!!(t&&t.id===m[1]));
+        b.querySelector('.qtTag')?.remove();
+        if(t&&t.id===m[1])b.insertAdjacentHTML('beforeend','<span class="qMeta qtTag">재는 중</span>');
+      });
+    }catch(e){}
+    return r;
+  };
+  try{renderOneOffQuick();}catch(e){}
+})();
 
 </script>
 
