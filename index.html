@@ -17505,6 +17505,41 @@ document.addEventListener('click',e=>{
   try{if(typeof MENU_COACH==='object'){MENU_COACH.hobby=[{sel:()=>document.querySelector('#viewHobby .hbChips')||document.getElementById('viewHobby'),t:'취미',p:'FREE TIME · QUICK LOG 기록을 취미별로 모아 봐요. ⋯ 에서 함께 모을 기록과 모아볼 기준을 고를 수 있어요.'}];}}catch(e){}
 })();
 
+/* 캘린더 검색: QUICK LOG (프리다이빙 세션 포함) · 데일리케어 메모도 찾기 */
+(function(){
+  function qlHits(k,q){
+    const out=[];
+    try{
+      const D=loadOneOffDefinitions(),O=loadOneOffLogs(),a=Array.isArray(O[k])?O[k]:[];
+      a.forEach(x=>{
+        if(!x)return;const d=D.find(z=>z.id===x.defId);if(String(x.defId||'').startsWith('rl_'))return;
+        let name=d?String(d.name||''):'';if(String(x.defId||'').startsWith('dm_')){try{name=(dailyCareDef(String(x.defId).slice(3))||{}).name||name;}catch(e){}}
+        let t='';try{t=oneOffLogText(x,d)||'';}catch(e){}
+        if((name+' '+t).toLowerCase().includes(q))items(out,name,t,q);
+      });
+      D.filter(z=>z.type==='numeric'&&String(z.name||'').toLowerCase().includes(q)).forEach(z=>{try{const v=Number(dailyCareNumericValue(k,z.id))||0;if(v>0)items(out,z.name,typeof formatDailyCareNumber==='function'?formatDailyCareNumber(v)+(z.unit?z.unit:''):String(v),q);}catch(e){}});
+      const sd=D.find(z=>z.type==='static');
+      let S={};try{S=JSON.parse(localStorage.getItem(ST_LOG_KEY)||'{}')||{};}catch(e){}
+      (Array.isArray(S[k])?S[k]:[]).forEach(s=>{let t='';try{t=stSessionLine(s)||'';}catch(e){}const name=sd?String(sd.name||''):'';if(t&&(name+' '+t).toLowerCase().includes(q))items(out,name,t,q);});
+    }catch(e){}
+    return out;
+  }
+  function items(out,name,t,q){out.push((name?escapeLife(name)+' · ':'')+calHitMark(String(t).replace(/\s+/g,' '),q));}
+  const dm=calendarDateMatchesText;
+  calendarDateMatchesText=function(k,q){if(dm.apply(this,arguments))return true;const s=String(q||'').trim().toLowerCase();return !!s&&qlHits(k,s).length>0;};
+  const h=calendarSearchHits;
+  calendarSearchHits=function(raw){
+    const q=String(raw||'').trim().toLowerCase();const res=h.apply(this,arguments);if(!q)return res;
+    const map=new Map(res.map(r=>[r.k,r]));
+    const keys=new Set();try{Object.keys(loadOneOffLogs()).forEach(k=>keys.add(k));}catch(e){}
+    try{Object.keys(JSON.parse(localStorage.getItem(ST_LOG_KEY)||'{}')||{}).forEach(k=>keys.add(k));}catch(e){}
+    try{if(loadOneOffDefinitions().some(z=>z.type==='numeric'&&String(z.name||'').toLowerCase().includes(q)))for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^\d{4}-\d{2}-\d{2}$/.test(k))keys.add(k);}}catch(e){}
+    keys.forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;const it=qlHits(k,q);if(!it.length)return;
+      const r=map.get(k);if(r){r.items=r.items.filter(x=>x!=='루틴 기록');it.forEach(x=>{if(!r.items.includes(x))r.items.push(x);});}else map.set(k,{k,items:it});});
+    return [...map.values()].sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
+  };
+})();
+
 </script>
 
 
