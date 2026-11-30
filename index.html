@@ -3480,6 +3480,11 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .hbCard .routineInputActions{grid-template-columns:auto 1fr 1fr;position:sticky;bottom:-1px;background:inherit;padding-top:8px}
 .hbCard .routineInputActions .hbDel{border:0!important;background:transparent!important;color:#c4554d;padding:0 8px}
 
+/* 수치 입력 창: 버튼 셋이어도 창 안에 */
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:not(.hide){flex:1 1 0!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:is(.lifeSave,.dailyCarePopupSave){flex:1.4 1 0!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheet{box-sizing:border-box}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
