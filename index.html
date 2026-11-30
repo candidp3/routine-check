@@ -3485,6 +3485,36 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 :is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:is(.lifeSave,.dailyCarePopupSave){flex:1.4 1 0!important}
 :is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheet{box-sizing:border-box}
 
+
+/* HOBBY 감상 */
+.hbWf{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;scrollbar-width:none}
+.hbWf::-webkit-scrollbar{display:none}
+.hbWf button{flex:none;border:0;background:var(--rc-soft);color:var(--rc-tx2);border-radius:99px;padding:6px 11px;font:inherit;font-size:var(--fs-1)}
+.hbWf button.on{background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));font-weight:600}
+.hbWks{display:flex;flex-direction:column}
+.hbWk{display:flex;gap:10px;align-items:center;border:0;background:transparent;text-align:left;font:inherit;color:var(--rc-tx);padding:11px 2px;border-bottom:1px solid var(--rc-line2,var(--rc-line))}
+.hbWk .a{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hbWk .a b{font-size:var(--fs-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbWk .a small{font-size:var(--fs-1);color:var(--rc-tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbWk .z{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hbWk .z small{font-size:11px;color:var(--rc-tx2)}
+.hbWk .st{font-style:normal;font-size:11px;border-radius:99px;padding:2px 8px;background:var(--rc-soft);color:var(--rc-tx2)}
+.hbWk .st:not(.auto){background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx))}
+.stars{color:#E7A93B;font-size:12px;letter-spacing:-1px}.stars i{font-style:normal;color:var(--rc-line)}
+.hbStc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hbStc button{flex:1;min-width:0;border:1px solid var(--rc-line);background:var(--rc-card);color:var(--rc-tx);border-radius:12px;padding:8px 6px;font:inherit;font-size:var(--fs-1)}
+.hbStc button.on{border-color:var(--rc-g);background:var(--rc-gs);font-weight:600}
+.hbGrpPick{margin:4px 0 6px}.hbGrpPick button{display:flex;flex-direction:column;gap:2px;padding:10px 6px;font-size:var(--fs-2)}
+.hbGrpPick small{font-size:11px;color:var(--rc-tx2);font-weight:400}
+.hbStar{display:flex;gap:4px;margin-top:4px}
+.hbStar button{border:0;background:transparent;font-size:26px;line-height:1;color:var(--rc-line);padding:2px}
+.hbStar button.on{color:#E7A93B}
+.hbWkRows{max-height:160px;overflow:auto;background:var(--rc-soft);border-radius:12px;padding:4px 10px;margin-top:6px}
+.hbWkRow{display:flex;gap:10px;font-size:var(--fs-1);padding:6px 0}.hbWkRow span{flex:none;width:64px;color:var(--rc-tx2)}
+.hbTpl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-1);color:var(--rc-tx2);margin-top:10px}
+.hbTpl button{flex:none;border:0;background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));border-radius:99px;padding:6px 10px;font:inherit;font-size:var(--fs-1)}
+.hbF>span{width:auto!important;min-width:44px}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -17221,7 +17251,7 @@ document.addEventListener('click',e=>{
 /* 고른 그래프 칩이 보이게 가로 위치 맞추기 */
 (function(){const rd=renderRecordDashboard;renderRecordDashboard=function(){const r=rd.apply(this,arguments);try{document.querySelectorAll('.rr-metric-chips').forEach(w=>{const on=w.querySelector('.on');if(on)w.scrollLeft=Math.max(0,on.offsetLeft-w.clientWidth/2+on.offsetWidth/2);});}catch(e){}return r;};})();
 
-/* ===== HOBBY (2026-11-30): 취미별로 모아보기 — BOOKS 자리
+/* ===== HOBBY (2026-11-30, 12-01 감상·활동): 취미별로 모아보기 — BOOKS 자리
    취미 = FREE TIME 활동 · QUICK LOG 항목 · 책 목록을 묶는 이름 (기록 저장은 그대로, 읽기만 함)
    기록은 TODAY와 같은 기록창으로만 ===== */
 (function(){
@@ -17233,6 +17263,22 @@ document.addEventListener('click',e=>{
   const qls=()=>loadOneOffDefinitions().filter(x=>!String(x.id).startsWith('rl_')&&!String(x.id).startsWith('dm_'));
   const isRead=r=>r.id==='free_read'||String(r.name||'').trim()==='독서';
   const hasBooks=()=>{try{return loadBooks().length>0;}catch(e){return false;}};
+  /* 감상(작품) · 활동(장소·기록) */
+  const WK_KEY='hobbyWorks_v1',WATCH_RE=/독서|책|웹툰|영화|시리즈|드라마|애니|만화|웹소설/;
+  const ST=['보고 싶어','보는 중','다 봄','쉬는 중'];
+  const BK_ST={'읽고싶어':'보고 싶어','읽고있어':'보는 중','완독':'다 봄'};
+  const groupOf=h=>h.group||(h.books||WATCH_RE.test(h.name||'')?'watch':'act');
+  const SHOW_DEF={where:true,by:true,star:true,status:true,memo:false};
+  const showOf=h=>Object.assign({},SHOW_DEF,h.show||{});
+  function wkAll(){try{return JSON.parse(localStorage.getItem(WK_KEY)||'{}')||{};}catch(e){return {};}}
+  function wkSave(v){try{localStorage.setItem(WK_KEY,JSON.stringify(v));}catch(e){}}
+  const norm=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const starN=r=>{const m=String(r||'').match(/★/g);return m?m.length:(Number(r)||0);};
+  const lab=f=>String(f&&f.label||'').trim();
+  const TPL_STD={
+    watch:{fields:[{type:'pick',label:'어디서'},{type:'bar'},{type:'text',label:'제목'},{type:'bar'},{type:'text',label:'작가·감독'},{type:'bar'},{type:'text',label:'메모'}]},
+    act:{fields:[{type:'text',label:'활동 이름'},{type:'bar'},{type:'pick',label:'장소'},{type:'time',label:'시간'},{type:'bar'},{type:'text',label:'메모'}]}
+  };
   function raw(){try{const v=JSON.parse(localStorage.getItem(HK)||'null');return v&&Array.isArray(v.list)?v:null;}catch(e){return null;}}
   function save(v){try{localStorage.setItem(HK,JSON.stringify(v));}catch(e){}}
   /* 새로 생긴 FREE TIME 활동은 취미로 자동 추가 (한 번 본 활동은 다시 넣지 않음) */
@@ -17329,6 +17375,39 @@ document.addEventListener('click',e=>{
     return [...map.values()].sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.days.size-a.days.size);
   }
 
+  /* ---------- 감상: 작품 모으기 ---------- */
+  function titleKey(h,t){
+    const ls=t.fields.map(lab);
+    if(h.col&&!h.col.startsWith('__')&&ls.includes(h.col))return h.col;
+    for(const n of ['제목','작품','세부 내용'])if(ls.includes(n))return n;
+    const f=t.fields.find(f=>f.type==='text');return f?lab(f):'';
+  }
+  function works(h){
+    const W=wkAll()[h.id]||{},out=new Map(),byBook=new Map();
+    const get=title=>{const k=norm(title);let w=out.get(k);if(!w){const s=W[k]||{};w={k,title:s.title||String(title).trim(),by:s.by||'',where:s.where||'',status:s.status||'',star:s.star||0,memo:s.memo||'',rows:[],days:new Set(),last:'',auto:false};out.set(k,w);}return w;};
+    const es=entries(h);
+    es.forEach(e=>{
+      if(!e.rid)return;const t=tplGet(e.rid);if(!t)return;
+      let v={};try{v=tplParse(t,e.text);}catch(x){}
+      const tk=titleKey(h,t),ti=t.fields.findIndex(f=>lab(f)===tk);if(ti<0)return;
+      const val=names=>{const i=t.fields.findIndex(f=>names.includes(lab(f)));if(i<0)return '';const x=v[i];return Array.isArray(x)?x.join(' · '):String(x||'').trim();};
+      const wh=val(['어디서','보는 곳','플랫폼']),by=val(['작가·감독','작가','감독','작가/감독']);
+      (Array.isArray(v[ti])?v[ti]:[v[ti]]).map(x=>String(x||'').trim()).filter(Boolean).forEach(x=>{
+        const w=get(x);w.rows.push(e);w.days.add(e.k);if(e.k>w.last)w.last=e.k;if(!w.where&&wh)w.where=wh;if(!w.by&&by)w.by=by;
+      });
+    });
+    if(h.books){try{loadBooks().forEach(b=>{if(!b||!b.title)return;const w=get(b.title),s=W[w.k]||{};w.book=b.id;byBook.set(b.id,w);
+      if(!s.by&&!w.by)w.by=b.author||'';if(!s.where&&!w.where)w.where=b.source||b.format||'';if(!s.status)w.status=BK_ST[b.status]||w.status;if(!s.star&&!w.star)w.star=starN(b.rating);
+      if(b.finishDate&&b.finishDate>w.last)w.last=b.finishDate;});}catch(e){}
+      es.forEach(e=>{if(!e.book)return;const w=byBook.get(e.book);if(!w)return;w.rows.push(e);w.days.add(e.k);if(e.k>w.last)w.last=e.k;});
+    }
+    Object.keys(W).forEach(k=>{if(!out.has(k)&&W[k]&&W[k].title)get(W[k].title);});
+    out.forEach(w=>{if(!w.status&&w.last&&dayDiff(w.last)<14){w.status='보는 중';w.auto=true;}});
+    const ord={'보는 중':0,'':1,'다 봄':2,'쉬는 중':3,'보고 싶어':4};
+    return [...out.values()].sort((a,b)=>(ord[a.status]-ord[b.status])||(a.last<b.last?1:a.last>b.last?-1:0)||a.title.localeCompare(b.title));
+  }
+  const stars=n=>n?'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i>':'';
+
   /* ---------- 최고 기록 ---------- */
   function best(h,es){
     const out=[];
@@ -17359,7 +17438,7 @@ document.addEventListener('click',e=>{
   function parkBooks(){
     const b=document.getElementById('viewBooks'),v=document.getElementById('viewHobby');if(!b||!v)return;
     if(b.parentNode!==v.parentNode){v.parentNode.insertBefore(b,v);}
-    b.classList.remove('hbEmbed');b.classList.add('hide');
+    b.classList.remove('hbEmbed');b.classList.add('hide');b.style.display='';
   }
   function md(k){const d=parseDateKeyLocal(k);return `${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})`;}
   function md2(k){const d=parseDateKeyLocal(k);return `${d.getMonth()+1}/${d.getDate()}`;}
@@ -17393,12 +17472,8 @@ document.addEventListener('click',e=>{
     v.innerHTML=`<div class="booksHead"><div><div class="booksTitle">HOBBY</div><div class="booksSub">취미별로 모아보기</div></div></div><div class="hbChips">${chips}</div>${sum}${tabs}<div class="hbBody">${body}</div>`;
     if(S.tab==='col'){
       const box=v.querySelector('.hbBody');
-      if(h.books){
-        const b=document.getElementById('viewBooks');
-        if(b){box.appendChild(b);b.classList.add('hbEmbed');b.classList.remove('hide');try{renderBooks();}catch(e){}}
-        return;
-      }
       parkBooks();
+      if(groupOf(h)==='watch'){renderWorks(box,h);return;}
       const key=colKey(h);
       if(!key){box.innerHTML=`<div class="hbNone">무엇을 모아볼지 고르면 여기에 모여요.<button type="button" onclick="hbEdit('${h.id}')">모아볼 기준 고르기</button></div>`;return;}
       const g=collect(h,key);
@@ -17409,7 +17484,62 @@ document.addEventListener('click',e=>{
       box._groups=g;
     }else parkBooks();
   };
-  window.hbPick=function(id){S.sel=id;S.n=40;S.open=null;window.scrollTo(0,0);hbRender();};
+  function renderWorks(box,h){
+    const all=works(h),sh=showOf(h),f=S.wf||'';
+    const cnt=st=>all.filter(w=>w.status===st).length;
+    const list=f?all.filter(w=>w.status===f):all;
+    const chips=`<div class="hbWf"><button type="button" class="${f?'':'on'}" onclick="hbWf('')">전체 ${all.length}</button>${ST.map(st=>`<button type="button" class="${f===st?'on':''}" onclick="hbWf('${st}')">${st} ${cnt(st)}</button>`).join('')}</div>`;
+    const rows=list.map((w,i)=>{
+      const sub=[sh.by&&w.by,sh.where&&w.where].filter(Boolean).map(esc).join(' · ');
+      const meta=w.days.size?`${w.days.size}일 · ${md2(w.last)}`:'';
+      return `<button type="button" class="hbWk" data-i="${i}" onclick="hbWork(this)"><span class="a"><b>${esc(w.title)}</b>${sub?`<small>${sub}</small>`:''}${sh.memo&&w.memo?`<small class="mm">${esc(w.memo)}</small>`:''}</span><span class="z">${sh.status&&w.status?`<em class="st${w.auto?' auto':''}">${w.status}</em>`:''}${sh.star&&w.star?`<span class="stars">${stars(w.star)}</span>`:''}${meta?`<small>${meta}</small>`:''}</span></button>`;
+    }).join('');
+    box.innerHTML=chips+(list.length?`<div class="hbWks">${rows}</div>`:`<div class="hbNone">${f?`'${f}' 작품이 없어요.`:'기록에 제목을 적으면 작품별로 모여요.'}</div>`)+`<button type="button" class="hbMoreBtn" onclick="hbWorkNew('${h.id}')">+ ${h.books?'책':'작품'} 추가</button>`;
+    box._works=list;
+  }
+  window.hbWf=function(f){S.wf=f;const y=window.scrollY;hbRender();window.scrollTo(0,y);};
+  let WE=null;
+  window.hbWork=function(btn){const box=btn.closest('.hbBody'),w=box&&box._works&&box._works[Number(btn.dataset.i)];if(w)workSheet(S.sel,w);};
+  window.hbWorkNew=function(id){
+    const h=getH(id);if(!h)return;
+    if(h.books){const b=document.getElementById('viewBooks');if(b){b.classList.remove('hide');b.style.display='none';}try{openBookModal();}catch(e){}return;}
+    workSheet(id,{k:'',title:'',by:'',where:'',status:'보고 싶어',star:0,memo:'',rows:[],days:new Set(),last:''});
+  };
+  function workSheet(hid,w){
+    WE={hid,k:w.k,title:w.title,by:w.by,where:w.where,status:w.auto?'':w.status,star:w.star||0,memo:w.memo||'',book:w.book||null};
+    let s=document.getElementById('hbSheet');
+    if(!s){s=document.createElement('div');s.id='hbSheet';s.className='routineActionOverlay hide';s.onclick=e=>{if(e.target===s)hbClose();};document.body.appendChild(s);}
+    const rows=(w.rows||[]).slice(0,30).map(e=>`<div class="hbWkRow"><span>${md(e.k)}</span>${esc(e.text)}</div>`).join('');
+    s.innerHTML=`<div class="routineInputCard hbCard" role="dialog" aria-modal="true">
+      <div class="routineActionTitle">${w.k?'작품':'작품 추가'}</div>
+      <div class="hbF"><span>제목</span><input type="text" value="${esc(WE.title)}" oninput="hbWE('title',this.value)" ${w.book?'readonly':''}></div>
+      <div class="hbF"><span>작가·감독</span><input type="text" value="${esc(WE.by)}" oninput="hbWE('by',this.value)"></div>
+      <div class="hbF"><span>어디서</span><input type="text" value="${esc(WE.where)}" oninput="hbWE('where',this.value)"></div>
+      <div class="hbSec">상태</div><div class="hbStc">${ST.map(st=>`<button type="button" class="${(WE.status||(w.auto?w.status:''))===st?'on':''}" onclick="hbWE('status','${st}',this)">${st}</button>`).join('')}</div>
+      <div class="hbSec">별점</div><div class="hbStar">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=WE.star?'on':''}" onclick="hbWE('star',${n},this)">★</button>`).join('')}</div>
+      <div class="hbF"><span>메모</span><input type="text" value="${esc(WE.memo)}" oninput="hbWE('memo',this.value)" placeholder="한 줄 메모"></div>
+      ${rows?`<div class="hbSec">기록 ${w.days.size}일</div><div class="hbWkRows">${rows}</div>`:''}
+      ${w.book?`<button type="button" class="hbLink" onclick="hbBookInfo('${w.book}')">책 정보 열기 ›</button>`:''}
+      <div class="routineInputActions">${w.k&&!w.book&&!(w.rows||[]).length?`<button type="button" class="hbDel" onclick="hbWorkDel()">지우기</button>`:'<span></span>'}<button type="button" onclick="hbClose()">취소</button><button type="button" class="primary" onclick="hbWorkSave()">저장</button></div>
+    </div>`;
+    s.classList.remove('hide');
+  }
+  window.hbWE=function(k,v,btn){if(!WE)return;
+    if(k==='star'){WE.star=WE.star===v?0:v;btn.parentNode.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i<WE.star));return;}
+    if(k==='status'){WE.status=WE.status===v?'':v;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===WE.status));return;}
+    WE[k]=v;};
+  window.hbBookInfo=function(id){const b=document.getElementById('viewBooks');if(b){b.classList.remove('hide');b.style.display='none';}hbClose();try{openBookModal(id);}catch(e){}};
+  window.hbWorkSave=function(){
+    if(!WE)return;const title=String(WE.title||'').trim();if(!title){appAlert('제목을 적어 주세요.');return;}
+    const all=wkAll(),m=all[WE.hid]=all[WE.hid]||{},k=norm(title);
+    if(WE.k&&WE.k!==k&&m[WE.k])delete m[WE.k];
+    m[k]={title,by:String(WE.by||'').trim(),where:String(WE.where||'').trim(),status:WE.status||'',star:WE.star||0,memo:String(WE.memo||'').trim()};
+    wkSave(all);
+    if(WE.book){try{const B=loadBooks(),b=B.find(x=>x.id===WE.book);if(b){b.rating=WE.star?'★'.repeat(WE.star):'';saveBooks(B);}}catch(e){}}
+    hbClose();const y=window.scrollY;hbRender();window.scrollTo(0,y);
+  };
+  window.hbWorkDel=function(){if(!WE)return;const all=wkAll();if(all[WE.hid])delete all[WE.hid][WE.k];wkSave(all);hbClose();hbRender();};
+  window.hbPick=function(id){S.sel=id;S.wf='';S.n=40;S.open=null;window.scrollTo(0,0);hbRender();};
   window.hbMore=function(){S.more=!S.more;hbRender();};
   window.hbTab=function(t){S.tab=t;S.open=null;hbRender();};
   window.hbMoreRows=function(){S.n+=40;hbRender();};
@@ -17422,7 +17552,7 @@ document.addEventListener('click',e=>{
     const R=loadLifeRoutines(),D=qls(),acts=[];
     (h.ft||[]).forEach(rid=>{const r=R.find(x=>x.id===rid&&x.enabled!==false);if(r)acts.push({label:r.name,run:()=>setTimeout(()=>{try{handleRoutineRowTap(null,r.id);}catch(e){}},60)});});
     (h.ql||[]).forEach(q=>{const d=D.find(x=>x.id===q);if(d)acts.push({label:d.name,run:()=>setTimeout(()=>{try{openOneOffQuick(d.id);}catch(e){}},60)});});
-    if(h.books)acts.push({label:'책 목록',run:()=>{S.tab='col';hbRender();}});
+    if(h.books)acts.push({label:'책 추가',run:()=>hbWorkNew(h.id)});
     if(!acts.length){hbEdit(id);return;}
     if(acts.length===1){acts[0].run();return;}
     showRoutineActionSheet(h.name+' 기록',acts);
@@ -17443,11 +17573,18 @@ document.addEventListener('click',e=>{
     if(!s){s=document.createElement('div');s.id='hbSheet';s.className='routineActionOverlay hide';s.onclick=e=>{if(e.target===s)hbClose();};document.body.appendChild(s);}
     const v=load(),owner=rid=>v.list.find(x=>x.id!==h.id&&(x.ft||[]).includes(rid));
     const qowner=q=>v.list.find(x=>x.id!==h.id&&(x.ql||[]).includes(q));
-    const opts=colOptions(E),key=colKey(E);
+    const opts=colOptions(E),key=colKey(E),grp=groupOf(E),sh=showOf(E);
+    const R0=loadLifeRoutines();
+    const tplRows=E.ft.map(rid=>{const r=R0.find(x=>x.id===rid);if(!r)return '';const t=tplGet(rid);
+      if(!t)return `<div class="hbTpl"><span>${esc(r.name)}: 기록 틀 없음</span><button type="button" onclick="hbTplMake('${rid}')">${grp==='watch'?'감상':'활동'} 기록 틀 만들기</button></div>`;
+      if(grp==='watch'){const ls=t.fields.map(lab),miss=['작가·감독','메모'].filter(n=>!ls.includes(n)&&!(n==='작가·감독'&&(ls.includes('작가')||ls.includes('감독'))));
+        if(miss.length)return `<div class="hbTpl"><span>${esc(r.name)}: ${miss.join(', ')} 칸 없음</span><button type="button" onclick="hbTplAdd('${rid}')">칸 더하기</button></div>`;}
+      return '';}).join('');
     const ftRows=fts().map(r=>{const o=owner(r.id);return `<label class="hbCk"><input type="checkbox" ${E.ft.includes(r.id)?'checked':''} onchange="hbSet('ft','${r.id}',this.checked)"><span>${esc(r.name)}${o&&o.name!==r.name?`<small>${esc(o.name)}</small>`:''}</span></label>`;}).join('');
     const qlRows=qls().map(d=>{const o=qowner(d.id);return `<label class="hbCk"><input type="checkbox" ${E.ql.includes(d.id)?'checked':''} onchange="hbSet('ql','${d.id}',this.checked)"><span>${esc(d.name)}${o&&o.name!==d.name?`<small>${esc(o.name)}</small>`:''}</span></label>`;}).join('');
     s.innerHTML=`<div class="routineInputCard hbCard" role="dialog" aria-modal="true">
       <div class="routineActionTitle">취미 설정</div>
+      <div class="hbStc hbGrpPick"><button type="button" class="${grp==='watch'?'on':''}" onclick="hbSetV('group','watch')">감상<small>책 · 웹툰 · 영화 · 시리즈</small></button><button type="button" class="${grp==='act'?'on':''}" onclick="hbSetV('group','act')">활동<small>운동 · 게임 · 뜨개 · 여행</small></button></div>
       <div class="hbF"><span>이름</span><input type="text" value="${esc(E.name)}" oninput="hbName(this.value)" maxlength="20"></div>
       <label class="hbTg"><span>맨 앞에 고정</span><input type="checkbox" ${E.pin?'checked':''} onchange="hbSetV('pin',this.checked)"></label>
       <div class="hbSec">함께 모을 기록</div>
@@ -17455,15 +17592,25 @@ document.addEventListener('click',e=>{
       ${qlRows?`<div class="hbGrp">QUICK LOG</div>${qlRows}`:''}
       ${hasBooks()||E.books?`<label class="hbTg"><span>책 목록</span><input type="checkbox" ${E.books?'checked':''} onchange="hbSetV('books',this.checked)"></label>`:''}
       <div class="hbSec">모아보기</div>
-      ${E.books?`<div class="hbHint">책 목록이 모아보기에 보여요.</div>`:`<div class="hbF"><span>기준</span><select onchange="hbSetV('col',this.value)"><option value="__none" ${!key?'selected':''}>고르지 않음</option>${opts.map(o=>`<option value="${esc(o)}" ${key===o?'selected':''}>${esc(o)}</option>`).join('')}<option value="__text" ${key==='__text'?'selected':''}>기록 내용 그대로</option></select></div>
-      ${opts.length?'':`<div class="hbHint">기록 틀(자세히 쓰기)에 칸을 만들면 칸별로 모을 수 있어요.</div>`}`}
-      <label class="hbTg"><span>최고 기록 보기</span><input type="checkbox" ${E.best!==false?'checked':''} onchange="hbSetV('best',this.checked)"></label>
+      ${grp==='watch'?`<div class="hbF"><span>작품 이름</span><select onchange="hbSetV('col',this.value)"><option value="" ${!E.col||String(E.col).startsWith('__')?'selected':''}>자동</option>${opts.map(o=>`<option value="${esc(o)}" ${E.col===o?'selected':''}>${esc(o)} 칸</option>`).join('')}</select></div>
+      <div class="hbGrp">보여줄 항목</div>
+      ${[['where','어디서'],['by','작가·감독'],['star','별점'],['status','상태'],['memo','메모']].map(([k,l])=>`<label class="hbCk"><input type="checkbox" ${sh[k]?'checked':''} onchange="hbShow('${k}',this.checked)"><span>${l}</span></label>`).join('')}`
+      :`<div class="hbF"><span>기준</span><select onchange="hbSetV('col',this.value)"><option value="__none" ${!key?'selected':''}>고르지 않음</option>${opts.map(o=>`<option value="${esc(o)}" ${key===o?'selected':''}>${esc(o)}</option>`).join('')}<option value="__text" ${key==='__text'?'selected':''}>기록 내용 그대로</option></select></div>
+      <label class="hbTg"><span>최고 기록 보기</span><input type="checkbox" ${E.best!==false?'checked':''} onchange="hbSetV('best',this.checked)"></label>`}
+      ${tplRows}
       <div class="routineInputActions"><button type="button" class="hbDel" onclick="hbDel()">취미 지우기</button><button type="button" onclick="hbClose()">취소</button><button type="button" class="primary" onclick="hbSave()">저장</button></div>
     </div>`;
     s.classList.remove('hide');
   };
   window.hbName=v=>{if(E)E.name=v;};
-  window.hbSetV=function(k,val){if(!E)return;E[k]=val;if(k==='books')hbEditDraw(E);};
+  window.hbShow=function(k,on){if(!E)return;E.show=Object.assign({},showOf(E),{[k]:on});};
+  /* 기록 틀: 없으면 만들고, 감상에 빠진 칸은 뒤에 따로 더함 (지난 기록은 그대로 읽혀요) */
+  window.hbTplMake=function(rid){if(!E)return;if(!tplGet(rid))tplSet(rid,JSON.parse(JSON.stringify(TPL_STD[groupOf(E)])));hbEditDraw(E);appToast&&appToast('기록 틀을 만들었어요');};
+  window.hbTplAdd=function(rid){if(!E)return;const t=tplGet(rid);if(!t)return;const ls=t.fields.map(lab);
+    if(!ls.includes('작가·감독')&&!ls.includes('작가')&&!ls.includes('감독'))t.fields.push({type:'bar'},{type:'text',label:'작가·감독'});
+    if(!ls.includes('메모'))t.fields.push({type:'bar'},{type:'text',label:'메모'});
+    tplSet(rid,t);hbEditDraw(E);try{appToast('칸을 더했어요');}catch(e){}};
+  window.hbSetV=function(k,val){if(!E)return;E[k]=val;if(k==='books'||k==='group'){if(k==='group')E.col=null;hbEditDraw(E);}};
   window.hbSet=function(k,id,on){if(!E)return;const a=E[k]=E[k]||[];const i=a.indexOf(id);if(on&&i<0)a.push(id);if(!on&&i>=0)a.splice(i,1);if(k==='ft')hbEditDraw(E);};
   function hbEditDraw(d){const c=document.querySelector('#hbSheet .hbCard'),y=c?c.scrollTop:0;hbEdit(d.id,d);const c2=document.querySelector('#hbSheet .hbCard');if(c2)c2.scrollTop=y;}
   window.hbClose=function(){document.getElementById('hbSheet')?.classList.add('hide');E=null;};
