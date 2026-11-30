@@ -3408,6 +3408,19 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 #dailyCareItemModal.dcSpDurmin .dailyCareDurationChecks{display:none!important}
 #dailyCareItemModal:is(.dcSpCheck,.dcSpMemo,.dcSpMood) .ufQuick{display:none!important}
 
+.rmTpl{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;border:0;background:var(--rc-card,#fff);border-radius:16px;padding:13px 14px;text-align:left;font:inherit;color:var(--rc-tx)}
+.rmCompact .rmTpl{background:var(--rc-soft)}
+.rmTpl span{flex:1;display:flex;flex-direction:column}.rmTpl b{font-size:15px}.rmTpl small{font-size:12.5px;color:var(--rc-tx2)}
+.rmSw{width:42px;height:25px;border-radius:13px;background:var(--rc-line2,#d6dcd9);position:relative;flex:none}
+.rmSw::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .15s}
+.rmTpl.on .rmSw{background:var(--rc-gs)}.rmTpl.on .rmSw::after{left:20px}
+#pjvBody .pjvRow{cursor:pointer}
+.pjtDue{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--rc-tx2)}
+.pjtDue input{flex:1}
+.pjTaskCard .routineInputText{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;color:var(--rc-tx)}
+.pjtBtns{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:7px}.pjtBtns button{width:100%;min-height:44px}
+.pjtBtns .pjtDel{color:#c0504d!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -17010,6 +17023,90 @@ function dcCheckToggle(id){
     return nx.apply(this,arguments);
   };
 })();
+
+/* ===== 자세히 쓰기: 체크·숫자·시간 루틴도 기록한 뒤 기록 틀(메모)을 이어서 적기 (2026-11-30) ===== */
+function rtTplOpen(id){
+  const r=loadLifeRoutines().find(x=>x.id===id);if(!r||!r.tpl)return;
+  setTimeout(()=>{try{openRoutineInputSheet({mode:'free',id,title:r.name,hint:'',value:((loadLifeLogs()[lifeLogKey()]||[]).find(l=>l&&l.routineId===id)||{}).memo||''});}catch(e){}},250);
+}
+(function(){
+  /* 고르기 화면에 '자세히 쓰기' 스위치 (루틴 · 프리타임, 메모가 아닐 때) */
+  const html=rmHtml;rmHtml=function(){
+    let h=html.apply(this,arguments);
+    if(RMS&&RMS.cat==='rt'&&RMS.m!=='memo'&&RMS.tplGet)h+=`<button type="button" class="rmTpl${RMS.tplGet()?' on':''}" onclick="rmTplToggle()"><span><b>자세히 쓰기</b><small>기록 틀로 내용도 함께</small></span><i class="rmSw"></i></button>`;
+    return h;
+  };
+  window.rmTplToggle=function(){if(!RMS||!RMS.tplSet)return;RMS.tplSet(!RMS.tplGet());rmRender();};
+  /* 단계 화면 */
+  const rr=rwRender;rwRender=function(){
+    const r=rr.apply(this,arguments);
+    try{if(RMS&&RMS.box==='rmBoxRw'&&document.getElementById('rmBoxRw')){RMS.tplGet=()=>!!rw.tpl;RMS.tplSet=v=>{rw.tpl=v;};rmRender();}}catch(e){}
+    return r;
+  };
+  const rs=rwSave;rwSave=function(){
+    const tpl=!!(rw&&rw.tpl),nm=String(rw&&rw.name||'').trim();
+    const r=rs.apply(this,arguments);
+    if(tpl)try{const list=loadLifeRoutines(),it=[...list].reverse().find(x=>x.name===nm);if(it&&it.type!=='free'){it.tpl=true;saveLifeRoutines(list);}}catch(e){}
+    return r;
+  };
+  /* 편집창 */
+  let edTpl=false,edId='';
+  const om=openRoutineModal;openRoutineModal=function(id){
+    const r=om.apply(this,arguments);
+    edId=id||'';edTpl=!!(id&&(loadLifeRoutines().find(x=>x.id===id)||{}).tpl);
+    setTimeout(()=>{try{if(RMS&&RMS.box==='rmBoxRt'){RMS.tplGet=()=>edTpl;RMS.tplSet=v=>{edTpl=v;};rmRender();}}catch(e){}},30);
+    return r;
+  };
+  const sv=saveRoutineFromModal;saveRoutineFromModal=function(){
+    const id=document.getElementById('rId')?.value||edId,tpl=edTpl;
+    const r=sv.apply(this,arguments);
+    try{const id2=id||document.getElementById('rId')?.value;const list=loadLifeRoutines(),i=list.findIndex(x=>x.id===id2);
+      if(i>=0){const t=tpl&&list[i].type!=='free';if(!!list[i].tpl!==t){if(t)list[i].tpl=true;else delete list[i].tpl;saveLifeRoutines(list);}}}catch(e){}
+    return r;
+  };
+  /* 기록한 뒤 이어서 */
+  const si=saveRoutineInputSheet;saveRoutineInputSheet=function(){
+    const c=routineInputContext;const r=si.apply(this,arguments);
+    try{if(c&&c.id&&c.mode!=='free'&&c.mode!=='snack'){const l=(loadLifeLogs()[lifeLogKey()]||[]).find(x=>x&&x.routineId===c.id);if(l&&l.completed)rtTplOpen(c.id);}}catch(e){}
+    return r;
+  };
+  const tg=toggleLifeRoutine;toggleLifeRoutine=function(id){
+    const was=!!((loadLifeLogs()[lifeLogKey()]||[]).find(x=>x&&x.routineId===id&&x.completed));
+    const r=tg.apply(this,arguments);
+    try{const now=!!((loadLifeLogs()[lifeLogKey()]||[]).find(x=>x&&x.routineId===id&&x.completed));if(!was&&now)rtTplOpen(id);}catch(e){}
+    return r;
+  };
+  const rgs=rtRangeSave;rtRangeSave=function(id,v){const r=rgs.apply(this,arguments);if(v)rtTplOpen(id);return r;};
+})();
+
+/* ===== 프로젝트 할 일: 누르면 그 할 일만 고치기 ===== */
+function pjvTaskEdit(tid){
+  const p=pjLoad().find(x=>x.id===pjvId);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===tid);if(!t)return;
+  let el=document.getElementById('pjTaskSheet');
+  if(!el){el=document.createElement('div');el.id='pjTaskSheet';el.className='routineActionOverlay hide';el.onclick=e=>{if(e.target===el)pjvTaskClose();};document.body.appendChild(el);}
+  el.innerHTML=`<div class="routineInputCard pjTaskCard" role="dialog" aria-modal="true"><div class="routineActionTitle">할 일</div>
+    <input id="pjtText" class="routineInputText" maxlength="80" value="${escapeLife(t.text||'')}">
+    <label class="pjtDue">날짜<input type="date" id="pjtDue" class="routineInputText" value="${escapeLife(t.due||'')}"></label>
+    <div class="routineInputActions pjtBtns"><button type="button" class="pjtDel" onclick="pjvTaskDel('${tid}')">삭제</button><button type="button" onclick="pjvTaskClose()">취소</button><button type="button" class="primary" onclick="pjvTaskSave('${tid}')">저장</button></div></div>`;
+  el.classList.remove('hide');
+}
+function pjvTaskClose(){document.getElementById('pjTaskSheet')?.classList.add('hide');}
+function pjvTaskSave(tid){
+  const v=String(document.getElementById('pjtText')?.value||'').trim();if(!v){document.getElementById('pjtText')?.focus();return;}
+  const due=document.getElementById('pjtDue')?.value||'';
+  const list=pjLoad(),p=list.find(x=>x.id===pjvId);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===tid);if(!t)return;
+  t.text=v;if(due)t.due=due;else delete t.due;
+  if(!pjStore(list))return;pjvTaskClose();renderProjects();pjvRender();
+}
+async function pjvTaskDel(tid){
+  if(!await appConfirm('이 할 일을 지울까요?'))return;
+  const list=pjLoad(),p=list.find(x=>x.id===pjvId);if(!p)return;p.tasks=(p.tasks||[]).filter(x=>x.id!==tid);
+  if(!pjStore(list))return;pjvTaskClose();renderProjects();pjvRender();
+}
+document.addEventListener('click',e=>{
+  const row=e.target.closest&&e.target.closest('#pjvBody .pjvRow');if(!row||e.target.closest('.pjvChk'))return;
+  const m=/pjvToggle\('([^']+)'\)/.exec(row.querySelector('.pjvChk')?.getAttribute('onclick')||'');if(m)pjvTaskEdit(m[1]);
+});
 
 </script>
 
