@@ -17537,6 +17537,48 @@ document.addEventListener('click',e=>{
   };
 })();
 
+/* 간식: 다른 QUICK LOG 항목과 똑같이 — 같은 편집창 · 삭제 · 기록 방식 바꾸기 (지난 간식 기록은 그대로) */
+(function(){
+  const op=openOneOffRecordEditor;
+  openOneOffRecordEditor=function(id){
+    const r=op.apply(this,arguments);
+    if(id==='__snack'){
+      try{
+        const sel=document.getElementById('oneOffEditType');if(sel)sel.disabled=false;
+        const t=document.getElementById('oneOffEditorTitle');if(t)t.textContent='QUICK LOG 항목 편집';
+        const del=document.getElementById('oneOffDeleteBtn');
+        if(del){del.classList.remove('hide');del.dataset.snack='1';}
+      }catch(e){}
+    }else{try{const del=document.getElementById('oneOffDeleteBtn');if(del)delete del.dataset.snack;}catch(e){}}
+    return r;
+  };
+  const dl=deleteEditingOneOffRecord;
+  deleteEditingOneOffRecord=async function(){
+    if(document.getElementById('oneOffEditId')?.value==='__snack'){
+      if(!await appConfirm(`'${snackBtn().name}' 항목을 삭제할까요?\n지난 기록은 그대로 남아요.`))return;
+      try{localStorage.setItem('snackButtonDeleted_v1','1');}catch(e){}
+      try{closeOneOffRecordEditor();}catch(e){}
+      try{renderOneOffSettings();}catch(e){}try{renderOneOffQuick();}catch(e){}
+      return;
+    }
+    return dl.apply(this,arguments);
+  };
+  const sv=saveOneOffRecordEditor;
+  saveOneOffRecordEditor=function(){
+    const idEl=document.getElementById('oneOffEditId'),sel=document.getElementById('oneOffEditType');
+    if(idEl&&idEl.value==='__snack'&&sel&&sel.value&&sel.value!=='meal'){
+      /* 기록 방식을 바꾸면: 같은 이름 · 아이콘으로 새 항목을 만들고 간식 버튼은 내려놓음 */
+      const name=(document.getElementById('oneOffEditName')?.value||'').trim();
+      if(!name)return appAlert('항목명을 입력해 주세요.');
+      idEl.value='';
+      const r=sv.apply(this,arguments);
+      try{if(loadOneOffDefinitions().some(d=>d.name===name)){localStorage.setItem('snackButtonDeleted_v1','1');renderOneOffSettings();renderOneOffQuick();}}catch(e){}
+      return r;
+    }
+    return sv.apply(this,arguments);
+  };
+})();
+
 </script>
 
 
