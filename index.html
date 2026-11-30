@@ -16726,8 +16726,7 @@ function qkAdd(id,delta){
     if(k==='count'){
       showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}${d.unit||'회'}`,[
         {label:'+1',kind:'primary',run:()=>{const n=qkAdd(id,1);try{appToast(`${d.name} ${formatDailyCareNumber(n)}${d.unit||'회'}`);}catch(e){}}},
-        {label:'직접 고치기',run:()=>openCustomDailyCareNumericPopup(id)},
-        {label:'닫기',run:()=>{}}]);
+        {label:'직접 고치기',run:()=>openCustomDailyCareNumericPopup(id)}]);
       return;
     }
     const t=qtGet();
@@ -16735,15 +16734,13 @@ function qkAdd(id,delta){
       const min=Math.max(1,Math.round((Date.now()-t.start)/60000));
       showRoutineActionSheet(`${nm} · ${min}분째 재는 중`,[
         {label:`종료하고 ${min}분 기록`,kind:'primary',run:()=>{qtSet(null);const n=qkAdd(id,min);try{appToast(`${d.name} 오늘 ${formatDailyCareNumber(n)}분`);}catch(e){}}},
-        {label:'타이머 취소',run:()=>{qtSet(null);renderOneOffQuick();}},
-        {label:'닫기',run:()=>{}}]);
+        {label:'타이머 취소',run:()=>{qtSet(null);renderOneOffQuick();}}]);
       return;
     }
     const acts=[];
     if(t&&t.id!==id){const od=loadOneOffDefinitions().find(x=>x.id===t.id);acts.push({label:`${od?od.name:'다른 기록'} 재는 중 · 그대로 두기`,run:()=>{}});}
     else acts.push({label:'타이머 시작',kind:'primary',run:()=>{qtSet({id,start:Date.now()});renderOneOffQuick();try{appToast(`${d.name} 타이머를 시작했어요`);}catch(e){}}});
     acts.push({label:'몇 분 했는지 적기',run:()=>openCustomDailyCareNumericPopup(id)});
-    acts.push({label:'닫기',run:()=>{}});
     showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}분`,acts);
   };
   /* 재는 중이면 버튼에 표시 */
