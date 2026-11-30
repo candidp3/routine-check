@@ -13221,7 +13221,7 @@ function rwQuick(){ /* 이름만 쓰고 바로 추가: 체크 · 매일 */
 }
 function rwDetail(){ /* 세부 옵션은 기존 편집 화면에서 */
   const v=(document.getElementById('rwName')?.value||rw.name||'').trim();const b=rw.block;const snap={...rw,name:v};rwClose();
-  RW_ORIG_OPEN(null,b);
+  window.__lgDirect=1;try{openRoutineModal(null,b);}finally{window.__lgDirect=0;}
   if(snap.name){document.getElementById('rName').value=snap.name;document.getElementById('rIcon').value=`⟪${snap.ic||rwGuessIcon(snap.name)}⟫`;try{document.getElementById('rIcon').dispatchEvent(new Event('input'));}catch(e){}}
 }
 function rwSet(k,v){rw[k]=v;const y=document.getElementById('rwBody').scrollTop;rwRender();document.getElementById('rwBody').scrollTop=y;}
@@ -13255,7 +13255,7 @@ function rwRender(){
     f=`<button type="button" class="obBtn" onclick="rwNext()">추가하기</button><div class="obNote"><button type="button" class="obLink" onclick="rwDetail()">자세히 설정</button></div>`;
   }
   body.innerHTML=`<div class="obPane">${h}</div>`;foot.innerHTML=f;
-  if(key==='name'){rwIcoPreview();setTimeout(()=>{const i=document.getElementById('rwName');if(i&&!rw.name)i.focus();},50);}
+  if(key==='name'){rwIcoPreview();setTimeout(()=>{const i=document.getElementById('rwName');if(i&&rw&&!rw.name)i.focus();},50);}
 }
 function rwIcoPreview(){const el=document.getElementById('rwIcoPreview');if(!el)return;const n=(rw.name||'').trim();el.innerHTML=n?`<span class="obPvIc">${obIcon(rw.ic||rwGuessIcon(n))}</span> 아이콘은 이름을 보고 골랐어요`:'';}
 function rwSave(){
@@ -13274,7 +13274,7 @@ function rwSave(){
   try{appToast?appToast(`'${r.name}' 추가했어요`):null;}catch(e){}
 }
 const RW_ORIG_OPEN=openRoutineModal;
-openRoutineModal=function(id,block){if(!id){rwOpen(block);return;}return RW_ORIG_OPEN.apply(this,arguments);};
+openRoutineModal=function(id,block){if(!id&&!window.__lgDirect){rwOpen(block);return;}return RW_ORIG_OPEN.apply(this,arguments);};
 /* ===== 단계별 추가 (공개용): DAILY CARE · QUICK LOG · 프로젝트 · 책 ===== */
 const SW_ORIG={dc:openDailyCareItemEditor,ql:openOneOffRecordEditor,pj:openProject,bk:openBookModal};
 const SW_BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -13341,7 +13341,7 @@ const SW_DEFS={
           f:`<button type="button" class="obBtn" onclick="swNext()">추가하기</button><div class="obNote"><button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>`};},
        check:d=>{if((d.type||'cumulative')!=='duration'&&!String(d.unit||'').trim()){appAlert('단위를 적어 주세요. (예: 잔, kg)');return false;}return true;}}
     ],
-    fill:d=>{SW_ORIG.dc('');const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
+    fill:d=>{window.__lgDirect=1;try{openDailyCareItemEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
       set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${d.ic||swIco(d.name,'sparkle')}⟫`);
       if(d.type){set('dailyCareEditType',d.type);try{updateDailyCareEditorFields();}catch(e){}}
       if(d.type==='duration'){const m=Number(d.target)||0;set('dailyCareDurationGoalHours',m?Math.floor(m/60):'');set('dailyCareDurationGoalMinutes',m?m%60:'');}
@@ -13366,7 +13366,7 @@ const SW_DEFS={
         {id:'time',ic:'timer',name:'시간',desc:'타이머로 재거나 몇 분 했는지 적어요',ex:'산책 25분'}],
         check:d=>{if(!d.type)d.type='check';if(d.type==='numeric'&&!String(d.unit||'').trim()){appAlert('단위를 적어 주세요. (예: kg)');return false;}return true;}})
     ],
-    fill:d=>{SW_ORIG.ql('');const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
+    fill:d=>{window.__lgDirect=1;try{openOneOffRecordEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
       set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${d.ic||swIco(d.name,'pencil')}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
       const am=document.getElementById('oneOffAsMeal');if(am)am.checked=!!d.asMeal;try{updateOneOffEditorFields();}catch(e){}},
     save:d=>{SW_DEFS.ql.fill(d);saveOneOffRecordEditor();try{renderOneOffQuick();}catch(e){}if(document.getElementById('oneOffRecordModal')?.classList.contains('hide'))appToast(`'${d.name}' 추가했어요`);},
@@ -13421,8 +13421,8 @@ function swRender(){
   document.getElementById('swBody').innerHTML=`<div class="obPane">${r.h}</div>`;document.getElementById('swFoot').innerHTML=r.f;
   if(cur.focus)setTimeout(()=>{const i=document.getElementById(cur.focus);if(i&&!sw?.d.name)i.focus();},50);
 }
-openDailyCareItemEditor=function(id){if(!id)return swOpen('dc');return SW_ORIG.dc.apply(this,arguments);};
-openOneOffRecordEditor=function(id){if(!id)return swOpen('ql');return SW_ORIG.ql.apply(this,arguments);};
+openDailyCareItemEditor=function(id){if(!id&&!window.__lgDirect)return swOpen('dc');return SW_ORIG.dc.apply(this,arguments);};
+openOneOffRecordEditor=function(id){if(!id&&!window.__lgDirect)return swOpen('ql');return SW_ORIG.ql.apply(this,arguments);};
 openProject=function(id){if(!id)return swOpen('pj');return SW_ORIG.pj.apply(this,arguments);};
 /* ===== 이전 기록 칩: 입력칸 바로 아래에 자주·최근 기록 (식사·자유 메모·간식·QUICK LOG 메모) 2026-11-13 ===== */
 let rcState=null;
