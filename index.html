@@ -3622,6 +3622,50 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 #rPauseWrap .fieldHint{display:none!important}
 .lifeModal:has(.ufNameRow) .lifeActions{margin-top:22px!important}
 
+/* 편집 창 간격 70% · 같은 글씨 */
+.lifeModal:has(.ufNameRow) .lifeField{margin-top:13px!important}
+.lifeModal:has(.ufNameRow) .ufTypeBox{margin-top:13px!important}
+.lifeModal:has(.ufNameRow) :is(.ufLabel,.lifeField>label,.rmSec,.edF>label,.countOptRow>label){font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important;margin:0 0 5px!important}
+.lifeModal:has(.ufNameRow) .rmSec{margin-top:16px!important}
+.lifeModal:has(.ufNameRow) .rmTpl{margin-top:12px!important}
+.rmOne .rmSec,.rmOne .rmSubs{display:none!important}
+.rmSubs{grid-template-columns:repeat(3,1fr)!important}
+.rmS{flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:9px 8px!important}
+.rmS .rmT small{white-space:normal!important}
+.edRow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.edRow2>.lifeField{margin-top:0!important}
+.edRecRow{margin-top:13px}
+.edF{display:flex;flex-direction:column;min-width:0}
+.edF input{width:100%;box-sizing:border-box}
+.edF2{justify-content:flex-end}
+.edChk{display:flex!important;align-items:center;gap:8px;font-size:14px!important;font-weight:500!important;color:var(--rc-tx)!important;min-height:46px;margin:0!important}
+.edChk input{width:18px!important;height:18px!important;accent-color:var(--rc-g);flex:none;min-height:0!important}
+.edHint{font-size:12px;color:var(--rc-tx2);margin-top:4px}
+.edGone{display:none!important}
+#rFreeOptions .edCalLab{margin-top:8px!important}
+#rPauseWrap{display:block!important}
+#rPauseWrap>label{margin:0 0 5px!important;display:block}
+#rPauseWrap .rPauseRow{display:flex;align-items:center;gap:6px}
+#rPauseWrap .rPauseRow>:not(input){font-size:13px;color:var(--rc-tx2)}
+/* 날짜 칸 화살표를 드롭박스와 같게 */
+#rPauseUntil{position:relative;appearance:none;-webkit-appearance:none;background:var(--rc-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%238a958f'/%3E%3C/svg%3E") no-repeat right 12px center!important;padding-right:28px!important;border:1px solid transparent!important;border-radius:12px!important;width:100%;flex:1;min-width:0}
+#rPauseUntil::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.dayPills{display:grid!important;grid-template-columns:repeat(7,1fr);gap:5px}
+.dayPills label{justify-content:center;margin:0!important;padding-left:0!important;padding-right:0!important}
+/* 수정 창 아래 버튼: 삭제·복제는 작은 글자, 취소·저장 */
+#routineModal .lifeActions{display:flex!important;align-items:center;gap:8px}
+#routineModal .lifeActions #routineDeleteBtn,#routineModal .lifeActions #routineDupBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;background:transparent!important;border:0!important;padding:0 6px!important;font-size:13.5px!important;height:42px}
+#routineModal .lifeActions #routineDeleteBtn{color:#c4554d!important}
+#routineModal .lifeActions #routineDupBtn{color:var(--rc-tx2)!important;margin-right:auto}
+#routineModal .lifeActions #routineDeleteBtn.hide+#routineDupBtn.hide+button{margin-left:auto}
+#routineModal .lifeActions>button:not(#routineDeleteBtn):not(#routineDupBtn):not(.lifeSave){flex:0 0 80px!important;height:42px}
+#routineModal .lifeActions>.lifeSave{flex:1 1 0!important;min-width:0!important;height:42px}
+
+#rNumGraphRow{margin-top:6px!important}
+#rNumGraphRow .edChk{min-height:34px}
+.lifeModal:has(.ufNameRow) .life2col{margin-top:0!important}
+.lifeModal:has(.ufNameRow) .ufTypeBox+.lifeField,.lifeModal:has(.ufNameRow) #rTimeOptions,.lifeModal:has(.ufNameRow) #rLtUnitWrap,.lifeModal:has(.ufNameRow) #rCountOptions,.lifeModal:has(.ufNameRow) #rFreeOptions{margin-top:12px!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -18075,6 +18119,87 @@ document.addEventListener('click',e=>{
 (function(){
   const openMore=()=>document.querySelectorAll('.lifeModal details.ufMore').forEach(d=>{d.open=true;});
   ['openRoutineModal','openOneOffRecordEditor','openDailyCareItemEditor'].forEach(fn=>{try{const o=window[fn];if(typeof o!=='function')return;window[fn]=function(){const r=o.apply(this,arguments);setTimeout(openMore,30);setTimeout(openMore,200);return r;};}catch(e){}});
+})();
+
+/* 일상 루틴 추가·수정 창 정리 (2026-12-01): 구분·세부 이름, 세부가 하나면 숨김, 숫자는 목표·단위·그래프를 바로 아래,
+   반복 이름·드롭박스 통일, 자유 활동은 FREE TIME에서만, 반복·잠시 쉬기 한 줄, 메모 칸 정리 */
+(function(){
+  const $=id=>document.getElementById(id);
+  const REC={daily:'매일',weekdays:'요일 정해서 · 월·수·금처럼',intervalWeeks:'몇 주마다 · 2주에 한 번처럼',intervalMonths:'몇 달마다 · 한 달에 한 번처럼',free:'자유 활동 · 시간대 없이 할 때만'};
+  function recur(){
+    const s=$('rRecurrence');if(!s)return;
+    [...s.options].forEach(o=>{if(REC[o.value])o.textContent=REC[o.value];});
+    const blk=$('rBlock')?.value,fo=[...s.options].find(o=>o.value==='free');
+    if(blk&&blk!=='free'&&fo){s._free=fo;const was=s.value==='free';fo.remove();if(was){s.value='daily';s.dispatchEvent(new Event('change',{bubbles:true}));}}
+    else if(blk==='free'&&!fo&&s._free)s.appendChild(s._free);
+    try{enhanceSubSelect(s);s._refresh&&s._refresh();}catch(e){}
+  }
+  function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function build(){
+    const m=$('routineModal');if(!m)return;
+    /* 숫자 한 번 재기: 목표(선택) + 단위 한 줄 */
+    const lw=$('rLtUnitWrap');
+    if(lw&&!$('rLtTarget')){
+      const unitIn=$('rLtUnit'),row=el('div','edRow2');
+      const f1=el('div','edF','<label>목표 <span class="fieldHint">선택</span></label><input id="rLtTarget" type="number" inputmode="decimal" step="any" placeholder="예: 50">');
+      const f2=el('div','edF','<label>단위</label>');f2.appendChild(unitIn);
+      [...lw.children].forEach(c=>{if(c!==unitIn)c.remove();});lw.appendChild(row);row.appendChild(f1);row.appendChild(f2);
+    }
+    /* 더해 가기: 이름·설명 정리 */
+    const co=$('rCountOptions');
+    if(co&&!co.__ed){co.__ed=1;co.querySelectorAll('.fieldHint').forEach(h=>h.remove());const lb=co.querySelectorAll('.countOptRow>label');if(lb[0])lb[0].firstChild.textContent='목표 ';}
+    /* 숫자 그래프 */
+    if(!$('rNumGraphRow')){const g=el('div','lifeField hide','<label class="edChk"><input id="rNumGraph" type="checkbox" checked>그래프에 보이기</label><div class="edHint">기록 화면에서 날짜별로 볼 수 있어요.</div>');g.id='rNumGraphRow';(co||lw)?.after(g);}
+    /* 시간: 목표 + 그래프 한 줄 */
+    const to=$('rTimeOptions');
+    if(to&&!to.__ed){to.__ed=1;const cb=$('rShowGraph');const lab=cb&&cb.closest('label');to.querySelectorAll('.fieldHint').forEach(h=>{if(!h.closest('label'))h.remove();});
+      if(lab){lab.className='edChk';lab.lastChild.textContent='그래프에 보이기';lab.removeAttribute('style');}
+      const t=$('rTarget'),tl=t&&t.previousElementSibling,row=el('div','edRow2');const f1=el('div','edF');if(tl)f1.appendChild(tl);if(t)f1.appendChild(t);const f2=el('div','edF edF2');if(lab)f2.appendChild(lab);
+      to.innerHTML='';to.appendChild(row);row.appendChild(f1);row.appendChild(f2);to.appendChild(el('div','edHint','그래프는 기록 화면에서 날짜별로 볼 수 있어요.'));}
+    /* 메모: 기본 기록 내용 빼고, 식사 기록 + 캘린더 이름만 짧게 */
+    const fo=$('rFreeOptions');
+    if(fo&&!fo.__ed){fo.__ed=1;const dn=$('rDefaultNote');const kids=[...fo.children];
+      kids.forEach(c=>{if(c===dn||c.classList.contains('fieldHint'))c.classList.add('edGone');if(c.tagName==='LABEL'&&/기본 기록 내용/.test(c.textContent))c.classList.add('edGone');});
+      const ml=$('rIsMeal')?.closest('label');if(ml){ml.className='edChk';ml.removeAttribute('style');ml.lastChild.textContent='식사 기록으로도 보기';}
+      const cl=[...fo.querySelectorAll('label')].find(l=>/캘린더 표시 이름/.test(l.textContent));if(cl){cl.innerHTML='캘린더에 보일 짧은 이름 <span class="fieldHint">선택</span>';cl.removeAttribute('style');cl.classList.add('edCalLab');}
+      $('rIsMeal')?.addEventListener('change',mealVis);}
+    /* 반복 + 잠시 쉬기 한 줄 */
+    const rr=$('rRecurrence')?.closest('.lifeField'),pw=$('rPauseWrap');
+    if(rr&&pw&&!rr.parentElement.classList.contains('edRow2')){const row=el('div','edRow2 edRecRow');rr.before(row);row.appendChild(rr);row.appendChild(pw);}
+    $('rBlock')?.addEventListener('change',()=>setTimeout(recur,0));
+  }
+  function mealVis(){const on=$('rIsMeal')?.checked;const cl=document.querySelector('#rFreeOptions .edCalLab');if(cl)cl.classList.toggle('edGone',!on);$('rCalendarLabel')?.classList.toggle('edGone',!on);}
+  /* 숫자 그래프 칸: 한 번 재기·더해 가기일 때만 */
+  function numVis(){const g=$('rNumGraphRow');if(!g)return;let on=false;try{on=RMS&&RMS.cat==='rt'&&RMS.m==='num'&&(RMS.s==='once'||RMS.s==='add');}catch(e){}g.classList.toggle('hide',!on);
+    const tb=document.querySelector('#routineModal .ufTypeBox');if(tb){let a=tb;['rLtUnitWrap','rCountOptions','rTimeOptions','rFreeOptions','rNumGraphRow'].forEach(id=>{const e=$(id);if(!e)return;if(a.nextElementSibling!==e)a.after(e);a=e;});}}
+  function relabel(){
+    const tb=document.querySelector('#routineModal .ufTypeBox .ufLabel');if(tb&&/기록 방식/.test(tb.textContent))tb.textContent='구분';
+    document.querySelectorAll('.rmBox').forEach(b=>{const subs=b.querySelectorAll('.rmSubs>.rmS');b.classList.toggle('rmOne',subs.length<=1);b.querySelectorAll('.rmSec').forEach(s=>{if(/세부 방식/.test(s.textContent))s.textContent='세부';});});
+  }
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{relabel();numVis();}catch(e){}return r;};}catch(e){}
+  const om=openRoutineModal;
+  openRoutineModal=function(id){
+    const r=om.apply(this,arguments);
+    const go=()=>{try{build();recur();relabel();numVis();mealVis();
+      const rt=id?loadLifeRoutines().find(x=>x.id===id):null;
+      const lt=$('rLtTarget');if(lt)lt.value=rt&&rt.lt==='numeric'&&rt.target?rt.target:'';
+      const ng=$('rNumGraph');if(ng)ng.checked=!(rt&&rt.showGraph===false);
+      document.querySelectorAll('#routineModal .ufTypeBox .ufLabel').forEach(x=>{if(/기록 방식/.test(x.textContent))x.textContent='구분';});}catch(e){console.warn(e);}};
+    setTimeout(go,40);setTimeout(go,250);
+    return r;
+  };
+  const sv=saveRoutineFromModal;
+  saveRoutineFromModal=function(){
+    const editId=$('rId')?.value||'',before=new Set(loadLifeRoutines().map(x=>x.id));
+    const tgt=$('rLtTarget')?.value,ng=$('rNumGraph')?.checked;
+    const r=sv.apply(this,arguments);
+    try{const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));
+      if(t){let ch=false;if(t.lt==='numeric'){const n=Number(tgt);t.target=n>0?n:null;ch=true;}
+        if(t.lt==='numeric'||t.type==='count'){t.showGraph=ng!==false;ch=true;}if(ch)saveLifeRoutines(L);}}catch(e){}
+    return r;
+  };
+  /* 그래프에 보이기를 끈 숫자 루틴은 그래프 목록에서 빼기 */
+  try{const td=rrTrackableMetricDefs;rrTrackableMetricDefs=function(){const a=td.apply(this,arguments);try{const L=loadLifeRoutines();return a.filter(d=>{const m=/^v:rt:(.+)$/.exec(String(d.id||''));if(!m)return true;const t=L.find(x=>x.id===m[1]);return !(t&&(t.lt==='numeric'||t.type==='count')&&t.showGraph===false);});}catch(e){return a;}};}catch(e){}
 })();
 
 </script>
