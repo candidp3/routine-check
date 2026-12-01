@@ -3666,6 +3666,18 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .lifeModal:has(.ufNameRow) .life2col{margin-top:0!important}
 .lifeModal:has(.ufNameRow) .ufTypeBox+.lifeField,.lifeModal:has(.ufNameRow) #rTimeOptions,.lifeModal:has(.ufNameRow) #rLtUnitWrap,.lifeModal:has(.ufNameRow) #rCountOptions,.lifeModal:has(.ufNameRow) #rFreeOptions{margin-top:12px!important}
 
+.lifeModal:has(.ufNameRow) .rmBox .rmSec{margin-top:20px!important}
+.rmSubs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+.edRow3{display:grid;grid-template-columns:3fr 4fr 3fr;gap:8px;align-items:end}
+.edRow73{display:grid;grid-template-columns:7fr 3fr;gap:8px;align-items:end}
+.edG .edGBox{display:flex!important;align-items:center;justify-content:center;height:46px;border-radius:12px;background:var(--rc-soft);margin:0!important;cursor:pointer}
+.edG .edGBox input{width:20px!important;height:20px!important;min-height:0!important;accent-color:var(--rc-g);margin:0}
+.edRow3 input,.edRow73 input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0}
+.edHint{font-size:12px!important;color:var(--rc-tx2);margin-top:5px}
+.edDate{position:relative;display:block;flex:1;min-width:0}
+.edDate::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--rc-mu);font-size:var(--fs-1);pointer-events:none}
+#rPauseUntil{background-image:none!important;padding-right:26px!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -16770,7 +16782,7 @@ function ltSync(keys){
   const co=document.getElementById('rCountOptions');
   if(co&&!document.getElementById('rLtUnitWrap')){
     const w=document.createElement('div');w.id='rLtUnitWrap';w.className='lifeField hide';
-    w.innerHTML='<label>단위 (선택)</label><input id="rLtUnit" maxlength="8" placeholder="예: kg, cm, 분">';
+    w.innerHTML='<label>단위 (선택)</label><input id="rLtUnit" maxlength="8" placeholder="kg">';
     co.after(w);
   }
   const tf=toggleRoutineTypeFields;toggleRoutineTypeFields=function(){const r=tf.apply(this,arguments);try{document.getElementById('rLtUnitWrap')?.classList.toggle('hide',document.getElementById('rType').value!=='numeric');}catch(e){}return r;};
@@ -18200,6 +18212,38 @@ document.addEventListener('click',e=>{
   };
   /* 그래프에 보이기를 끈 숫자 루틴은 그래프 목록에서 빼기 */
   try{const td=rrTrackableMetricDefs;rrTrackableMetricDefs=function(){const a=td.apply(this,arguments);try{const L=loadLifeRoutines();return a.filter(d=>{const m=/^v:rt:(.+)$/.exec(String(d.id||''));if(!m)return true;const t=L.find(x=>x.id===m[1]);return !(t&&(t.lt==='numeric'||t.type==='count')&&t.showGraph===false);});}catch(e){return a;}};}catch(e){}
+})();
+
+/* 일상 루틴 창 3 (2026-12-01): 숫자 = 단위 | 목표 | 그래프 한 줄, 시간 = 목표 시간 | 그래프 한 줄, 잠시 쉬기 화살표를 드롭박스와 같은 ▾ */
+(function(){
+  const $=id=>document.getElementById(id);
+  function cell(lab,inner,cls){const d=document.createElement('div');d.className='edF '+(cls||'');d.innerHTML=`<label>${lab}</label>`;if(inner)d.appendChild(inner);return d;}
+  function graphCell(id){const d=document.createElement('div');d.className='edF edG';d.innerHTML=`<label>그래프</label><label class="edGBox"><input type="checkbox" id="${id}"></label>`;return d;}
+  function build(){
+    /* 한 번 재기 */
+    const lw=$('rLtUnitWrap');
+    if(lw&&!lw.__v3&&$('rLtUnit')&&$('rLtTarget')){lw.__v3=1;const u=$('rLtUnit'),t=$('rLtTarget'),row=document.createElement('div');row.className='edRow3';
+      row.appendChild(cell('단위',u));row.appendChild(cell('목표 <span class="fieldHint">선택</span>',t));row.appendChild(graphCell('rNumGraphA'));
+      lw.innerHTML='';lw.appendChild(row);lw.insertAdjacentHTML('beforeend','<div class="edHint">그래프: 기록 화면에서 보기</div>');}
+    /* 더해 가기 */
+    const co=$('rCountOptions');
+    if(co&&!co.__v3&&$('rCountUnit')&&$('rCountTarget')){co.__v3=1;const u=$('rCountUnit'),t=$('rCountTarget'),row=document.createElement('div');row.className='edRow3';
+      row.appendChild(cell('단위',u));row.appendChild(cell('목표 <span class="fieldHint">선택</span>',t));row.appendChild(graphCell('rNumGraphB'));
+      co.innerHTML='';co.appendChild(row);co.insertAdjacentHTML('beforeend','<div class="edHint">그래프: 기록 화면에서 보기</div>');}
+    /* 시간 */
+    const to=$('rTimeOptions');
+    if(to&&!to.__v3&&$('rTarget')){to.__v3=1;const t=$('rTarget'),g=$('rShowGraph'),row=document.createElement('div');row.className='edRow73';
+      row.appendChild(cell('목표 시간 <span class="fieldHint">분 · 선택</span>',t));const gc=graphCell('__tmpG');row.appendChild(gc);const box=gc.querySelector('.edGBox');box.innerHTML='';if(g)box.appendChild(g);
+      to.innerHTML='';to.appendChild(row);to.insertAdjacentHTML('beforeend','<div class="edHint">그래프: 기록 화면에서 보기</div>');}
+    $('rNumGraphRow')?.classList.add('edGone');
+    /* 잠시 쉬기: ▾ */
+    const p=$('rPauseUntil');if(p&&!p.parentElement.classList.contains('edDate')){const w=document.createElement('span');w.className='edDate';p.before(w);w.appendChild(p);}
+  }
+  /* 두 칸(한 번 재기·더해 가기)의 그래프 체크는 같은 값 */
+  function syncFrom(src){const v=src.checked;['rNumGraphA','rNumGraphB','rNumGraph'].forEach(i=>{const e=$(i);if(e&&e!==src)e.checked=v;});}
+  document.addEventListener('change',e=>{if(e.target&&/^rNumGraph[AB]?$/.test(e.target.id))syncFrom(e.target);},true);
+  const om=openRoutineModal;
+  openRoutineModal=function(id){const r=om.apply(this,arguments);const go=()=>{try{build();const ng=$('rNumGraph');if(ng)syncFrom(ng);}catch(e){console.warn(e);}};setTimeout(go,60);setTimeout(go,300);return r;};
 })();
 
 </script>
