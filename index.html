@@ -3730,6 +3730,26 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 
 .mtCal .mtL{word-break:keep-all;overflow-wrap:break-word}
 
+/* 메모 기록 틀 입력 창: 식사 창처럼 (이름표 위 · 칸 높이 38 · 언제+어디서 한 줄) */
+.tplBox.tplCompact{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:10px}
+.tplCompact .tplF{display:grid!important;grid-template-columns:none!important;grid-column:1/-1;gap:4px!important;margin:0!important;min-width:0}
+.tplCompact .tplF.tplHalf{grid-column:auto}
+.tplCompact .tplLab{padding:0!important;font-size:var(--fs-1)!important;font-weight:400!important;color:var(--rc-mu)!important}
+.tplCompact .tplIn:not(.tplAdd),.tplCompact .tplTime input{width:100%!important;max-width:none!important;box-sizing:border-box;height:38px!important;padding:0 9px!important;border-radius:12px!important;border:1px solid var(--rc-line)!important;background:var(--rc-bg2,#f2f6fa)!important;font-size:var(--fs-2)!important}
+.tplCompact .tplTime{display:block;width:100%}
+.tplCompact .tplSel{min-height:38px!important;height:auto!important;padding:3px 6px!important;gap:4px!important;align-items:center;flex-wrap:wrap!important;background:var(--rc-bg2,#f2f6fa)!important;font-size:var(--fs-2)!important}
+.tplCompact .tplSel .tplTag{padding:3px 6px 3px 9px!important;font-size:12.5px!important}
+.tplCompact .tplSel .tplAdd{flex:1 1 70px;min-width:60px;height:30px!important;padding:0 4px!important;border:0!important;background:transparent!important;font-size:var(--fs-2)!important}
+.tplCompact .tplChips:not(.tplSel){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:5px!important;margin-top:2px!important}
+.tplCompact .tplChips:not(.tplSel):empty{display:none}
+.tplCompact .tplChips:not(.tplSel)::-webkit-scrollbar{display:none}
+.tplCompact .tplChip{flex:none;padding:4px 10px!important;font-size:12.5px!important;white-space:nowrap}
+.tplCompact .tplLinks{grid-column:1/-1}
+/* 루틴 목록 표시 */
+.mtMeta .mealMetaL{min-width:0}
+
+.tplCompact .tplF{align-content:start!important;align-self:start}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -18497,6 +18517,17 @@ document.addEventListener('click',e=>{
   };
 })();
 
+
+/* 메모 기록 틀: 언제 · 어디서 한 줄 + 루틴 목록 표시를 식사처럼 (왼쪽 메모 with 누구 / 오른쪽 장소 | 시간) */
+(function(){
+  const tr=tplRender;tplRender=function(){const r=tr.apply(this,arguments);try{const box=document.querySelector('.tplBox.tplCompact');if(box&&tplS&&tplS.tpl&&tplS.tpl.m){const fs=[...box.querySelectorAll(':scope>.tplF')];const lab=f=>(f.querySelector('.tplLab')?.textContent||'').trim();const w=fs.find(f=>lab(f)==='언제'),p=fs.find(f=>lab(f)==='어디서');if(w&&p){w.classList.add('tplHalf');p.classList.add('tplHalf');}}}catch(e){}return r;};
+  const lm=lifeMetaHTML;lifeMetaHTML=function(r){
+    try{const t=r&&tplGet(r.id);if(t&&t.m&&!timerElapsedForRoutine(r.id)){const log=getLifeDayLogs().find(x=>x.routineId===r.id);const raw=String(log?.memo||'').trim();
+      if(raw){const f=mtFormat(t,raw),i=raw.split(/\s*\|\s*/),parts=f.right.split(' | ');const pl=t.mp?String(tplParse(t,raw)[t.fields.findIndex(x=>x.label==='어디서')]||'').trim():'';const tm=t.mw?((tplParse(t,raw)[t.fields.findIndex(x=>x.label==='언제')]||[])[0]||''):'';
+        const right=(pl||tm)?`<span class="mealMetaR">${pl?`<span class="mealPl">${escapeLife(pl)}</span>`:''}${pl&&tm?'<span class="mealSep">|</span>':''}${tm?`<span class="mealTm">${escapeLife(tm)}</span>`:''}</span>`:'';
+        return `<div class="lifeRoutineMeta mealMetaLine mtMeta"><span class="mealMetaL">${escapeLife(f.left)}</span>${right}</div>`;}}}catch(e){}
+    return lm.apply(this,arguments);};
+})();
 
 </script>
 
