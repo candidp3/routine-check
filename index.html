@@ -3895,6 +3895,26 @@ input:is([type="time"],[type="date"])::-webkit-date-and-time-value{text-align:le
 .te2 .te2PrevM span:last-child:not(:first-child){flex:none}
 .te2 .te2Kinds{grid-template-columns:auto 1fr auto}
 
+/* ===== 입력창 정리 (2026-12-02) ===== */
+/* 입력칸 바탕색은 모두 테마 색에서 (예전 파란빛 고정색 없앰) */
+:root{--rc-bg2:var(--rc-soft);--navb:env(safe-area-inset-bottom,0px)}
+.lifeField input:focus,.lifeField select:focus,.dailyCareFormGrid input:focus,.dailyCareFormGrid select:focus,.routineInputField:focus,.routineInputText:focus{border-color:var(--rc-g)!important;box-shadow:0 0 0 3px var(--rc-gl)!important}
+.dailyCarePopupInputWrap:focus-within{border-color:var(--rc-g)!important;box-shadow:0 0 0 3px var(--rc-gl)!important}
+/* 시작~끝 이름 칸 없앰 */
+#rRangeLabRow{display:none!important}
+/* 아래쪽 편집 창: 폰 아래 바 위로 */
+html .lifeModal{bottom:max(var(--kb,0px),var(--navb,0px))!important}
+html .lifeModal .lifeSheet{box-shadow:0 var(--navb,0px) 0 0 var(--rc-card,#fff)}
+html.kbOpen .lifeModal .lifeSheet{box-shadow:none}
+/* 수치 기록 창 버튼: 일상 루틴 편집과 같게 (삭제는 왼쪽 글자, 취소 · 저장) */
+html #dailyCareNumericModal .lifeActions>#dailyCareNumericDeleteBtn{flex:0 0 auto!important;width:auto!important;background:transparent!important;border:0!important;color:#c4554d!important;padding:0 8px!important;margin-right:auto}
+html #dailyCareNumericModal .lifeActions>#dailyCareNumericDeleteBtn.hide{display:none!important}
+html #dailyCareNumericModal .lifeActions>.dailyCarePopupCancel{flex:0 0 80px!important;margin-left:auto}
+html #dailyCareNumericModal .lifeActions>#dailyCareNumericDeleteBtn:not(.hide)+.dailyCarePopupCancel{margin-left:0}
+#oneOffLogModal .lifeActions>button:not(#olDel):not(.lifeSave){flex:0 0 80px!important}
+#oneOffLogModal #olDel{margin-right:auto}
+:is(#dailyCareNumericModal,#oneOffLogModal) .lifeActions>button{height:42px!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -4500,7 +4520,7 @@ setTimeout(function(){try{
     <div class="lifeField">
       <label id="dailyCareNumericInputLabel">측정값</label>
       <div class="dailyCarePopupInputWrap">
-        <input id="dailyCareNumericPopupInput" type="number" inputmode="decimal" step="any" placeholder="값 입력" onkeydown="if(event.key==='Enter')saveCustomDailyCareNumericPopup()">
+        <input id="dailyCareNumericPopupInput" type="number" inputmode="decimal" step="any" placeholder="" onkeydown="if(event.key==='Enter')saveCustomDailyCareNumericPopup()">
         <span id="dailyCareNumericPopupUnit"></span>
       </div>
     </div>
@@ -18336,7 +18356,7 @@ document.addEventListener('click',e=>{
   function timeLink(el){
     if(el.id!=='routineInputSheet')return;
     el.querySelectorAll('.ipRange').forEach(x=>x.remove());
-    try{const c=routineInputContext;if(!c||c.mode!=='time'||!c.id)return;const r=loadLifeRoutines().find(x=>x.id===c.id);if(!r||r.block==='free'&&false)return;
+    try{return; /* 일상 루틴은 시작~끝 안 씀 (2026-12-02) */const c=routineInputContext;if(!c||c.mode!=='time'||!c.id)return;const r=loadLifeRoutines().find(x=>x.id===c.id);if(!r||r.block==='free'&&false)return;
       const b=document.createElement('button');b.type='button';b.className='ipRange';b.textContent='시작~끝 시각으로 적기 ›';
       b.onclick=()=>{try{closeRoutineInputSheet();}catch(e){}rmRangeOpen(r.name,rtRangeGet(r.id),v=>rtRangeSave(r.id,v));};
       const w=el.querySelector('.ipSteps')||el.querySelector('.routineInputUnitRow');(w||el.querySelector('#routineInputWrap')).after(b);}catch(e){}
@@ -19291,6 +19311,25 @@ document.addEventListener('click',e=>{
     return items;
   };
   try{ftTodayChips();renderOneOffTodayLogs();}catch(e){}
+})();
+
+
+/* ===== 입력창 정리 (2026-12-02)
+   - 일상 루틴: '시작~끝'(시간)과 '누적 기록'(숫자)은 새로 고르지 않음 (이미 그런 항목은 그대로 열림) · 데일리케어는 그대로
+   - 수치 입력칸의 '값 입력' 글씨 없앰
+   - 폰 아래 바(내비게이션 바)에 편집 창 버튼이 가리지 않게: 앱이 바 높이를 알려 주면 --navb 로 씀 ===== */
+(function(){
+  try{const d=RM_S.time.find(x=>x[0]==='dur');if(d)d[2]='타이머 · 몇 분';}catch(e){}
+  try{const al=rmAllowed;rmAllowed=function(cat,m,s){
+    if(cat==='rt'&&m==='num'&&s==='add'&&!(RMS&&RMS.cat==='rt'&&RMS.m==='num'&&RMS.s==='add'))return false;
+    return al.apply(this,arguments);};}catch(e){}
+  try{const i=document.getElementById('dailyCareNumericPopupInput');if(i)i.placeholder='';}catch(e){}
+  try{const o=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(){const r=o.apply(this,arguments);try{document.getElementById('dailyCareNumericPopupInput').placeholder='';}catch(e){}return r;};}catch(e){}
+  /* 내비게이션 바 높이 */
+  const setNav=px=>{const n=Math.max(0,Math.round(Number(px)||0));document.documentElement.style.setProperty('--navb',n+'px');window.__lgNavV=n;};
+  window.__lgNav=setNav;
+  try{if(window.LogonlyUi&&typeof LogonlyUi.navInset==='function')setNav(LogonlyUi.navInset());}catch(e){}
+  setTimeout(()=>{try{if(window.LogonlyUi)setNav(LogonlyUi.navInset());}catch(e){}},1200);
 })();
 
 </script>
