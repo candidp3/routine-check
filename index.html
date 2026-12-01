@@ -3678,6 +3678,24 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .edDate::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--rc-mu);font-size:var(--fs-1);pointer-events:none}
 #rPauseUntil{background-image:none!important;padding-right:26px!important}
 
+.edRow3{grid-template-columns:4fr 4fr 2fr!important}
+.edRow73{grid-template-columns:8fr 2fr!important}
+.edG .edGBox{gap:4px;padding:0 4px;flex-direction:column}
+.edG .edGT{font-size:10px;color:var(--rc-tx2);line-height:1;white-space:nowrap}
+#rPauseWrap .rPauseRow>:not(.edDate):not(input){display:none!important}
+.edRecRow{grid-template-columns:1fr 1fr!important}
+.mtBox{margin-top:0}
+.mtSec{margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--rc-tx2)}
+.mtSubs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--rc-card,#fff);border-radius:14px;padding:4px}
+.mtTg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mtTg button{height:40px;border:1.5px solid var(--rc-line);background:var(--rc-card);color:var(--rc-tx);border-radius:12px;font:inherit;font-size:14px}
+.mtTg button.on{border-color:var(--rc-g);background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));font-weight:600}
+
+.rmBox.rmOne .mtBox .rmSubs{display:grid!important}
+#rPauseWrap .rPauseRow{display:block!important}
+#rPauseWrap .edDate{width:100%}
+#rPauseWrap #rPauseUntil{width:100%!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -18186,7 +18204,7 @@ document.addEventListener('click',e=>{
     const tb=document.querySelector('#routineModal .ufTypeBox');if(tb){let a=tb;['rLtUnitWrap','rCountOptions','rTimeOptions','rFreeOptions','rNumGraphRow'].forEach(id=>{const e=$(id);if(!e)return;if(a.nextElementSibling!==e)a.after(e);a=e;});}}
   function relabel(){
     const tb=document.querySelector('#routineModal .ufTypeBox .ufLabel');if(tb&&/기록 방식/.test(tb.textContent))tb.textContent='구분';
-    document.querySelectorAll('.rmBox').forEach(b=>{const subs=b.querySelectorAll('.rmSubs>.rmS');b.classList.toggle('rmOne',subs.length<=1);b.querySelectorAll('.rmSec').forEach(s=>{if(/세부 방식/.test(s.textContent))s.textContent='세부';});});
+    document.querySelectorAll('.rmBox').forEach(b=>{const subs=b.querySelectorAll(':scope>.rmSubs>.rmS');b.classList.toggle('rmOne',subs.length<=1);b.querySelectorAll('.rmSec').forEach(s=>{if(/세부 방식/.test(s.textContent))s.textContent='세부';});});
   }
   try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{relabel();numVis();}catch(e){}return r;};}catch(e){}
   const om=openRoutineModal;
@@ -18244,6 +18262,56 @@ document.addEventListener('click',e=>{
   document.addEventListener('change',e=>{if(e.target&&/^rNumGraph[AB]?$/.test(e.target.id))syncFrom(e.target);},true);
   const om=openRoutineModal;
   openRoutineModal=function(id){const r=om.apply(this,arguments);const go=()=>{try{build();const ng=$('rNumGraph');if(ng)syncFrom(ng);}catch(e){console.warn(e);}};setTimeout(go,60);setTimeout(go,300);return r;};
+})();
+
+/* 일상 루틴 창 4 (2026-12-01): 그래프 20%(설명은 체크 옆), 반복·잠시 쉬기 같은 너비, '식사 기록에 넣기',
+   메모의 세부 = 한 줄 메모 · 여러 개 고르기 · 골라서 적기 + 함께 적기(언제 · 어디서 · 누구랑) → 기록 틀을 만들어 줌 */
+(function(){
+  const $=id=>document.getElementById(id);
+  function tidy(){
+    document.querySelectorAll('#routineModal .edG .edGBox').forEach(b=>{if(!b.querySelector('.edGT')){const s=document.createElement('span');s.className='edGT';s.textContent='기록 화면';b.appendChild(s);}});
+    ['rLtUnitWrap','rCountOptions','rTimeOptions'].forEach(id=>$(id)?.querySelectorAll(':scope>.edHint').forEach(h=>h.remove()));
+    const pw=$('rPauseWrap'),lb=pw&&pw.querySelector(':scope>label');if(lb&&!lb.__v4){lb.__v4=1;lb.innerHTML='잠시 쉬기 <span class="fieldHint">이 날까지</span>';}
+    const ml=$('rIsMeal')?.closest('label');if(ml&&ml.lastChild&&ml.lastChild.nodeType===3)ml.lastChild.textContent='식사 기록에 넣기';
+  }
+  /* --- 메모 세부 --- */
+  const MT=[['free','한 줄 메모','자유롭게 적어요'],['list','여러 개 고르기','적었던 것을 칩으로 담아요'],['kind','골라서 적기','하나 고르고 내용을 적어요']];
+  const TG=[['when','언제'],['where','어디서'],['who','누구랑']];
+  let MS=null;
+  const isWhere=f=>f.type==='pick'&&/어디서|장소/.test(f.label||'');
+  function infer(rid){
+    const s={k:'free',when:false,where:false,who:false,dirty:false,custom:false};const t=rid&&tplGet(rid);if(!t)return s;
+    const fs=t.fields.filter(f=>f.type!=='bar');s.when=fs.some(f=>f.type==='time');s.who=fs.some(f=>f.type==='people');s.where=fs.some(isWhere);
+    const core=fs.filter(f=>!(f.type==='time'||f.type==='people'||isWhere(f)));
+    if(core.length===1&&core[0].type==='text')s.k='free';else if(core.length===1&&core[0].type==='multi')s.k='list';
+    else if(core.length===2&&core[0].type==='pick'&&/^(multi|text)$/.test(core[1].type))s.k='kind';else s.custom=true;
+    return s;
+  }
+  function fieldsOf(s){
+    const g=[];if(s.k==='kind')g.push({type:'pick',label:'종류'});if(s.when)g.push({type:'time',label:'언제'});if(s.where)g.push({type:'pick',label:'어디서'});
+    g.push(s.k==='free'?{type:'text',label:'메모'}:{type:'multi',label:'내용'});if(s.who)g.push({type:'people',label:'누구랑'});
+    if(s.k==='free'&&!s.when&&!s.where&&!s.who)return null;
+    const out=[];g.forEach((f,i)=>{if(i)out.push({type:'bar'});out.push(f);});return {fields:out};
+  }
+  function memoHtml(){
+    if(!MS)MS=infer($('rId')?.value||'');
+    return `<div class="mtBox"><div class="mtSec">세부</div><div class="rmSubs mtSubs">${MT.map(([k,n,d])=>`<button type="button" class="rmS${!MS.custom&&MS.k===k?' on':''}" onclick="mtPick('${k}')"><span class="rmR"></span><span class="rmT"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+      <div class="mtSec">함께 적기</div><div class="mtTg">${TG.map(([k,n])=>`<button type="button" class="${MS[k]?'on':''}" onclick="mtTog('${k}')">${n}</button>`).join('')}</div>
+      ${MS.custom?'<div class="edHint">직접 만든 기록 틀을 쓰고 있어요. 위에서 고르면 바뀌어요.</div>':''}</div>`;
+  }
+  window.mtPick=k=>{if(!MS)return;MS.k=k;MS.custom=false;MS.dirty=true;rmRender();};
+  window.mtTog=k=>{if(!MS)return;MS[k]=!MS[k];if(MS.custom){MS.custom=false;}MS.dirty=true;rmRender();};
+  const rh=rmHtml;rmHtml=function(){let h=rh.apply(this,arguments);try{if(RMS&&RMS.cat==='rt'&&RMS.m==='memo'&&RMS.box==='rmBoxRt')h+=memoHtml();}catch(e){}return h;};
+  const om=openRoutineModal;
+  openRoutineModal=function(id){MS=null;const r=om.apply(this,arguments);setTimeout(tidy,80);setTimeout(()=>{tidy();try{if(RMS&&RMS.m==='memo')rmRender();}catch(e){}},320);return r;};
+  const sv=saveRoutineFromModal;
+  saveRoutineFromModal=function(){
+    const editId=$('rId')?.value||'',before=new Set(loadLifeRoutines().map(x=>x.id)),memo=$('rType')?.value==='free',st=MS;
+    const r=sv.apply(this,arguments);
+    try{if(memo&&st&&st.dirty){const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));if(t)tplSet(t.id,fieldsOf(st));}}catch(e){}
+    return r;
+  };
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{tidy();}catch(e){}return r;};}catch(e){}
 })();
 
 </script>
