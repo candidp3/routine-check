@@ -3835,7 +3835,6 @@ input:is([type="time"],[type="date"])::-webkit-inner-spin-button,input:is([type=
 :is(.lifeModal,.routineInputCard,.routineActionOverlay) select:not(.subSelNative){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M0 0h9L4.5 6z' fill='%239aa3a0'/%3E%3C/svg%3E")!important}
 .tplWhereFirst.tplBox.tplCompact:has(.tplHalf){grid-template-columns:minmax(0,65fr) minmax(0,35fr)!important}
 /* 데일리케어 카드 한 줄 */
-.dailyCareMeta .dcVal.dcOne{font-size:inherit}
 /* 숫자 기록 창 맨 위 */
 .ltDeco.cmNow{margin:4px 0 10px}
 .ltMood b{font-size:17px!important;font-weight:600!important}
@@ -3879,6 +3878,22 @@ input:is([type="time"],[type="date"])::-webkit-inner-spin-button,input:is([type=
 .te2 .te2Row>input{flex:0 1 34%!important}
 .te2 .te2Row>.subSel{flex:1 1 auto!important}
 .te2 .te2Row .subSelBtn .ssD{display:none}
+/* 시간 칸 화살표 하나만 (기기 기본 화살표 숨김) */
+input:is([type="time"],[type="date"]){-webkit-appearance:none!important;appearance:none!important}
+input:is([type="time"],[type="date"])::-webkit-calendar-picker-indicator{background:none!important}
+input:is([type="time"],[type="date"])::-webkit-date-and-time-value{text-align:left}
+/* 시간대 여러 개 고르기 (누적 기록) */
+.rAlsoHid{display:none!important}
+.rAlso{margin-top:0}
+.rAlsoNote{font-size:11.5px;color:var(--rc-mu);margin-top:6px}
+/* 칸 직접 고치기: 보이는 모양 */
+.te2 .te2Prev{margin-top:12px}
+.te2 .te2PrevT{font-size:var(--fs-1);color:var(--rc-mu);margin-bottom:6px}
+.te2 .te2PrevRow{border:1px solid var(--rc-line);border-radius:12px;padding:10px 12px}
+.te2 .te2PrevRow b{display:block;font-size:14.5px;font-weight:600;color:var(--rc-tx)}
+.te2 .te2PrevM{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:12.5px;color:var(--rc-mu)}
+.te2 .te2PrevM span:last-child:not(:first-child){flex:none}
+.te2 .te2Kinds{grid-template-columns:auto 1fr auto}
 
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
@@ -19043,7 +19058,7 @@ document.addEventListener('click',e=>{
     const log=getLifeDayLogs().find(x=>x.routineId===r.id),lt=typeof ltOf==='function'?ltOf(r):'';
     if(r.type==='count')return goalLine('acc',Number(log?.value)||0,r.target,r.unit||'개');
     if(lt==='numeric'){let v=null;try{v=dailyCareNumericValue(lifeLogKey(),ltDefId(r.id));}catch(e){}return goalLine('rec',v,r.target,r.ltUnit||'');}
-    if(lt==='mood'){try{const c=ltCount(r,lifeLogKey());return c.n?`기록 ${c.t||''}`.trim():'';}catch(e){return null;}}
+    if(lt==='mood'){try{const a=oneOffLogsOn(lifeLogKey(),ltDefId(r.id)).map(o=>MOOD_LABELS[o.x.value]||'').filter(Boolean);return a.length?`기록 ${a.join(' · ')}`:'';}catch(e){return null;}}
     if(r.type==='time'&&!lt){let m=Number(log?.duration)||0;if(!m&&r.range){try{const g=rtRangeGet(r.id);if(g){const t=x=>{const[a,b]=x.split(':').map(Number);return a*60+b;};m=(t(g.end)-t(g.start)+1440)%1440;}}catch(e){}}
       return goalLine('time',m,r.target,'분');}
     return null;
@@ -19052,26 +19067,6 @@ document.addEventListener('click',e=>{
     try{if(r&&!timerElapsedForRoutine(r.id)&&!isMealFreeRoutine(r)){const g=rtGoal(r);if(g!==null)return g?`<div class="lifeRoutineMeta">${E(g)}</div>`:'';}}catch(e){}
     return lm.apply(this,arguments);
   };
-  /* 데일리케어 카드도 같은 문구 (한 줄) */
-  const dd=dcDecorate;dcDecorate=function(){
-    dd.apply(this,arguments);
-    document.querySelectorAll('#viewToday .dailyCareGrid .dailyCareItemCard[data-daily-care-id]').forEach(card=>{
-      try{
-        const id=card.dataset.dailyCareId,d=dcDefOf(id),meta=card.querySelector('.dailyCareMeta');if(!meta||!d||card.classList.contains('dcSp'))return;
-        if(typeof lgIsMood==='function'&&lgIsMood(d))return;
-        let s=null;
-        if(card.classList.contains('dailyCareNumericCard'))s=goalLine('rec',dailyCareNumericValue(activeDateKey,id),d.target,d.unit||'');
-        else if(id==='sleep'){if(loadSleepSession()?.startAt)return;const x=calendarDaySleepRecord(activeDateKey);s=goalLine('time',Number.isFinite(x.dur)?x.dur:0,Math.round((Number(d.target)||0)*60));}
-        else if(d.type==='duration'){if(getDailyCareDurationSession(id)?.startAt)return;const raw=readDailyCareMetricValue(activeDateKey,id),val=raw&&typeof raw==='object'?raw:null;
-          if(val&&!Number.isFinite(Number(val.minutes)))return;s=goalLine('time',val?Number(val.minutes):0,Number(d.durationGoalMinutes)||0);}
-        else if(d.type==='cumulative'||!d.type)s=goalLine('acc',dailyCareNumericValue(activeDateKey,id)??0,d.target,d.unit||'');
-        if(s===null)return;
-        const k=s?s.indexOf(' / '):-1;const html=k>0?`<span class="dcVal dcOne">${E(s.slice(0,k))}</span><small class="dcGoal">/ ${E(s.slice(k+3))}</small>`:`<span class="dcVal dcOne${s?'':' dcNone'}">${E(s||'기록 없음')}</span>`;
-        if(meta.innerHTML!==html)meta.innerHTML=html;meta.classList.add('dcTwo');
-      }catch(e){}
-    });
-  };
-  try{dcDecorate();}catch(e){}
 
   /* --- 숫자(수치 · 단계): 기록한 뒤 다시 누르면 기록 창을 바로 --- */
   let LT=null,SH=null;
@@ -19138,21 +19133,35 @@ document.addEventListener('click',e=>{
 
   /* --- 누적 기록: 다른 시간대에도 보이기 --- */
   let edAlso=null;
-  function alsoMount(id){
-    const co=$('rCountOptions');if(!co)return;
-    let h=$('rAlsoBox');if(!h){h=document.createElement('div');h.id='rAlsoBox';h.className='rAlso';co.appendChild(h);}
-    const rt=id?loadLifeRoutines().find(x=>x.id===id):null;edAlso=new Set(rt&&Array.isArray(rt.alsoBlocks)?rt.alsoBlocks:[]);
-    const draw=()=>{const home=$('rBlock')?.value;const bs=lifeBlockDefs().filter(b=>b.id!==home);
-      h.innerHTML=`<div class="ufLabel">다른 시간대에도 보이기 <span>합계는 하나</span></div><div class="rAlsoChips">${bs.map(b=>`<button type="button" class="${edAlso.has(b.id)?'on':''}" data-b="${b.id}">${E(b.name)}</button>`).join('')}</div>`;
-      h.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const k=x.dataset.b;edAlso.has(k)?edAlso.delete(k):edAlso.add(k);draw();});};
-    draw();if(!h.__b){h.__b=1;$('rBlock')?.addEventListener('change',draw);}
-    h.classList.toggle('hide',$('rBlock')?.value==='free');
+  const isAdd=()=>{try{return RMS&&RMS.cat==='rt'&&rmKey(RMS.m,RMS.s)==='num.add';}catch(e){return false;}};
+  function alsoVis(){
+    const sel=$('rBlock'),h=$('rAlsoBox');if(!sel||!h)return;const on=isAdd();
+    h.classList.toggle('hide',!on);const ss=sel.closest('.subSel')||sel;ss.classList.toggle('rAlsoHid',on);
   }
+  function alsoMount(id){
+    const sel=$('rBlock');if(!sel)return;
+    const field=sel.closest('.subSel')?.parentElement||sel.parentElement;
+    let h=$('rAlsoBox');if(!h){h=document.createElement('div');h.id='rAlsoBox';h.className='rAlso';field.appendChild(h);}
+    const rt=id?loadLifeRoutines().find(x=>x.id===id):null;
+    edAlso=new Set([sel.value].concat(rt&&Array.isArray(rt.alsoBlocks)?rt.alsoBlocks:[]).filter(Boolean));
+    const opts=()=>[...sel.options].map(o=>[o.value,String(o.textContent||'').split(' · ')[0].trim()]);
+    const pick=k=>{
+      if(k==='free'){edAlso=new Set(['free']);}
+      else{edAlso.delete('free');if(edAlso.has(k)){if(edAlso.size>1)edAlso.delete(k);}else edAlso.add(k);}
+      const first=opts().map(o=>o[0]).find(v=>edAlso.has(v));
+      if(first&&sel.value!==first){sel.value=first;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      draw();
+    };
+    function draw(){h.innerHTML=`<div class="rAlsoChips">${opts().map(([v,n])=>`<button type="button" class="${edAlso.has(v)?'on':''}" data-b="${E(v)}">${E(n)}</button>`).join('')}</div><div class="rAlsoNote">여러 시간대를 고르면 모두에 보이고 합계는 하나예요</div>`;
+      h.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>pick(x.dataset.b));}
+    draw();alsoVis();
+  }
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{alsoVis();}catch(e){}return r;};}catch(e){}
   const om=openRoutineModal;openRoutineModal=function(id){const r=om.apply(this,arguments);setTimeout(()=>{try{if(!$('routineModal')?.classList.contains('hide'))alsoMount(id);}catch(e){}},360);return r;};
   const svm=saveRoutineFromModal;saveRoutineFromModal=function(){
     const editId=$('rId')?.value||'',before=new Set(loadLifeRoutines().map(x=>x.id)),a=edAlso?[...edAlso]:null;
     const r=svm.apply(this,arguments);
-    try{if(a){const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));if(t){if(t.type==='count'&&a.length&&t.block!=='free')t.alsoBlocks=a.filter(b=>b!==t.block);else delete t.alsoBlocks;saveLifeRoutines(L);}}}catch(e){}
+    try{if(a){const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));if(t){const x=a.filter(b=>b!==t.block&&b!=='free');if(t.type==='count'&&x.length&&t.block!=='free')t.alsoBlocks=x;else delete t.alsoBlocks;saveLifeRoutines(L);}}}catch(e){}
     return r;
   };
   function alsoRender(){
@@ -19194,7 +19203,7 @@ document.addEventListener('click',e=>{
     if(!t||!t.m||!t.fields.some(isX))return F0.apply(this,arguments);
     const base={...t,fields:t.fields.map(f=>isX(f)?{...f,x:0,label:'\u0000'+f.label}:f)};
     const o=F0.call(this,base,String(raw||'').split(/\s*\|\s*/).filter(s=>!t.fields.some(f=>isX(f)&&s.startsWith(String(f.label)+':'))).join(' | '));
-    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s?`${f.label} ${s}`:'';}).filter(Boolean);if(ex.length)o.left=[o.left].concat(ex).filter(Boolean).join(' · ');}catch(e){}
+    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s?`${f.label} ${s}`:'';}).filter(Boolean);if(ex.length)o.left=[o.left].concat(ex).filter(Boolean).join(' | ');}catch(e){}
     return o;
   };
   const I0=mtInfer;mtInfer=function(t){const s=I0.apply(this,arguments);try{s.order=t&&t.m?t.fields.map(f=>f.label):null;}catch(e){}return s;};
@@ -19213,15 +19222,15 @@ document.addEventListener('click',e=>{
     return r;
   };
   /* 칸 직접 고치기 */
-  const TY=[['multi','태그','여러 개를 골라 담아요','사과 · 요거트'],['pick','선택','하나만 골라요','집 / 회사'],['text','메모','자유롭게 적어요','한 줄 메모'],['time','시간','시각을 적어요','19:00~20:00']];
+  const TY=[['multi','태그','적거나 이전 기록에서 골라 담아요','사과 · 요거트'],['text','메모','자유롭게 적어요','한 줄 메모'],['time','시간','시각을 적어요','19:00']];
   const tyName=k=>(TY.find(x=>x[0]===k)||[k,k==='people'?'함께':k])[1];
   tplEdRender=function(){
     const el=$('tplEdRoot');if(!el||!tplEd)return;
     if(tplEd.m===undefined||tplEd.v2===undefined){const cur=tplGet(tplEd.rid);tplEd.m=!!(cur&&cur.m);tplEd.v2=1;if(tplEd.m)tplEd.fields=cur.fields.map(f=>({...f}));}
     const fs=tplEd.fields,isItem=tplEd.m&&fs.some(f=>!isX(f)&&f.label==='항목');
     const mv=(i,d)=>`<button type="button" onclick="tplEdMove(${i},${d})" aria-label="${d<0?'위로':'아래로'}"${(d<0&&i===0)||(d>0&&i===fs.length-1)?' disabled':''}>${d<0?'↑':'↓'}</button>`;
-    const typeSel=(f,i)=>{const opts=TY.map(x=>x.slice(0,3));if(f.type==='people')opts.push(['people','함께','누구랑']);
-      return `<select class="te2Type" onchange="tplEd.fields[${i}].type=this.value;tplEdRender()">${opts.map(([k,n,d])=>`<option value="${k}"${f.type===k?' selected':''}>${n} · ${d}</option>`).join('')}</select>`;};
+    const typeSel=(f,i)=>{const opts=TY.map(x=>x.slice(0,2));if(f.type==='pick')opts.push(['pick','선택']);if(f.type==='people')opts.push(['people','함께']);
+      return `<select class="te2Type" onchange="tplEd.fields[${i}].type=this.value;tplEdRender()">${opts.map(([k,n])=>`<option value="${k}"${f.type===k?' selected':''}>${n}</option>`).join('')}</select>`;};
     const rows=fs.map((f,i)=>{
       if(f.type==='bar')return `<div class="te2Row te2Bar"><span>구분선 |</span>${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;
       if(tplEd.m&&!isX(f))return `<div class="te2Row te2Fix"><span class="te2Nm">${E(isItem&&f.label==='내용'?'태그':f.label)}</span><span class="te2Tag">기본</span>${mv(i,-1)}${mv(i,1)}<i></i></div>`;
@@ -19232,13 +19241,27 @@ document.addEventListener('click',e=>{
       <div class="routineActionTitle">${E(tplEd.name)} 기록 칸</div>
       ${tplEd.m?'<div class="te2Note">기본 칸은 세부 · 함께 적기에서 넣고 빼요. 순서는 여기서 바꿔요.</div>':''}
       <div class="te2List">${rows}</div>
-      <div class="te2Adds"><button type="button" onclick="tplEd.fields.push(${tplEd.m?"{type:'text',label:'',x:1}":"{type:'pick',label:''}"});tplEdRender()">+ 칸 추가</button>${tplEd.m?'':`<button type="button" onclick="tplEd.fields.push({type:'bar'});tplEdRender()">+ 구분선</button>`}</div>
+      <div class="te2Adds"><button type="button" onclick="tplEd.fields.push(${tplEd.m?"{type:'multi',label:'',x:1}":"{type:'multi',label:''}"});tplEdRender()">+ 칸 추가</button>${tplEd.m?'':`<button type="button" onclick="tplEd.fields.push({type:'bar'});tplEdRender()">+ 구분선</button>`}</div>
+      ${prevHTML()}
       <div class="te2Kinds">${TY.map(([k,n,d,x])=>`<div><b>${n}</b><span>${d}</span><em>${x}</em></div>`).join('')}</div>
       ${mine.length?`<button type="button" class="te2Fold" onclick="tplEd.mineOpen=!tplEd.mineOpen;tplEdRender()">내가 만든 모양 가져오기 <i>${tplEd.mineOpen?'▴':'▾'}</i></button>${tplEd.mineOpen?`<div class="te2Mine">${mine.map(id=>`<button type="button" onclick="tplEd.m=false;tplEd.fields=JSON.parse(JSON.stringify(tplGet('${id}').fields)).map(f=>{const g={...f};delete g.x;return g;});tplEdRender()"><b>${E(tplItemName(id))}</b><small>${E(tplLastText(id)||tplGet(id).fields.filter(f=>f.type!=='bar').map(f=>f.label).join(' · '))}</small></button>`).join('')}</div>`:''}`:''}
       ${others.length?`<button type="button" class="te2Fold" onclick="tplEd.share=!tplEd.share;tplEdRender()">다른 활동에도 쓰기${tplEd.also.size?` (${tplEd.also.size})`:''} <i>${tplEd.share?'▴':'▾'}</i></button>${tplEd.share?`<div class="tplChips">${others.map(r=>`<button type="button" class="tplChip${tplEd.also.has(r.id)?' on':''}" onclick="tplEd.also.has('${r.id}')?tplEd.also.delete('${r.id}'):tplEd.also.add('${r.id}');tplEdRender()">${E(r.name)}</button>`).join('')}</div>`:''}`:''}
       <div class="routineInputActions"><button type="button" onclick="tplEdClear()">${tplGet(tplEd.rid)?'틀 없이 쓰기':'취소'}</button><button type="button" class="primary" onclick="tplEdSave()">저장</button></div>
     </div>`;
   };
+  function prevHTML(){
+    try{
+      const fs=tplEd.fields.filter(f=>f.type!=='bar'),t={...(tplGet(tplEd.rid)||{}),fields:fs,m:tplEd.m?1:0};
+      const S={'태그':['산책'],'항목':'운동','내용':['스쿼트'],'메모':'메모','언제':['19:00'],'어디서':'집','누구랑':['최준']};
+      const vals={};fs.forEach((f,i)=>{const l=String(f.label||'').trim();
+        if(!isX(f)&&S[l]!==undefined){vals[i]=S[l];return;}
+        const nm=l||tyName(f.type);
+        vals[i]=f.type==='time'?['20:00']:(f.type==='multi'||f.type==='people')?[t.m?'예시':nm+' 예시']:(t.m?'예시':nm+' 예시');});
+      const raw=tplCompose(t,vals);
+      let L=raw,R='';if(t.m){const o=mtFormat(t,raw);L=o.left||'';R=o.right||'';}
+      return `<div class="te2Prev"><div class="te2PrevT">목록 · 캘린더에서는 이렇게 보여요</div><div class="te2PrevRow"><b>${E(tplEd.name)}</b><div class="te2PrevM"><span>${E(L)}</span>${R?`<span>${E(R)}</span>`:''}</div></div></div>`;
+    }catch(e){return '';}
+  }
   tplEdMove=function(i,d){const a=tplEd.fields,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];tplEdRender();};
   const S0=tplEdSave;tplEdSave=function(){
     if(!tplEd||!tplEd.m||!tplEd.v2)return S0.apply(this,arguments);
@@ -19248,6 +19271,19 @@ document.addEventListener('click',e=>{
     tplSet(rid,t);also.forEach(id=>tplSet(id,JSON.parse(JSON.stringify(t))));
     tplEdClose();tplMount(rid);appToast('기록 칸을 저장했어요');
   };
+  /* --- 프리타임 · 퀵로그 아래 캡슐도 같은 문구 (데일리케어 카드는 예전 모양 그대로) --- */
+  const ft=ftTodayChips;ftTodayChips=function(){
+    const r=ft.apply(this,arguments);
+    try{const rs=loadLifeRoutines();document.querySelectorAll('.ftTodayLogs .olChip').forEach(c=>{const m=/handleRoutineRowTap\(null,'([^']+)'\)/.exec(c.getAttribute('onclick')||'');const rt=m&&rs.find(x=>x.id===m[1]);if(!rt)return;const g=rtGoal(rt);if(g){const sp=c.querySelector('span');if(sp)sp.textContent=g;}});}catch(e){}
+    return r;
+  };
+  const qi=quickLogItems;quickLogItems=function(k,cal){
+    const items=qi.apply(this,arguments);
+    try{loadOneOffDefinitions().filter(d=>d.type==='numeric').forEach(d=>{const dd=normalizeDailyCareDefinition(dailyCareDef(d.id)||d);const pt=dailyCareStoredPoint(dd,k);if(!(pt.recorded&&Number.isFinite(pt.value)))return;
+      const old=`${formatDailyCareNumber(pt.value)}${d.unit||''}`,it=items.find(x=>x.n===qlName(d)&&x.t===old);if(it)it.t=goalLine('rec',pt.value,dd.target,d.unit||dd.unit||'');});}catch(e){}
+    return items;
+  };
+  try{ftTodayChips();renderOneOffTodayLogs();}catch(e){}
 })();
 
 </script>
