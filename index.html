@@ -19198,19 +19198,21 @@ document.addEventListener('click',e=>{
 
   /* --- 메모 틀: 기본 칸도 순서 바꾸기, 추가 칸 표시는 '칸 이름 값' --- */
   const isX=f=>f&&f.x;
+  const isWho=f=>f&&!f.x&&f.label==='누구랑';
+  const whoLast=a=>{const w=a.filter(isWho);return w.length?a.filter(f=>!isWho(f)).concat(w):a;};
   const xFmt=(f,v)=>{if(f.type==='multi'||f.type==='people')return (Array.isArray(v)?v:[]).filter(Boolean).join(' · ');if(f.type==='time')return (Array.isArray(v)?v:[]).filter(Boolean).join(' ');return String(v||'').trim();};
   const F0=mtFormat;mtFormat=function(t,raw){
     if(!t||!t.m||!t.fields.some(isX))return F0.apply(this,arguments);
     const base={...t,fields:t.fields.map(f=>isX(f)?{...f,x:0,label:'\u0000'+f.label}:f)};
     const o=F0.call(this,base,String(raw||'').split(/\s*\|\s*/).filter(s=>!t.fields.some(f=>isX(f)&&s.startsWith(String(f.label)+':'))).join(' | '));
-    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s?`${f.label} ${s}`:'';}).filter(Boolean);if(ex.length)o.left=[o.left].concat(ex).filter(Boolean).join(' | ');}catch(e){}
+    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s?`${f.label} ${s}`:'';}).filter(Boolean);if(ex.length){const m=/^(.*?)\s+(with\s+.+)$/.exec(o.left||'');const core=m?m[1]:o.left,who=m?m[2]:'';o.left=[core].concat(ex).filter(Boolean).join(' | ')+(who?' '+who:'');}}catch(e){}
     return o;
   };
   const I0=mtInfer;mtInfer=function(t){const s=I0.apply(this,arguments);try{s.order=t&&t.m?t.fields.map(f=>f.label):null;}catch(e){}return s;};
   const M0=mtFields;mtFields=function(s){
     const o=M0.apply(this,arguments);
     try{if(o&&s&&Array.isArray(s.order)){const idx=l=>s.order.indexOf(l);const known=o.fields.filter(f=>idx(f.label)>=0).sort((a,b)=>idx(a.label)-idx(b.label));const res=known.slice();
-      o.fields.forEach((f,i)=>{if(idx(f.label)<0)res.splice(Math.min(i,res.length),0,f);});o.fields=res;}}catch(e){}
+      o.fields.forEach((f,i)=>{if(idx(f.label)<0)res.splice(Math.min(i,res.length),0,f);});o.fields=res;}if(o)o.fields=whoLast(o.fields);}catch(e){}
     return o;
   };
   /* 언제 · 어디서가 붙어 있을 때만 한 줄, 순서대로 35 : 65 */
@@ -19221,18 +19223,23 @@ document.addEventListener('click',e=>{
       box.classList.toggle('tplWhereFirst',hs.length===2&&hs[0].nextElementSibling===hs[1]&&(hs[0].querySelector('.tplLab')?.textContent||'').trim()==='어디서');}}catch(e){}
     return r;
   };
+  /* 저장된 메모 틀: 누구랑을 맨 끝으로 (읽기·저장은 칸 이름으로 해서 기록에는 영향 없음) */
+  try{const all=tplLoadAll();Object.keys(all).forEach(id=>{const t=tplGet(id);if(!t||!t.m)return;const f=whoLast(t.fields);if(f.some((x,i)=>x!==t.fields[i]))tplSet(id,{...t,fields:f});});}catch(e){}
   /* 칸 직접 고치기 */
   const TY=[['multi','태그','적거나 이전 기록에서 골라 담아요','사과 · 요거트'],['text','메모','자유롭게 적어요','한 줄 메모'],['time','시간','시각을 적어요','19:00']];
   const tyName=k=>(TY.find(x=>x[0]===k)||[k,k==='people'?'함께':k])[1];
   tplEdRender=function(){
     const el=$('tplEdRoot');if(!el||!tplEd)return;
     if(tplEd.m===undefined||tplEd.v2===undefined){const cur=tplGet(tplEd.rid);tplEd.m=!!(cur&&cur.m);tplEd.v2=1;if(tplEd.m)tplEd.fields=cur.fields.map(f=>({...f}));}
+    if(tplEd.m)tplEd.fields=whoLast(tplEd.fields);
     const fs=tplEd.fields,isItem=tplEd.m&&fs.some(f=>!isX(f)&&f.label==='항목');
-    const mv=(i,d)=>`<button type="button" onclick="tplEdMove(${i},${d})" aria-label="${d<0?'위로':'아래로'}"${(d<0&&i===0)||(d>0&&i===fs.length-1)?' disabled':''}>${d<0?'↑':'↓'}</button>`;
+    const lastI=tplEd.m&&fs.some(isWho)?fs.length-2:fs.length-1;
+    const mv=(i,d)=>`<button type="button" onclick="tplEdMove(${i},${d})" aria-label="${d<0?'위로':'아래로'}"${(d<0&&i===0)||(d>0&&i===lastI)?' disabled':''}>${d<0?'↑':'↓'}</button>`;
     const typeSel=(f,i)=>{const opts=TY.map(x=>x.slice(0,2));if(f.type==='pick')opts.push(['pick','선택']);if(f.type==='people')opts.push(['people','함께']);
       return `<select class="te2Type" onchange="tplEd.fields[${i}].type=this.value;tplEdRender()">${opts.map(([k,n])=>`<option value="${k}"${f.type===k?' selected':''}>${n}</option>`).join('')}</select>`;};
     const rows=fs.map((f,i)=>{
       if(f.type==='bar')return `<div class="te2Row te2Bar"><span>구분선 |</span>${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;
+      if(tplEd.m&&isWho(f))return `<div class="te2Row te2Fix"><span class="te2Nm">누구랑</span><span class="te2Tag">늘 맨 끝</span><i></i><i></i><i></i></div>`;
       if(tplEd.m&&!isX(f))return `<div class="te2Row te2Fix"><span class="te2Nm">${E(isItem&&f.label==='내용'?'태그':f.label)}</span><span class="te2Tag">기본</span>${mv(i,-1)}${mv(i,1)}<i></i></div>`;
       return `<div class="te2Row"><input value="${E(f.label||'')}" maxlength="12" placeholder="칸 이름" oninput="tplEd.fields[${i}].label=this.value.replace(/[|:]/g,'')">${typeSel(f,i)}${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;}).join('');
     const mine=Object.keys(tplLoadAll()).filter(id=>id!==tplEd.rid&&tplGet(id)&&tplItemName(id));
@@ -19262,11 +19269,11 @@ document.addEventListener('click',e=>{
       return `<div class="te2Prev"><div class="te2PrevT">목록 · 캘린더에서는 이렇게 보여요</div><div class="te2PrevRow"><b>${E(tplEd.name)}</b><div class="te2PrevM"><span>${E(L)}</span>${R?`<span>${E(R)}</span>`:''}</div></div></div>`;
     }catch(e){return '';}
   }
-  tplEdMove=function(i,d){const a=tplEd.fields,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];tplEdRender();};
+  tplEdMove=function(i,d){const a=tplEd.fields,j=i+d;if(j<0||j>=a.length||(tplEd.m&&(isWho(a[i])||isWho(a[j]))))return;[a[i],a[j]]=[a[j],a[i]];tplEdRender();};
   const S0=tplEdSave;tplEdSave=function(){
     if(!tplEd||!tplEd.m||!tplEd.v2)return S0.apply(this,arguments);
     const cur=tplGet(tplEd.rid)||{};
-    const fs=tplEd.fields.filter(f=>f.type!=='bar').map(f=>isX(f)?{type:f.type,label:String(f.label||'').trim()||tyName(f.type),x:1}:f);
+    const fs=whoLast(tplEd.fields).filter(f=>f.type!=='bar').map(f=>isX(f)?{type:f.type,label:String(f.label||'').trim()||tyName(f.type),x:1}:f);
     const rid=tplEd.rid,also=[...tplEd.also],t={...cur,fields:fs};
     tplSet(rid,t);also.forEach(id=>tplSet(id,JSON.parse(JSON.stringify(t))));
     tplEdClose();tplMount(rid);appToast('기록 칸을 저장했어요');
