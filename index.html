@@ -3753,6 +3753,80 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 /* 식사 + 메모 기록 틀: 식사시간 · 식사장소 줄은 언제 · 어디서 칸이 대신함 */
 #routineInputWrap.mtMeal .mealWhenRow{display:none!important}
 
+
+/* ===== 입력창 통일 (2026-12-01) ===== */
+/* 메모 틀: 언제 35% · 어디서 65% */
+.tplBox.tplCompact:has(.tplHalf){grid-template-columns:minmax(0,35fr) minmax(0,65fr)!important}
+/* 누적 기록 창 */
+.cmNow{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:2px 0 12px;color:var(--rc-tx2);font-size:var(--fs-2)}
+.cmNow b{font-size:28px;font-weight:700;color:var(--rc-tx);letter-spacing:-.5px}
+.cmNow em{font-style:normal;color:var(--rc-mu);font-size:var(--fs-3)}
+.cmQuick{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+.cmQuick button{height:42px;border:0;border-radius:12px;background:var(--rc-gl,var(--rc-soft));color:var(--rc-gd,var(--rc-tx));font:inherit;font-size:15px;font-weight:700}
+.cmAdd{display:flex;align-items:center;gap:6px;margin-top:10px}
+.cmAdd input{flex:1 1 auto;min-width:0;height:40px!important;box-sizing:border-box}
+.cmAdd span{color:var(--rc-mu);font-size:var(--fs-2)}
+.cmAdd button{flex:none;height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--rc-soft);color:var(--rc-tx);font:inherit;font-size:14px;font-weight:600}
+.cmFix{margin-top:6px;text-align:center}
+.cmFix>button{border:0;background:transparent;color:var(--rc-mu);font:inherit;font-size:12.5px;padding:6px}
+.cmFix .routineInputUnitRow{margin-top:4px}
+.nmHint{font-size:12.5px;color:var(--rc-tx2);text-align:center;margin:-2px 0 8px}
+/* 편집 창 빠른 버튼 */
+#rQuickBox,#rwQuickBox{margin-top:12px}
+.qbEd .ufLabel{font-size:var(--fs-1);color:var(--rc-mu);margin-bottom:6px}
+.qbEd .ufLabel span{margin-left:4px;opacity:.8}
+.qbEd .ufQChips{display:flex;flex-wrap:wrap;gap:6px}
+.qbEd .ufQChip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 10px;border-radius:99px;background:var(--rc-gl,var(--rc-soft));color:var(--rc-gd,var(--rc-tx));font-size:13px;font-weight:600}
+.qbEd .ufQChip button{border:0;background:transparent;color:inherit;font-size:14px;padding:0 5px;line-height:1}
+.qbEd .ufQEmpty{font-size:12.5px;color:var(--rc-mu)}
+.qbEd .ufQSug{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.qbEd .ufQSug>span{font-size:12px;color:var(--rc-mu);margin-right:2px}
+.qbEd .ufQSug button{border:1px solid var(--rc-line);background:transparent;border-radius:99px;padding:3px 9px;font:inherit;font-size:12.5px;color:var(--rc-tx2)}
+.qbEd .ufQAdd{display:flex;gap:6px;margin-top:8px}
+.qbEd .ufQAdd input{flex:1 1 auto;min-width:0;height:38px;box-sizing:border-box;border:1px solid transparent;border-radius:12px;background:var(--rc-soft);padding:0 10px;font:inherit;font-size:14px}
+.qbEd .ufQAdd button{flex:none;height:38px;padding:0 14px;border:0;border-radius:12px;background:var(--rc-soft);font:inherit;font-size:13.5px;font-weight:600;color:var(--rc-tx)}
+/* 시작~끝 이름 */
+#rRangeLabRow{margin-bottom:10px}
+.rmRangeNote{font-size:12.5px;color:var(--rc-mu);margin:-4px 0 8px}
+/* 데일리케어 시간 정보: 체크 칸 없이 두 칸씩 */
+#dailyCareItemModal .dailyCareDurationEditor{background:transparent!important;border:0!important;padding:0!important}
+#dailyCareItemModal .dailyCareDurationEditorTitle,#dailyCareItemModal .dailyCareDurationChecks{display:none!important}
+#dailyCareItemModal .dailyCareDurationEditorGrid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px 8px!important}
+#dailyCareItemModal .dailyCareDurationEditorGrid>label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-1);color:var(--rc-mu);min-width:0}
+#dailyCareItemModal .dailyCareDurationEditorGrid>label.dailyCareFormWide{grid-column:1/-1}
+#dailyCareItemModal .dailyCareDurationEditorGrid input{height:42px;box-sizing:border-box;width:100%;min-width:0}
+/* 칸 직접 고치기 */
+.te2 .te2Sec{font-size:var(--fs-1);color:var(--rc-mu);margin:10px 0 6px}
+.te2 .te2Sec small{margin-left:4px;opacity:.85}
+.te2 .te2Base{display:flex;flex-wrap:wrap;gap:5px}
+.te2 .te2Base span{padding:5px 11px;border-radius:99px;background:var(--rc-soft);font-size:13px;color:var(--rc-tx2)}
+.te2 .te2List{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.te2 .te2Row{display:flex;align-items:center;gap:6px}
+.te2 .te2Row>input{flex:1 1 40%;min-width:0;height:40px;box-sizing:border-box;border:1px solid transparent;border-radius:12px;background:var(--rc-soft);padding:0 10px;font:inherit;font-size:14px;color:var(--rc-tx)}
+.te2 .te2Row>.subSel,.te2 .te2Row>select{flex:1 1 45%;min-width:0;width:auto}
+.te2 .te2Row .subSelBtn{min-height:40px!important;height:40px;padding:0 10px}
+.te2 .te2Row>button{flex:none;width:30px;height:40px;border:0;background:transparent;color:var(--rc-mu);font-size:15px}
+.te2 .te2Bar span{flex:1;font-size:13px;color:var(--rc-mu);text-align:center;border-top:1px dashed var(--rc-line);padding-top:4px}
+.te2 .te2Empty{font-size:12.5px;color:var(--rc-mu);padding:4px 2px}
+.te2 .te2Adds{display:flex;gap:6px;margin-top:8px}
+.te2 .te2Adds button{border:1px dashed var(--rc-line);background:transparent;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;color:var(--rc-tx2)}
+.te2 .te2Help{font-size:11.5px;color:var(--rc-mu);margin-top:8px;line-height:1.5}
+.te2 .te2Help b{color:var(--rc-tx2);font-weight:600}
+.te2 .te2Fold{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;border:0;border-top:1px solid var(--rc-line);background:transparent;padding:10px 2px 2px;font:inherit;font-size:13.5px;color:var(--rc-tx2)}
+.te2 .te2Fold i{font-style:normal;color:var(--rc-mu)}
+.te2 .te2Mine{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.te2 .te2Mine button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;border-radius:12px;background:var(--rc-soft);padding:8px 11px;font:inherit;text-align:left}
+.te2 .te2Mine b{font-size:13.5px;color:var(--rc-tx)}
+.te2 .te2Mine small{font-size:12px;color:var(--rc-mu)}
+/* 드롭박스 · 시간 칸: 시간대 드롭박스와 같은 모양 */
+:is(.lifeModal,.routineInputCard,.routineActionOverlay,#swRoot,#rwRoot) input:is([type="time"],[type="date"]){background-color:var(--rc-soft)!important;border:1px solid transparent!important;border-radius:12px!important;color:var(--rc-tx);font:inherit;box-shadow:none!important}
+:is(.lifeModal,.routineInputCard,.routineActionOverlay) select:not(.subSelNative){appearance:none;-webkit-appearance:none;background:var(--rc-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center!important;border:1px solid transparent!important;border-radius:12px!important;padding-right:30px!important}
+.cmFix .hide,.cmFix>button.hide{display:none!important}
+#dailyCareItemModal .dailyCareDurationEditorGrid>label{text-align:left!important;align-items:stretch!important}
+#dailyCareItemModal .dailyCareDurationGoalRow{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center}
+#dailyCareItemModal .dailyCareDurationGoalRow span{font-size:var(--fs-2);color:var(--rc-tx2)}
+.te2 .routineInputActions>button:first-child{white-space:nowrap;flex:0 0 auto!important;padding:0 14px!important;width:auto!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -18598,6 +18672,293 @@ document.addEventListener('click',e=>{
       {summary:[sum,String(log.place||'').trim(),String(log.mealTime||'').trim()].filter(Boolean).join(' | ')});
     document.getElementById('routineActionButtons')?.classList.add('rasOne');
   };
+})();
+
+
+/* ===== 입력창 통일 (2026-12-01)
+   일상 루틴 창을 기준으로 일상 루틴 · 프리타임 · 퀵로그 · 데일리케어가 같은 칸을 씀
+   1) 메모 틀: 언제 35% · 어디서 65%, 항목별 기록의 '내용' 칸 이름은 '태그'(저장 모양은 그대로)
+   2) 숫자 세부: 수치 기록 · 누적 기록 · 단계 기록
+   3) 누적 기록: 편집 창에 빠른 버튼, 기록 창은 '누적 합계 + 빠른 버튼 + 직접 더하기'
+   4) 목록 표시: 목표 50kg → 기록 55 / 50kg, 누적 1,200 / 2,000ml
+   5) 시작~끝: 시작·끝 이름(예: 취침·기상), 기록 창 하나로 (데일리케어 수면도 같은 창)
+   6) 틀 고치기 → 칸 직접 고치기만 (기본 칸 + 추가 칸), 내가 만든 모양은 접어 둠
+   7) 드롭박스·시간 칸 모양은 시간대 드롭박스와 같게 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>escapeLife(String(s==null?'':s));
+  const fmt=n=>{try{return formatDailyCareNumber(n);}catch(e){return String(n);}};
+  const sg=n=>`${n>0?'+':''}${fmt(n)}`;
+
+  /* --- 2) 숫자 세부 이름 --- */
+  try{
+    RM_S.num.forEach(a=>{
+      if(a[0]==='once')a.splice(1,3,'수치 기록','한 번 재서 남겨요','몸무게 · 줄넘기 개수');
+      if(a[0]==='add')a.splice(1,3,'누적 기록','하루 동안 더해요','물 · 단백질 섭취량');
+      if(a[0]==='level')a.splice(1,3,'단계 기록','5단계로 골라요','컨디션 · 기분');
+    });
+  }catch(e){}
+
+  /* --- 1) 항목별 기록: '내용' 칸 이름을 '태그'로 보이기 --- */
+  const tr0=tplRender;tplRender=function(){
+    const r=tr0.apply(this,arguments);
+    try{if(tplS&&tplS.tpl&&tplS.tpl.m&&tplS.tpl.mk==='item')document.querySelectorAll('.tplBox .tplLab').forEach(l=>{if(l.textContent.trim()==='내용')l.textContent='태그';});}catch(e){}
+    return r;
+  };
+
+  /* --- 6-a) 메모 틀(m:1)의 추가 칸: 저장 모양 '… | 칸 이름: 값' --- */
+  const isX=f=>f&&f.x;
+  const xFmt=(f,v)=>{if(f.type==='multi'||f.type==='people')return (Array.isArray(v)?v:[]).filter(Boolean).join(' · ');if(f.type==='time')return (Array.isArray(v)?v:[]).filter(Boolean).join(' ');return String(v||'').trim();};
+  const P1=tplParse,C1=tplCompose;
+  tplParse=function(t,text){
+    if(!t||!t.m||!t.fields.some(isX))return P1.apply(this,arguments);
+    const xs=t.fields.map((f,i)=>[f,i]).filter(([f])=>isX(f)),got={};
+    const segs=String(text||'').split(/\s*\|\s*/).filter((s,k)=>{const m=s.match(/^([^:|]{1,20}):\s*(.*)$/);if(!m)return true;const hit=xs.find(([f])=>String(f.label||'').trim()===m[1].trim());if(!hit)return true;got[hit[1]]=m[2].trim();return false;});
+    const v=P1.call(this,t,segs.join(' | '));
+    xs.forEach(([f,i])=>{const s=got[i]||'';
+      if(f.type==='multi'||f.type==='people')v[i]=s?s.split(/\s*·\s*/).filter(Boolean):[];
+      else if(f.type==='time')v[i]=(s.match(TPL_TIME_RE)||[]).map(x=>x.replace(/\s+/g,''));
+      else v[i]=s;});
+    return v;
+  };
+  tplCompose=function(t,vals){
+    if(!t||!t.m||!t.fields.some(isX))return C1.apply(this,arguments);
+    const v=Object.assign({},vals),add=[];
+    t.fields.forEach((f,i)=>{if(!isX(f))return;const s=xFmt(f,vals[i]);if(s)add.push(`${String(f.label||'').trim()}: ${s}`);v[i]=(f.type==='multi'||f.type==='people'||f.type==='time')?[]:'';});
+    return [C1.call(this,t,v)].concat(add).filter(Boolean).join(' | ');
+  };
+  const F1=mtFormat;mtFormat=function(t,raw){
+    const o=F1.apply(this,arguments);
+    try{if(t&&t.m&&t.fields.some(isX)){const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>isX(f)?xFmt(f,v[i]):'').filter(Boolean);if(ex.length)o.left=[o.left].concat(ex).filter(Boolean).join(' · ');}}catch(e){}
+    return o;
+  };
+  /* 세부·함께 적기를 바꿔도 추가 칸은 남김 */
+  const I1=mtInfer;mtInfer=function(t){const s=I1.apply(this,arguments);try{s.x=t&&t.m?t.fields.filter(isX).map(f=>({...f})):[];}catch(e){}return s;};
+  const M1=mtFields;mtFields=function(s){
+    let o=M1.apply(this,arguments);const x=(s&&s.x)||[];
+    if(!x.length)return o;
+    if(!o)o={fields:[{type:'text',label:'메모'}],m:1,mk:'free',mw:0,mp:0,mh:0};
+    o.fields=o.fields.concat(x.map(f=>({...f,x:1})));return o;
+  };
+
+  /* --- 6-b) 칸 직접 고치기 창 --- */
+  const TY=[['multi','태그','여러 개'],['pick','선택','하나 고르기'],['text','메모','자유롭게'],['time','시간','몇 시~몇 시']];
+  const tyName=k=>(TY.find(x=>x[0]===k)||[k,k==='people'?'함께':k])[1];
+  tplEdRender=function(){
+    const el=$('tplEdRoot');if(!el||!tplEd)return;
+    if(tplEd.m===undefined){const cur=tplGet(tplEd.rid);tplEd.m=!!(cur&&cur.m);
+      if(tplEd.m){tplEd.base=cur.fields.filter(f=>!isX(f));tplEd.fields=cur.fields.filter(isX).map(f=>({type:f.type,label:f.label}));}}
+    const fs=tplEd.fields;
+    const typeSel=(f,i)=>{const opts=TY.slice();if(f.type==='people')opts.push(['people','함께','누구랑']);
+      return `<select data-i="${i}" class="te2Type" onchange="tplEd.fields[${i}].type=this.value;tplEdRender()">${opts.map(([k,n,d])=>`<option value="${k}"${f.type===k?' selected':''}>${n} · ${d}</option>`).join('')}</select>`;};
+    const rows=fs.map((f,i)=>f.type==='bar'
+      ?`<div class="te2Row te2Bar"><span>구분선 |</span><button type="button" onclick="tplEdMove(${i},-1)" aria-label="위로">↑</button><button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`
+      :`<div class="te2Row"><input value="${E(f.label||'')}" maxlength="12" placeholder="칸 이름" oninput="tplEd.fields[${i}].label=this.value.replace(/[|:]/g,'')">${typeSel(f,i)}<button type="button" onclick="tplEdMove(${i},-1)" aria-label="위로">↑</button><button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`).join('');
+    const baseNames=tplEd.m?(tplEd.base||[]).filter(f=>f.type!=='bar').map(f=>(tplEd.base.find(x=>x.label==='항목')&&f.label==='내용')?'태그':f.label):[];
+    const mine=Object.keys(tplLoadAll()).filter(id=>id!==tplEd.rid&&tplGet(id)&&tplItemName(id));
+    const others=tplOthers(tplEd.rid).filter(r=>r.id!==tplEd.rid);
+    el.innerHTML=`<div class="routineInputCard tplEdCard te2" role="dialog" aria-modal="true">
+      <div class="routineActionTitle">${E(tplEd.name)} 기록 칸</div>
+      ${tplEd.m?`<div class="te2Sec">기본 칸 <small>세부 · 함께 적기에서 바꿔요</small></div><div class="te2Base">${baseNames.map(n=>`<span>${E(n)}</span>`).join('')}</div><div class="te2Sec">추가 칸</div>`:''}
+      <div class="te2List">${rows||(tplEd.m?'<div class="te2Empty">더 적고 싶은 칸이 있으면 추가해요</div>':'')}</div>
+      <div class="te2Adds"><button type="button" onclick="tplEd.fields.push({type:'${tplEd.m?'text':'pick'}',label:''});tplEdRender()">+ 칸 추가</button>${tplEd.m?'':`<button type="button" onclick="tplEd.fields.push({type:'bar'});tplEdRender()">+ 구분선</button>`}</div>
+      <div class="te2Help">${TY.map(([k,n,d])=>`<b>${n}</b> ${d}`).join(' · ')}</div>
+      ${mine.length?`<button type="button" class="te2Fold" onclick="tplEd.mineOpen=!tplEd.mineOpen;tplEdRender()">내가 만든 모양 가져오기 <i>${tplEd.mineOpen?'▴':'▾'}</i></button>${tplEd.mineOpen?`<div class="te2Mine">${mine.map(id=>`<button type="button" onclick="tplEd.m=false;tplEd.fields=JSON.parse(JSON.stringify(tplGet('${id}').fields)).map(f=>{const g={...f};delete g.x;return g;});tplEdRender()"><b>${E(tplItemName(id))}</b><small>${E(tplLastText(id)||tplGet(id).fields.filter(f=>f.type!=='bar').map(f=>f.label).join(' · '))}</small></button>`).join('')}</div>`:''}`:''}
+      ${others.length?`<button type="button" class="te2Fold" onclick="tplEd.share=!tplEd.share;tplEdRender()">다른 활동에도 쓰기${tplEd.also.size?` (${tplEd.also.size})`:''} <i>${tplEd.share?'▴':'▾'}</i></button>${tplEd.share?`<div class="tplChips">${others.map(r=>`<button type="button" class="tplChip${tplEd.also.has(r.id)?' on':''}" onclick="tplEd.also.has('${r.id}')?tplEd.also.delete('${r.id}'):tplEd.also.add('${r.id}');tplEdRender()">${E(r.name)}</button>`).join('')}</div>`:''}`:''}
+      <div class="routineInputActions"><button type="button" onclick="tplEdClear()">${tplGet(tplEd.rid)?'틀 없이 쓰기':'취소'}</button><button type="button" class="primary" onclick="tplEdSave()">저장</button></div>
+    </div>`;
+  };
+  const S1=tplEdSave;tplEdSave=function(){
+    if(!tplEd||!tplEd.m)return S1.apply(this,arguments);
+    const cur=tplGet(tplEd.rid)||{};
+    const x=tplEd.fields.filter(f=>f.type!=='bar').map(f=>({type:f.type,label:String(f.label||'').trim()||tyName(f.type),x:1}));
+    const rid=tplEd.rid,also=[...tplEd.also],t={...cur,fields:(tplEd.base||[]).concat(x)};
+    tplSet(rid,t);also.forEach(id=>tplSet(id,JSON.parse(JSON.stringify(t))));
+    tplEdClose();tplMount(rid);appToast('기록 칸을 저장했어요');
+  };
+
+  /* --- 3) 누적 기록: 편집 창 빠른 버튼 --- */
+  window.qbEd=function(host,vals,unit,onChange){
+    vals=(vals||[]).slice();
+    const put=a=>{vals=[...new Set(a)].sort((x,y)=>x-y);onChange(vals.slice());draw();};
+    function draw(){
+      const u=unit(),sug=ufQuickSuggest(u).flatMap(n=>[n,-n]).filter(n=>!vals.includes(n));
+      host.innerHTML=`<div class="ufQuick qbEd"><div class="ufLabel">빠른 버튼 <span>기록할 때 누르는 버튼</span></div>
+        <div class="ufQChips">${vals.length?vals.map(n=>`<span class="ufQChip">${sg(n)}<button type="button" data-d="${n}" aria-label="${sg(n)} 지우기">×</button></span>`).join(''):'<span class="ufQEmpty">버튼이 없어요 · 아래에서 골라 주세요</span>'}</div>
+        <div class="ufQSug">${sug.length?'<span>추천</span>'+sug.map(n=>`<button type="button" data-a="${n}">${sg(n)}${E(u)}</button>`).join(''):''}</div>
+        <div class="ufQAdd"><input type="number" step="any" inputmode="decimal" placeholder="직접 넣기 (빼기는 -5처럼)"><button type="button" class="qbAdd">추가</button></div></div>`;
+      host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>put(vals.filter(x=>x!==Number(b.dataset.d))));
+      host.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>put(vals.concat([Number(b.dataset.a)])));
+      const ni=host.querySelector('.ufQAdd input');const add=()=>{const n=Number(String(ni.value).replace(',','.'));if(Number.isFinite(n)&&n!==0)put(vals.concat([n]));};
+      host.querySelector('.qbAdd').onclick=add;ni.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
+    }
+    draw();host._redraw=draw;
+  };
+  const qDefault=(u,t)=>{const s=ufQuickSuggest(u);return s.length?s:((t||0)>=500?[100,500,1000]:[10,50,100]);};
+  let edQuick=null;
+  function rtQuickMount(id){
+    const co=$('rCountOptions');if(!co)return;
+    let host=$('rQuickBox');if(!host){host=document.createElement('div');host.id='rQuickBox';co.appendChild(host);}
+    const rt=id?loadLifeRoutines().find(x=>x.id===id):null;
+    let touched=!!(rt&&Array.isArray(rt.quick));
+    const unit=()=>String($('rCountUnit')?.value||'').trim()||'개';
+    const mount=()=>{edQuick=touched?edQuick:qDefault(unit(),Number($('rCountTarget')?.value)||0);qbEd(host,edQuick,unit,v=>{edQuick=v;touched=true;});};
+    edQuick=touched?rt.quick.slice():null;mount();
+    host._unit=()=>{if(touched)host._redraw&&host._redraw();else mount();};
+    if(!host.__u){host.__u=1;$('rCountUnit')?.addEventListener('input',()=>host._unit&&host._unit());}
+  }
+  /* --- 5) 시작~끝: 시작·끝 이름 --- */
+  function rtRangeMount(id){
+    const to=$('rTimeOptions');if(!to)return;
+    let row=$('rRangeLabRow');
+    if(!row){row=document.createElement('div');row.id='rRangeLabRow';row.className='edRow2 rRangeLab';
+      row.innerHTML='<div class="edF"><label>시작 이름</label><input id="rRsLab" maxlength="8" placeholder="예: 취침"></div><div class="edF"><label>끝 이름</label><input id="rReLab" maxlength="8" placeholder="예: 기상"></div>';
+      to.insertBefore(row,to.firstChild);}
+    const rt=id?loadLifeRoutines().find(x=>x.id===id):null;
+    $('rRsLab').value=rt&&rt.rsl||'';$('rReLab').value=rt&&rt.rel||'';
+    rangeVis();
+  }
+  function rangeVis(){const row=$('rRangeLabRow');if(!row)return;let on=false;try{on=RMS&&RMS.cat==='rt'&&RMS.m==='time'&&RMS.s==='range';}catch(e){}row.classList.toggle('hide',!on);}
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{rangeVis();}catch(e){}return r;};}catch(e){}
+  const om=openRoutineModal;
+  openRoutineModal=function(id){
+    const r=om.apply(this,arguments);
+    setTimeout(()=>{try{if(!$('routineModal')?.classList.contains('hide')){rtQuickMount(id);rtRangeMount(id);}}catch(e){console.warn(e);}},350);
+    return r;
+  };
+  const sv=saveRoutineFromModal;
+  saveRoutineFromModal=function(){
+    const editId=$('rId')?.value||'',before=new Set(loadLifeRoutines().map(x=>x.id));
+    const q=edQuick,sl=String($('rRsLab')?.value||'').trim(),el=String($('rReLab')?.value||'').trim();
+    const r=sv.apply(this,arguments);
+    try{const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));
+      if(t){let ch=false;
+        if(t.type==='count'&&q){t.quick=q;ch=true;}
+        if(t.range){if(sl)t.rsl=sl;else delete t.rsl;if(el)t.rel=el;else delete t.rel;ch=true;}
+        if(ch)saveLifeRoutines(L);}}catch(e){}
+    return r;
+  };
+  /* 단계 화면(새로 만들 때)도 누적 기록이면 빠른 버튼 */
+  function rwQuick(){
+    const box=$('rmBoxRw');if(!box||!RMS||RMS.box!=='rmBoxRw'||typeof rw==='undefined'||!rw)return;
+    if(rmKey(RMS.m,RMS.s)!=='num.add')return;
+    const h=document.createElement('div');h.id='rwQuickBox';box.appendChild(h);
+    const unit=()=>String(rw.unit||'').trim()||'회';
+    const mount=()=>{if(!rw.quickTouched)rw.quick=qDefault(unit(),Number(rw.target)||0);qbEd(h,rw.quick,unit,v=>{rw.quick=v;rw.quickTouched=true;});};
+    mount();box.querySelector('.rmUnit')?.addEventListener('input',()=>setTimeout(mount,0));
+  }
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{rwQuick();}catch(e){}return r;};}catch(e){}
+  try{const rs=rwSave;rwSave=function(){
+    const q=rw&&rw.quick,t=rw&&rw.type,nm=String(rw&&rw.name||'').trim();
+    const r=rs.apply(this,arguments);
+    try{if(t==='count'&&q){const L=loadLifeRoutines(),it=[...L].reverse().find(x=>x.name===nm&&x.type==='count');if(it&&!it.quick){it.quick=q;saveLifeRoutines(L);}}}catch(e){}
+    return r;};}catch(e){}
+
+  /* --- 3) 누적 기록 기록 창 --- */
+  const oi=openRoutineInputSheet;
+  openRoutineInputSheet=function(ctx){
+    const r=oi.apply(this,arguments);
+    try{if(ctx&&ctx.mode==='count'){
+      const rt=loadLifeRoutines().find(x=>x.id===ctx.id),wrap=$('routineInputWrap');if(!wrap)return r;
+      const u=ctx.unit||'개',t=Number(ctx.target)||0;let tot=Number(ctx.value)||0;
+      const q=(rt&&Array.isArray(rt.quick)&&rt.quick.length)?rt.quick:(t>=500?[100,500,1000]:[10,50,100]);
+      const h=$('routineInputHint');if(h)h.textContent='';
+      wrap.innerHTML=`<div class="cmNow"><span>누적</span><b id="cmTot"></b><em id="cmGoal"></em></div>
+        <div class="cmQuick">${q.map(n=>`<button type="button" data-n="${n}">${sg(n)}</button>`).join('')}</div>
+        <div class="cmAdd"><input id="cmAddIn" class="routineInputField" type="number" inputmode="decimal" step="any" placeholder="직접 더하기"><span>${E(u)}</span><button type="button" id="cmAddBtn">더하기</button></div>
+        <div class="cmFix"><button type="button" id="cmFixBtn">합계 고치기</button><div class="routineInputUnitRow hide" id="cmFixRow"><input id="routineInputValue" class="routineInputField" type="number" inputmode="decimal" min="0" step="any" aria-label="합계"><span class="routineInputUnit">${E(u)}</span></div></div>`;
+      const inp=$('routineInputValue');
+      const show=()=>{$('cmTot').textContent=fmt(tot);$('cmGoal').textContent=t?` / ${fmt(t)}${u}`:u;inp.value=tot?String(Math.round(tot*100)/100):'';};
+      const add=n=>{tot=Math.max(0,Math.round((tot+n)*100)/100);show();};
+      wrap.querySelectorAll('.cmQuick [data-n]').forEach(b=>b.onclick=()=>add(Number(b.dataset.n)));
+      const ai=$('cmAddIn');$('cmAddBtn').onclick=()=>{const n=Number(String(ai.value).replace(',','.'));if(Number.isFinite(n)&&n){add(n);ai.value='';}};
+      ai.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cmAddBtn').click();}};
+      $('cmFixBtn').onclick=()=>{$('cmFixRow').classList.toggle('hide');$('cmFixBtn').classList.add('hide');inp.focus();};
+      inp.oninput=()=>{tot=Number(inp.value)||0;$('cmTot').textContent=fmt(tot);};
+      show();setTimeout(()=>{try{document.activeElement&&document.activeElement.blur&&document.activeElement!==ai&&document.activeElement.blur();}catch(e){}},60);
+    }}catch(e){console.warn(e);}
+    return r;
+  };
+  /* 수치 기록 창: 목표 · 지난 기록 한 줄 */
+  try{const oq=openOneOffQuick;openOneOffQuick=function(id){
+    const r=oq.apply(this,arguments);
+    try{const m=/^rl_(.+)$/.exec(String(id||''));const rt=m&&loadLifeRoutines().find(x=>x.id===m[1]);
+      if(rt&&rt.lt==='numeric'){const h=$('dailyCareNumericPopupHint');if(h){
+        const all=getDailyCareValues(),k=lifeLogKey(),u=rt.ltUnit||'';let prev=null;
+        Object.keys(all).filter(d=>d<k).sort().reverse().some(d=>{const v=all[d]&&all[d][id];if(v!==undefined&&v!==null&&v!==''&&isFinite(Number(v))){prev=Number(v);return true;}return false;});
+        const a=[];if(Number(rt.target)>0)a.push(`목표 ${fmt(rt.target)}${u}`);if(prev!==null)a.push(`지난 기록 ${fmt(prev)}${u}`);
+        h.textContent=a.join(' · ');h.hidden=!a.length;h.style.display=a.length?'block':'';h.classList.add('nmHint');}}}catch(e){}
+    return r;};}catch(e){}
+
+  /* --- 4) 목록 표시: 목표 / 기록 / 누적 --- */
+  function goalText(r){
+    if(!r||r.tpl)return null;
+    const log=getLifeDayLogs().find(x=>x.routineId===r.id);
+    if(r.type==='count'){const u=r.unit||'개',t=Number(r.target)||0,v=Number(log?.value)||0;if(!t)return null;return v>0?`누적 ${fmt(v)} / ${fmt(t)}${u}`:`목표 ${fmt(t)}${u}`;}
+    if(typeof ltOf==='function'&&ltOf(r)==='numeric'){const t=Number(r.target)||0;if(!t)return null;const u=r.ltUnit||'';let v=null;try{v=dailyCareNumericValue(lifeLogKey(),ltDefId(r.id));}catch(e){}
+      const ok=v!==null&&v!==undefined&&v!==''&&isFinite(Number(v));return ok?`기록 ${fmt(v)} / ${fmt(t)}${u}`:`목표 ${fmt(t)}${u}`;}
+    if(r.type==='time'&&!r.lt){const t=Number(r.target)||0;if(!t)return null;const m=Math.round(Number(log?.duration)||0);
+      const D=x=>{const h=Math.floor(x/60),mm=x%60;return h?`${h}시간${mm?' '+mm+'분':''}`:`${mm}분`;};
+      if(!(m>0))return `목표 ${t<60?fmt(t)+'분':D(t)}`;
+      return (m<60&&t<60)?`기록 ${fmt(m)} / ${fmt(t)}분`:`기록 ${D(m)} / ${D(t)}`;}
+    return null;
+  }
+  const lm=lifeMetaHTML;lifeMetaHTML=function(r){
+    try{if(r&&!timerElapsedForRoutine(r.id)&&!isMealFreeRoutine(r)){const g=goalText(r);if(g!==null)return `<div class="lifeRoutineMeta">${E(g)}</div>`;}}catch(e){}
+    return lm.apply(this,arguments);
+  };
+
+  /* --- 5) 시작~끝 기록 창 (공통) --- */
+  rmRangeOpen=function(title,init,onSave,opt){
+    opt=opt||{};
+    let el=$('rmRangeSheet');
+    if(!el){el=document.createElement('div');el.id='rmRangeSheet';el.className='routineActionOverlay hide';el.onclick=e=>{if(e.target===el)rmRangeClose();};document.body.appendChild(el);}
+    const now=new Date(),hh=n=>String(n).padStart(2,'0');
+    const s=init&&init.start||`${hh(Math.max(0,now.getHours()-1))}:00`,e=init&&init.end||`${hh(now.getHours())}:${hh(now.getMinutes())}`;
+    const dur=m=>`${Math.floor(m/60)?Math.floor(m/60)+'시간 ':''}${m%60?m%60+'분':''}`.trim()||'0분';
+    el.innerHTML=`<div class="routineInputCard rmRangeCard" role="dialog" aria-modal="true"><div class="routineActionTitle">${E(title)}</div>
+      ${opt.note?`<div class="rmRangeNote">${E(opt.note)}</div>`:''}
+      <div class="rmRangeRow"><label>${E(opt.sl||'시작')}<input type="time" id="rmRS" value="${s}" class="routineInputText"></label><span>~</span><label>${E(opt.el||'끝')}<input type="time" id="rmRE" value="${e}" class="routineInputText"></label></div>
+      <div class="rmRangeSum" id="rmRSum"></div>
+      <div class="routineInputActions rmRangeBtns">${init&&!opt.noDel?'<button type="button" class="rmDel" onclick="rmRangeDone(true)">지우기</button>':''}<button type="button" onclick="rmRangeClose()">취소</button><button type="button" class="primary" onclick="rmRangeDone()">저장</button></div></div>`;
+    window._rmRangeCb=onSave;
+    const upd=()=>{const v=rmRangeVal();$('rmRSum').textContent=v?dur(v.minutes)+(opt.goal?` · 목표 ${dur(opt.goal)}`:''):'';};
+    el.querySelectorAll('input').forEach(x=>x.addEventListener('input',upd));upd();
+    el.classList.remove('hide');
+  };
+  const rangeOpt=r=>({sl:r.rsl||'',el:r.rel||'',goal:Number(r.target)>0?Number(r.target):0});
+  const tap=handleRoutineRowTap;handleRoutineRowTap=function(ev,id){
+    if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button,input,select,textarea,a'))return tap.apply(this,arguments);
+    const r=loadLifeRoutines().find(x=>x.id===id);
+    if(r&&r.range){rmRangeOpen(r.name,rtRangeGet(id),v=>rtRangeSave(id,v),rangeOpt(r));return;}
+    return tap.apply(this,arguments);
+  };
+  const tg=toggleLifeRoutine;toggleLifeRoutine=function(id){
+    const r=loadLifeRoutines().find(x=>x.id===id);
+    if(r&&r.range){rmRangeOpen(r.name,rtRangeGet(id),v=>rtRangeSave(id,v),rangeOpt(r));return;}
+    return tg.apply(this,arguments);
+  };
+  /* 데일리케어 시작~끝(수면 등) 직접 기록도 같은 창 */
+  try{const oc=openCustomDailyCareDurationModal;openCustomDailyCareDurationModal=function(id){
+    const r=oc.apply(this,arguments);
+    try{const d=normalizeDailyCareDefinition(dailyCareDef(id));
+      if(durationRecordNeedsStart(d)&&durationRecordNeedsEnd(d)){
+        $('dailyCareDurationModal')?.classList.add('hide');
+        const s=$('dailyCareDurationStartTime')?.value||'',e=$('dailyCareDurationEndTime')?.value||'';
+        rmRangeOpen(d.name,(s||e)?{start:s,end:e}:null,v=>{if(!v)return;dailyCareDurationPopupId=id;$('dailyCareDurationStartTime').value=v.start;$('dailyCareDurationEndTime').value=v.end;saveCustomDailyCareDurationManual();},
+          {sl:d.durationStartLabel||'시작',el:d.durationEndLabel||'끝',goal:Number(d.durationGoalMinutes)||0,noDel:true});
+      }}catch(e){console.warn(e);}
+    return r;};}catch(e){}
+
+  /* --- 7) 드롭박스: 창 안의 드롭박스는 시간대 드롭박스와 같은 모양 --- */
+  const SKIP='.subSelNative,[multiple],[size]';
+  let qd=false;
+  function scan(){qd=false;
+    document.querySelectorAll('.lifeModal:not(.hide) select,.routineActionOverlay:not(.hide) select,#tplEdRoot select,#swRoot select,#rwRoot select').forEach(s=>{
+      if(s._sub||s.matches(SKIP)||s.offsetParent===null)return;
+      try{enhanceSubSelect(s);if(!s._mo){s._mo=new MutationObserver(()=>{try{s._refresh&&s._refresh();}catch(e){}});s._mo.observe(s,{childList:true});}}catch(e){}
+    });}
+  try{new MutationObserver(()=>{if(qd)return;qd=true;requestAnimationFrame(scan);}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','style']});}catch(e){}
 })();
 
 </script>
