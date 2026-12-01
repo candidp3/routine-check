@@ -3750,6 +3750,9 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 
 .tplCompact .tplF{align-content:start!important;align-self:start}
 
+/* 식사 + 메모 기록 틀: 식사시간 · 식사장소 줄은 언제 · 어디서 칸이 대신함 */
+#routineInputWrap.mtMeal .mealWhenRow{display:none!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -18037,7 +18040,7 @@ document.addEventListener('click',e=>{
     const hasTitle=fs.some(f=>(f.querySelector('.tplLab')?.textContent||'').trim()==='제목');let isM=false;try{isM=!!(tplS&&tplS.tpl&&tplS.tpl.m);}catch(e){}
     if(!isM)fs.forEach(f=>{const l=(f.querySelector('.tplLab')?.textContent||'').trim();if(empty(f)&&(['작가·감독','작가','감독'].includes(l)||(l==='메모'&&hasTitle))){f.classList.add('ipFold');labs.push(l);}});
     root.querySelectorAll('.tplBox .tplBar').forEach(b=>{const n=b.nextElementSibling;if(n&&n.classList.contains('ipFold'))b.classList.add('ipFold');});
-    root.querySelectorAll('.mealExtraField:not(.mealNumField):not(.mealRecallField)').forEach(f=>{if(empty(f)){f.classList.add('ipFold');const l=(f.querySelector('label,span')?.textContent||'').trim();if(l&&l.length<8)labs.push(l);}});
+    if(!root.classList.contains('mtMeal'))root.querySelectorAll('.mealExtraField:not(.mealNumField):not(.mealRecallField)').forEach(f=>{if(empty(f)){f.classList.add('ipFold');const l=(f.querySelector('label,span')?.textContent||'').trim();if(l&&l.length<8)labs.push(l);}});
     if(!labs.length){btn&&btn.remove();return;}
     if(!btn){btn=document.createElement('button');btn.type='button';btn.className='ipMore';btn.onclick=()=>{more=true;fold();};root.after(btn);}
     btn.textContent='+ '+[...new Set(labs)].slice(0,3).join(' · ')+' 더 적기';
@@ -18440,7 +18443,7 @@ document.addEventListener('click',e=>{
   const rc=renderCalendarDetail;renderCalendarDetail=function(k){const r=rc.apply(this,arguments);try{fixCal(k);}catch(e){}return r;};
   function fixCal(k){
     const root=$('calendarDetail');if(!root)return;
-    (loadLifeLogs()[k]||[]).forEach(l=>{const t=tplGet(l.routineId);if(!t||!t.m)return;const raw=String(l.memo||'').trim();if(!raw)return;const f=mtFormat(t,raw);
+    (loadLifeLogs()[k]||[]).forEach(l=>{const t=tplGet(l.routineId);if(!t||!t.m)return;try{if(isMealFreeRoutine(loadLifeRoutines().find(x=>x.id===l.routineId)))return;}catch(e){}const raw=String(l.memo||'').trim();if(!raw)return;const f=mtFormat(t,raw);
       const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const hits=[];while(w.nextNode()){if(w.currentNode.nodeValue.includes(raw))hits.push(w.currentNode);}
       hits.forEach(n=>{const sp=document.createElement('span');sp.className='mtCal';sp.innerHTML=`<span class="mtL">${escapeLife(f.left)}</span>${f.right?`<span class="mtR">${escapeLife(f.right)}</span>`:''}`;
         const parts=n.nodeValue.split(raw);const frag=document.createDocumentFragment();parts.forEach((p,i)=>{if(p)frag.appendChild(document.createTextNode(p));if(i<parts.length-1)frag.appendChild(sp.cloneNode(true));});n.replaceWith(frag);});});
@@ -18522,11 +18525,64 @@ document.addEventListener('click',e=>{
 (function(){
   const tr=tplRender;tplRender=function(){const r=tr.apply(this,arguments);try{const box=document.querySelector('.tplBox.tplCompact');if(box&&tplS&&tplS.tpl&&tplS.tpl.m){const fs=[...box.querySelectorAll(':scope>.tplF')];const lab=f=>(f.querySelector('.tplLab')?.textContent||'').trim();const w=fs.find(f=>lab(f)==='언제'),p=fs.find(f=>lab(f)==='어디서');if(w&&p){w.classList.add('tplHalf');p.classList.add('tplHalf');}}}catch(e){}return r;};
   const lm=lifeMetaHTML;lifeMetaHTML=function(r){
-    try{const t=r&&tplGet(r.id);if(t&&t.m&&!timerElapsedForRoutine(r.id)){const log=getLifeDayLogs().find(x=>x.routineId===r.id);const raw=String(log?.memo||'').trim();
+    try{const t=r&&tplGet(r.id);if(t&&t.m&&!isMealFreeRoutine(r)&&!timerElapsedForRoutine(r.id)){const log=getLifeDayLogs().find(x=>x.routineId===r.id);const raw=String(log?.memo||'').trim();
       if(raw){const f=mtFormat(t,raw),i=raw.split(/\s*\|\s*/),parts=f.right.split(' | ');const pl=t.mp?String(tplParse(t,raw)[t.fields.findIndex(x=>x.label==='어디서')]||'').trim():'';const tm=t.mw?((tplParse(t,raw)[t.fields.findIndex(x=>x.label==='언제')]||[])[0]||''):'';
         const right=(pl||tm)?`<span class="mealMetaR">${pl?`<span class="mealPl">${escapeLife(pl)}</span>`:''}${pl&&tm?'<span class="mealSep">|</span>':''}${tm?`<span class="mealTm">${escapeLife(tm)}</span>`:''}</span>`:'';
         return `<div class="lifeRoutineMeta mealMetaLine mtMeta"><span class="mealMetaL">${escapeLife(f.left)}</span>${right}</div>`;}}}catch(e){}
     return lm.apply(this,arguments);};
+})();
+
+
+/* 식사 + 메모 기록 틀(m:1) 하나로 (2026-12-01)
+   - 언제 · 어디서 칸이 식사시간 · 식사장소와 같은 값을 씀 (저장은 예전처럼 mealTime · mealPlace, 메모 글에는 안 넣음)
+   - 식사시간 · 식사장소 줄은 숨기고, 어디서 칩은 이전 식사 장소에서 */
+(function(){
+  const $=id=>document.getElementById(id);
+  const idx=(t,l)=>t.fields.findIndex(f=>f.label===l);
+  const mealRid=rid=>{try{return !String(rid).startsWith('ol:')&&isMealFreeRoutine(loadLifeRoutines().find(x=>x.id===rid));}catch(e){return false;}};
+  const P=tplParse,C=tplCompose;
+  /* 칸 값 ← 식사시간 · 식사장소 (메모 글에 없을 때) */
+  tplParse=function(t){
+    const v=P.apply(this,arguments);
+    try{if(t&&t._meal){const wi=idx(t,'언제'),pi=idx(t,'어디서'),tm=$('mealTimeInput'),pl=$('mealPlaceInput');
+      if(wi>=0&&tm&&tm.value&&!(v[wi]||[]).length)v[wi]=[tm.value];
+      if(pi>=0&&pl&&pl.value.trim()&&!String(v[pi]||'').trim())v[pi]=pl.value.trim();}}catch(e){}
+    return v;
+  };
+  /* 칸 값 → 식사시간 · 식사장소, 메모 글에서는 뺌 */
+  tplCompose=function(t,vals){
+    if(!t||!t._meal)return C.apply(this,arguments);
+    const wi=idx(t,'언제'),pi=idx(t,'어디서'),v=Object.assign({},vals);
+    try{const tm=$('mealTimeInput'),pl=$('mealPlaceInput');
+      if(wi>=0&&tm){const a=Array.isArray(vals[wi])?vals[wi]:[];const m=String(a[0]||'').match(/(\d{1,2}):(\d{2})/);tm.value=m?m[1].padStart(2,'0')+':'+m[2]:'';}
+      if(pi>=0&&pl)pl.value=String(vals[pi]||'').trim();}catch(e){}
+    if(wi>=0)v[wi]=[];if(pi>=0)v[pi]='';
+    return C.call(this,t,v);
+  };
+  const wrapOn=on=>{const w=$('routineInputWrap');if(w)w.classList.toggle('mtMeal',!!on);};
+  const mt=tplMount;
+  tplMount=function(rid){
+    const t0=tplGet(rid),meal=!!(t0&&t0.m&&mealRid(rid));
+    wrapOn(meal);
+    const r=mt.apply(this,arguments);
+    try{if(meal&&tplS&&tplS.rid===rid&&tplS.tpl){
+      tplS.tpl._meal=1;
+      const pi=idx(tplS.tpl,'어디서');
+      if(pi>=0){const c=new Map();(getPreviousMealRecords(rid)||[]).forEach(x=>{const p=String(x&&x.place||'').trim();if(p)c.set(p,(c.get(p)||0)+1);});
+        const old=(tplS.hist[pi]||[]);tplS.hist[pi]=[...new Set([...c.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).concat(old))];}
+      tplS.vals=tplParse(tplS.tpl,$(TPL_TA)?.value||'');
+      tplRender();
+    }}catch(e){console.warn(e);}
+    return r;
+  };
+  /* 자유롭게 쓰기일 때는 식사시간 · 식사장소 줄을 다시 보여 줌 */
+  const tr=tplRender;
+  tplRender=function(){
+    try{wrapOn(!!(tplS&&tplS.tpl&&tplS.tpl._meal&&!tplS.free));}catch(e){}
+    return tr.apply(this,arguments);
+  };
+  const base=openRoutineInputSheet;
+  openRoutineInputSheet=function(){wrapOn(false);return base.apply(this,arguments);};
 })();
 
 </script>

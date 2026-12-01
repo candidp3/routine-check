@@ -1,4 +1,4 @@
-const CACHE='routine-check-v6-175';
+const CACHE='routine-check-v6-176';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pretendard-sub.woff2'];
 
 self.addEventListener('install',e=>{
