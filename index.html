@@ -3597,6 +3597,31 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .tplOpt small,.tplOpt .tplEx{font-size:11.5px!important}
 .tplEdCard .routineActionTitle{font-size:16px!important;text-align:left!important}
 
+/* 편집 창 (루틴·퀵로그·데일리케어): 칸 이름 글씨·간격 통일, 더 보기 없이 잠시 쉬기 한 줄 */
+.lifeModal:has(.ufNameRow) :is(.ufLabel,.lifeField>label,.rmSec){font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important;margin:0 0 7px!important;padding:0!important;display:block;letter-spacing:0}
+.lifeModal:has(.ufNameRow) .lifeField{margin-top:18px!important}
+.lifeModal:has(.ufNameRow) .lifeField:empty,.lifeModal:has(.ufNameRow) .lifeField:not(:has(*:not(.hide))){display:none}
+.lifeModal:has(.ufNameRow) .ufTypeBox{margin-top:18px!important}
+.lifeModal:has(.ufNameRow) .rmSec{margin-top:14px!important}
+.lifeModal:has(.ufNameRow) .life2col{gap:0!important;row-gap:0!important}
+.lifeModal:has(.ufNameRow) .life2col:empty{display:none}
+.ufNameRow{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"lab lab" "ico inp";column-gap:10px;align-items:center}
+.ufNameRow .ufNameField{display:contents!important}
+.ufNameRow .ufLabel{grid-area:lab}
+.ufNameRow .ufIco{grid-area:ico;width:46px!important;height:46px!important}
+.ufNameRow .ufNameField>input{grid-area:inp}
+.lifeModal:has(.ufNameRow) :is(.ufNameField>input,.subSelBtn,.lifeField>select,.lifeField>input,.rPauseRow select,.rPauseRow input){height:46px!important;min-height:46px!important;font-size:15px!important;box-sizing:border-box}
+.lifeModal:has(.ufNameRow) .rmTpl{margin-top:10px!important;padding:11px 14px!important}
+.lifeModal:has(.ufNameRow) .rmTpl b{font-size:14px!important}
+.lifeModal:has(.ufNameRow) details.ufMore{margin-top:0!important;border:0!important;padding:0!important}
+.lifeModal:has(.ufNameRow) details.ufMore>summary{display:none!important}
+.lifeModal:has(.ufNameRow) .ufMoreBody{padding:0!important;border:0!important}
+#rPauseWrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
+#rPauseWrap>label{margin:0!important}
+#rPauseWrap>label :is(small,span,em){display:none}
+#rPauseWrap .fieldHint{display:none!important}
+.lifeModal:has(.ufNameRow) .lifeActions{margin-top:22px!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -5285,7 +5310,7 @@ function openOneOffRecordEditor(id=''){
   document.getElementById('oneOffEditType').value=d.type||'meal';
   document.getElementById('oneOffEditUnit').value=d.unit||'';
   const am=document.getElementById('oneOffAsMeal');if(am)am.checked=id?d.asMeal!==false:false;
-  document.getElementById('oneOffEditorTitle').textContent=id?'QUICK LOG 항목 편집':'QUICK LOG 항목 추가';
+  document.getElementById('oneOffEditorTitle').textContent=id?'퀵로그 항목 편집':'퀵로그 항목 추가';
   document.getElementById('oneOffDeleteBtn')?.classList.toggle('hide',!id);
   updateOneOffEditorFields();
   document.getElementById('oneOffRecordModal')?.classList.remove('hide');
@@ -5400,7 +5425,7 @@ function openDailyCareItemEditor(id=''){
   const sch=normalizeSchedule(d);document.getElementById('dailyCareScheduleKind').value=sch.kind;document.getElementById('dailyCareScheduleEvery').value=sch.every||1;document.getElementById('dailyCareScheduleAnchor').value=sch.anchorDate||activeDateKey||getLocalDateKey(new Date());
   document.querySelectorAll('input[name="dailyCareScheduleDay"]').forEach(x=>x.checked=sch.days.includes(Number(x.value)));updateDailyCareScheduleFields();
 
-  document.getElementById('dailyCareItemEditorTitle').textContent=id?'DAILY CARE 편집':'DAILY CARE 추가';
+  document.getElementById('dailyCareItemEditorTitle').textContent=id?'데일리케어 항목 편집':'DAILY CARE 추가';
   const del=document.getElementById('dailyCareDeleteBtn');if(del)del.classList.toggle('hide',!id);
   updateDailyCareEditorFields();
   document.getElementById('dailyCareItemModal')?.classList.remove('hide');
@@ -17804,7 +17829,7 @@ document.addEventListener('click',e=>{
     if(id==='__snack'){
       try{
         const sel=document.getElementById('oneOffEditType');if(sel)sel.disabled=false;
-        const t=document.getElementById('oneOffEditorTitle');if(t)t.textContent='QUICK LOG 항목 편집';
+        const t=document.getElementById('oneOffEditorTitle');if(t)t.textContent='퀵로그 항목 편집';
         const del=document.getElementById('oneOffDeleteBtn');
         if(del){del.classList.remove('hide');del.dataset.snack='1';}
       }catch(e){}
@@ -18044,6 +18069,12 @@ document.addEventListener('click',e=>{
   /* 기록 방식: '시작~끝'은 일상 루틴에서 '얼마나'로 합침 (이미 시작~끝인 항목은 그대로 보임) */
   try{const sub=RM_S.time.find(x=>x[0]==='dur');if(sub){sub[1]='얼마나';sub[2]='타이머 · 몇 분 · 시작~끝';}}catch(e){}
   try{const al=rmAllowed;rmAllowed=function(cat,m,s){if(cat==='rt'&&m==='time'&&s==='range'&&!(RMS&&RMS.cat==='rt'&&RMS.m==='time'&&RMS.s==='range'))return false;return al.apply(this,arguments);};}catch(e){}
+})();
+
+/* 편집 창: '더 보기' 안의 칸은 늘 펼쳐서 바로 보이게 */
+(function(){
+  const openMore=()=>document.querySelectorAll('.lifeModal details.ufMore').forEach(d=>{d.open=true;});
+  ['openRoutineModal','openOneOffRecordEditor','openDailyCareItemEditor'].forEach(fn=>{try{const o=window[fn];if(typeof o!=='function')return;window[fn]=function(){const r=o.apply(this,arguments);setTimeout(openMore,30);setTimeout(openMore,200);return r;};}catch(e){}});
 })();
 
 </script>
