@@ -18073,7 +18073,7 @@ document.addEventListener('click',e=>{
     if(id==='routineInputSheet'){more=false;el.classList.remove('ipNum');setTimeout(()=>{try{fold();}catch(e){}},0);}
     if(id==='dailyCareNumericModal'||id==='routineInputSheet'){el.classList.remove('ipNum');try{steps(el);}catch(e){}}
     if(id==='routineActionSheet'){const c=el.querySelector('.routineActionCancel');if(c)c.textContent='닫기';
-      const bs=el.querySelectorAll('#routineActionButtons button');el.classList.toggle('ipTwo',bs.length===2);}
+      const bs=el.querySelectorAll('#routineActionButtons button');el.classList.toggle('ipTwo',bs.length===2&&!el.querySelector('#routineActionButtons.rasOne'));}
   }
   const watch=()=>IDS.forEach(id=>{const el=document.getElementById(id);if(!el||el.__ip)return;el.__ip=1;
     let was=el.classList.contains('hide');
@@ -18583,6 +18583,21 @@ document.addEventListener('click',e=>{
   };
   const base=openRoutineInputSheet;
   openRoutineInputSheet=function(){wrapOn(false);return base.apply(this,arguments);};
+})();
+
+
+/* 식사 기록 누를 때 창: 일반 메모와 같은 모양 (2026-12-01)
+   큰 버튼 '고치기' 하나 + 아래 작은 '체크 해제', 맨 위 요약은 '메모 | 장소 | 시간' */
+(function(){
+  const base=openFreeRoutineActions;
+  openFreeRoutineActions=function(id){
+    const r=loadLifeRoutines().find(x=>x.id===id),log=getLifeDayLogs().find(x=>x.routineId===id);
+    if(!r||!log||!isMealFreeRoutine(r))return base.apply(this,arguments);
+    const ents=freeLogEntries(log),sum=ents.length?(ents.length>1?`${ents[0]} 외 ${ents.length-1}개`:ents[0]):'';
+    showRoutineActionSheet(r.name,[{label:'고치기',kind:'primary',run:()=>recordFreeRoutine(id)},{label:'체크 해제',kind:'danger',run:()=>clearFreeRoutineRecord(id)}],
+      {summary:[sum,String(log.place||'').trim(),String(log.mealTime||'').trim()].filter(Boolean).join(' | ')});
+    document.getElementById('routineActionButtons')?.classList.add('rasOne');
+  };
 })();
 
 </script>
