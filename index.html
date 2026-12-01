@@ -3915,6 +3915,21 @@ html #dailyCareNumericModal .lifeActions>#dailyCareNumericDeleteBtn:not(.hide)+.
 #oneOffLogModal #olDel{margin-right:auto}
 :is(#dailyCareNumericModal,#oneOffLogModal) .lifeActions>button{height:42px!important}
 
+/* ===== 다시 눌렀을 때 창 한 모양 · 버튼 크기 하나로 (2026-12-02) ===== */
+#routineActionSheet .rasUCard .routineActionCancel{display:none!important}
+#routineActionButtons.rasU .rasRow{display:flex;align-items:center;gap:8px;margin-top:14px}
+#routineActionButtons.rasU .rasRow>button{height:42px!important;min-height:0!important;margin:0!important;border-radius:14px!important;font-size:14.5px!important;box-sizing:border-box}
+#routineActionButtons.rasU .rasRow>.rasDel{flex:0 0 auto!important;width:auto!important;background:transparent!important;border:0!important;color:#c4554d!important;padding:0 8px!important;font-weight:600}
+#routineActionButtons.rasU .rasRow>.rasCancel{flex:0 0 80px!important;width:auto!important;margin-left:auto!important;background:var(--rc-soft)!important;border:0!important;color:var(--rc-tx)!important;font-weight:600}
+#routineActionButtons.rasU .rasRow>.rasDel+.rasCancel{margin-left:0!important}
+#routineActionButtons.rasU .rasRow>.rasCancel:only-child{flex:1 1 auto!important}
+#routineActionButtons.rasU .rasRow>.rasMainU{flex:1 1 auto!important;width:auto!important;padding:0 12px!important}
+#routineActionButtons.rasU .rasLinks2{display:flex;justify-content:center;gap:16px;margin-top:10px}
+#routineActionButtons.rasU .rasLinks2 button{border:0!important;background:transparent!important;color:var(--rc-tx2)!important;font:inherit;font-size:13.5px!important;padding:6px!important;min-height:0!important;height:auto!important}
+#routineActionButtons.rasU .rasSum{margin-bottom:2px}
+/* 버튼 높이 하나로: 편집 창 · 기록 창 모두 42 */
+.lifeModal .lifeActions>button{height:42px!important;min-height:0!important;border-radius:14px!important;font-size:14.5px!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -19078,7 +19093,7 @@ document.addEventListener('click',e=>{
     const log=getLifeDayLogs().find(x=>x.routineId===r.id),lt=typeof ltOf==='function'?ltOf(r):'';
     if(r.type==='count')return goalLine('acc',Number(log?.value)||0,r.target,r.unit||'개');
     if(lt==='numeric'){let v=null;try{v=dailyCareNumericValue(lifeLogKey(),ltDefId(r.id));}catch(e){}return goalLine('rec',v,r.target,r.ltUnit||'');}
-    if(lt==='mood'){try{const a=oneOffLogsOn(lifeLogKey(),ltDefId(r.id)).map(o=>MOOD_LABELS[o.x.value]||'').filter(Boolean);return a.length?`기록 ${a.join(' · ')}`:'';}catch(e){return null;}}
+    if(lt==='mood'){try{const a=oneOffLogsOn(lifeLogKey(),ltDefId(r.id)).map(o=>MOOD_LABELS[o.x.value]||'').filter(Boolean);return a.length?a.join(' · '):'';}catch(e){return null;}}
     if(r.type==='time'&&!lt){let m=Number(log?.duration)||0;if(!m&&r.range){try{const g=rtRangeGet(r.id);if(g){const t=x=>{const[a,b]=x.split(':').map(Number);return a*60+b;};m=(t(g.end)-t(g.start)+1440)%1440;}}catch(e){}}
       return goalLine('time',m,r.target,'분');}
     return null;
@@ -19330,6 +19345,60 @@ document.addEventListener('click',e=>{
   window.__lgNav=setNav;
   try{if(window.LogonlyUi&&typeof LogonlyUi.navInset==='function')setNav(LogonlyUi.navInset());}catch(e){}
   setTimeout(()=>{try{if(window.LogonlyUi)setNav(LogonlyUi.navInset());}catch(e){}},1200);
+})();
+
+
+/* ===== 다시 눌렀을 때 창 한 모양 (2026-12-02)
+   - 아래 한 줄: [삭제(빨간 글자)] [취소] [고치기 · 더하기 · 기록 추가 같은 큰 버튼]
+   - '체크 해제'·'지우기'는 '삭제'로, '닫기'는 '취소'로
+   - 다른 할 일(예: 고치기)은 큰 버튼 위 작은 글자
+   - 단계 기록: 다시 누르면 마지막 기록을 바로 고치기(추가 없음)
+   - 일상 루틴: 시간의 '훈련 타이머'도 새로 고르지 않음 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  try{const al=rmAllowed;rmAllowed=function(cat,m,s){
+    if(cat==='rt'&&m==='time'&&s==='train'&&!(RMS&&RMS.cat==='rt'&&RMS.m==='time'&&RMS.s==='train'))return false;
+    return al.apply(this,arguments);};}catch(e){}
+
+  function tidy(){
+    const sheet=$('routineActionSheet'),card=sheet&&sheet.querySelector('.routineActionCard'),box=$('routineActionButtons');
+    if(!card||!box||!box.classList.contains('rasNew'))return;
+    const main=box.querySelector(':scope>.rasMain'),lb=box.querySelector(':scope>.rasLinks');
+    const btns=lb?[...lb.querySelectorAll('button')]:[];
+    const isDel=b=>b.classList.contains('danger')||/삭제|해제|지우기/.test(b.textContent);
+    const dels=btns.filter(isDel),links=btns.filter(b=>!isDel(b));
+    if(lb)lb.remove();
+    if(links.length){const l=document.createElement('div');l.className='rasLinks2';links.forEach(b=>{b.className='rasLink2';b.textContent=b.textContent.trim().replace(/\s*›$/,'')+' ›';l.appendChild(b);});box.appendChild(l);}
+    const row=document.createElement('div');row.className='rasRow';
+    dels.forEach(b=>{b.className='rasDel';b.textContent='삭제';row.appendChild(b);});
+    const c=document.createElement('button');c.type='button';c.className='rasCancel';c.textContent='취소';c.onclick=()=>closeRoutineActionSheet();row.appendChild(c);
+    if(main){main.classList.add('rasMainU');row.appendChild(main);}
+    box.appendChild(row);box.classList.add('rasU','rasOne');card.classList.add('rasUCard');
+  }
+  const sr=showRoutineActionSheet;showRoutineActionSheet=function(){
+    try{document.querySelector('#routineActionSheet .routineActionCard')?.classList.remove('rasUCard');}catch(e){}
+    const r=sr.apply(this,arguments);try{tidy();}catch(e){console.warn(e);}return r;
+  };
+
+  /* 단계 기록(일상 루틴): 다시 누르면 마지막 기록 고치기 */
+  const tap=handleRoutineRowTap;handleRoutineRowTap=function(ev,id){
+    if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button,input,select,textarea,a')&&!ev.target.closest('.lifeCheck'))return tap.apply(this,arguments);
+    try{const r=loadLifeRoutines().find(x=>x.id===id);
+      if(r&&typeof ltOf==='function'&&ltOf(r)==='mood'){const k=lifeLogKey(),a=oneOffLogsOn(k,ltDefId(id));
+        if(a.length){openOneOffLog(ltDefId(id),a[a.length-1].i,k);return;}}}catch(e){console.warn(e);}
+    return tap.apply(this,arguments);
+  };
+  const tg=toggleLifeRoutine;toggleLifeRoutine=function(id){
+    try{const r=loadLifeRoutines().find(x=>x.id===id);
+      if(r&&typeof ltOf==='function'&&ltOf(r)==='mood'){const k=lifeLogKey(),a=oneOffLogsOn(k,ltDefId(id));if(a.length){openOneOffLog(ltDefId(id),a[a.length-1].i,k);return;}}}catch(e){}
+    return tg.apply(this,arguments);
+  };
+
+  /* 폰 아래 바: 화면이 바뀔 때마다 다시 물어봄 */
+  const ask=()=>{try{if(window.LogonlyUi&&typeof LogonlyUi.navInset==='function'&&window.__lgNav)__lgNav(LogonlyUi.navInset());}catch(e){}};
+  window.addEventListener('resize',()=>setTimeout(ask,80));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(ask,200);});
+  [300,1500,4000].forEach(t=>setTimeout(ask,t));
 })();
 
 </script>
