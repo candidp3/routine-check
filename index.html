@@ -3515,6 +3515,40 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 .hbTpl button{flex:none;border:0;background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));border-radius:99px;padding:6px 10px;font:inherit;font-size:var(--fs-1)}
 .hbF>span{width:auto!important;min-width:44px}
 
+/* 입력 창 다듬기 */
+.ipHd{display:flex;align-items:center;gap:10px;margin:0 0 10px;min-width:0}
+.ipHd>.routineActionTitle,.ipHd>b{flex:1;min-width:0;margin:0!important;text-align:left!important;font-size:17px!important;font-weight:700!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ipIc{flex:none;width:34px;height:34px;border-radius:50%;background:var(--rc-gs);color:var(--rc-gd,var(--rc-g));display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.ipIc svg{width:18px;height:18px}
+.ipIc.hide{display:none}
+.ipDay{flex:none;font-size:12px;color:var(--rc-g);background:var(--rc-gs);border-radius:99px;padding:4px 9px;font-weight:600}
+.ipDay:empty{display:none}
+.lifeSheetHead.ipHasHd{display:block}
+.lifeSheetHead.ipHasHd .lifeClose{display:none}
+.lifeSheetHead.ipHasHd .ipHd{margin:0}
+.routineInputHint:empty,.dailyCareNumericPopupHint:empty{display:none}
+/* 버튼 줄: [취소] [저장 넓게], 지우기는 왼쪽 글자 */
+.routineInputCard .routineInputActions,#oneOffLogModal .lifeActions,#dailyCareNumericModal .lifeActions{display:flex!important;align-items:center;gap:8px;margin-top:16px}
+.routineInputCard .routineInputActions>button,#oneOffLogModal .lifeActions>button,#dailyCareNumericModal .lifeActions>button{flex:0 0 84px!important;min-width:0!important;height:46px;border-radius:14px!important;border:0!important;background:var(--rc-soft)!important;color:var(--rc-tx)!important;font-weight:600;font-size:15px}
+.routineInputCard .routineInputActions>button.primary,#oneOffLogModal .lifeActions>button.lifeSave,#dailyCareNumericModal .lifeActions>button:is(.lifeSave,.dailyCarePopupSave){flex:1 1 auto!important;background:var(--rc-solid,var(--rc-g))!important;color:#fff!important}
+#oneOffLogModal #olDel,#dailyCareNumericModal .lifeActions>button.dailyCareDel,#dailyCareNumericModal .lifeActions>button[onclick*="elete"]{flex:0 0 auto!important;background:transparent!important;color:#c4554d!important;padding:0 6px!important;margin-right:auto}
+#oneOffLogModal #olDel.hide,#dailyCareNumericModal .lifeActions>button.hide{display:none!important}
+/* 덜 쓰는 칸 */
+.ipFold{display:none!important}
+.ipMore{display:block;border:0;background:transparent;color:var(--rc-g);font:inherit;font-size:14px;font-weight:600;padding:12px 2px 2px;text-align:left}
+/* 수치: 크게 */
+#dailyCareNumericModal.ipNum .dailyCarePopupInputWrap input#dailyCareNumericPopupInput,#routineInputSheet.ipNum .routineInputUnitRow input#routineInputValue{font-size:34px!important;font-weight:700!important;text-align:center!important;height:58px!important;border-radius:14px!important}
+.ipNum :is(#dailyCareNumericPopupUnit,.routineInputUnit){font-size:16px!important}
+.ipSteps{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.ipSteps button{border:0;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700}
+/* 고르기: 둘이면 큰 칸 두 개 나란히 */
+#routineActionSheet.ipTwo #routineActionButtons{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+#routineActionSheet.ipTwo .rasLinks{display:contents!important}
+#routineActionSheet.ipTwo #routineActionButtons button{min-height:64px!important;border-radius:16px!important;font-size:15px!important;font-weight:700!important;background:var(--rc-soft)!important;color:var(--rc-tx)!important;border:0!important;text-decoration:none!important;margin:0!important;width:auto!important}
+#routineActionSheet.ipTwo #routineActionButtons>button{min-height:64px;border-radius:16px;font-size:15px;font-weight:700}
+#routineActionSheet.ipTwo #routineActionButtons>button:first-child,#routineActionSheet.ipTwo #routineActionButtons button.primary{background:var(--rc-solid,var(--rc-g))!important;color:#fff!important;border:0!important}
+#routineActionSheet .routineActionCancel{border-radius:14px;background:var(--rc-soft);border:0;height:46px;margin-top:10px;width:100%;font-weight:600;color:var(--rc-tx)}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -17729,6 +17763,96 @@ document.addEventListener('click',e=>{
     }
     return sv.apply(this,arguments);
   };
+})();
+
+/* 입력 창 다듬기 (2026-12-01): 같은 머리(아이콘 · 이름 · 날짜) · 같은 버튼 줄 · 덜 쓰는 칸 접기 · 수치는 크게 + −/+ (창 위치는 가운데 그대로) */
+(function(){
+  const WD=['일','월','화','수','목','금','토'];
+  const IDS=['routineInputSheet','oneOffLogModal','dailyCareNumericModal','routineActionSheet'];
+  const TITLE={routineInputSheet:'routineInputTitle',oneOffLogModal:'olTitle',dailyCareNumericModal:'dailyCareNumericModalTitle',routineActionSheet:'routineActionTitle'};
+  function dayLabel(k){try{const d=parseDateKeyLocal(k),t=getLocalDateKey(new Date());return (k===t?'오늘 · ':'')+`${d.getMonth()+1}/${d.getDate()} ${WD[d.getDay()]}`;}catch(e){return '';}}
+  function curKey(id){try{if(id==='routineInputSheet'&&routineInputContext&&routineInputContext.dateKey)return routineInputContext.dateKey;}catch(e){}try{return lifeLogKey();}catch(e){return getLocalDateKey(new Date());}}
+  function iconOf(id){
+    try{if((id==='routineInputSheet'||id==='routineActionSheet')&&typeof routineInputContext!=='undefined'){
+      const rid=(id==='routineInputSheet'?routineInputContext&&routineInputContext.id:window.__ipActRid);
+      const r=rid&&loadLifeRoutines().find(x=>x.id===rid);if(r&&r.icon)return r.icon;}}catch(e){}
+    try{if(window.__ipActQl&&(id==='routineActionSheet'||id==='oneOffLogModal')){const d=loadOneOffDefinitions().find(x=>x.id===window.__ipActQl);if(d&&d.icon)return d.icon;}}catch(e){}
+    return '';
+  }
+  function head(el,id){
+    const t=document.getElementById(TITLE[id]);if(!t)return;
+    let hd=el.querySelector('.ipHd');
+    if(!hd){hd=document.createElement('div');hd.className='ipHd';t.parentNode.insertBefore(hd,t);hd.appendChild(t);
+      const ic=document.createElement('span');ic.className='ipIc';hd.insertBefore(ic,t);
+      const ch=document.createElement('span');ch.className='ipDay';hd.appendChild(ch);
+      const sh=t.closest('.lifeSheetHead');if(sh)sh.classList.add('ipHasHd');}
+    const ic=hd.querySelector('.ipIc');
+    /* 제목 앞 아이콘은 동그라미로 */
+    const first=t.firstElementChild;
+    let icon=iconOf(id);
+    if(!icon&&first&&first.tagName==='svg'&&!t.textContent.trim().startsWith(first.textContent)){icon='';ic.innerHTML='';ic.appendChild(first);}
+    else if(icon){ic.textContent=icon;}
+    else if(!ic.firstChild)ic.textContent='';
+    ic.classList.toggle('hide',!ic.firstChild&&!ic.textContent.trim());
+    hd.querySelector('.ipDay').textContent=id==='routineActionSheet'?'':dayLabel(curKey(id));
+  }
+  /* 덜 쓰는 칸 접기 (값이 있으면 펼친 채로) */
+  let more=false;
+  const FOLD_L=['메모','작가·감독','작가','감독'];
+  function fold(){
+    const root=document.getElementById('routineInputWrap');if(!root)return;
+    root.querySelectorAll('.ipFold').forEach(x=>x.classList.remove('ipFold'));
+    let btn=root.parentNode.querySelector('.ipMore');
+    if(more){btn&&btn.remove();return;}
+    const labs=[];
+    const empty=f=>![...f.querySelectorAll('input,select,textarea')].some(x=>x.type!=='button'&&String(x.value||'').trim())&&!f.querySelector('.tplTag,.tplChip.on');
+    const fs=[...root.querySelectorAll('.tplBox .tplF')];
+    fs.forEach((f,i)=>{const l=(f.querySelector('.tplLab')?.textContent||'').trim();if(empty(f)&&(FOLD_L.includes(l)||(i>=3&&fs.length>4))){f.classList.add('ipFold');labs.push(l);}});
+    root.querySelectorAll('.tplBox .tplBar').forEach(b=>{const n=b.nextElementSibling;if(n&&n.classList.contains('ipFold'))b.classList.add('ipFold');});
+    root.querySelectorAll('.mealExtraField:not(.mealNumField):not(.mealRecallField)').forEach(f=>{if(empty(f)){f.classList.add('ipFold');const l=(f.querySelector('label,span')?.textContent||'').trim();if(l&&l.length<8)labs.push(l);}});
+    if(!labs.length){btn&&btn.remove();return;}
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='ipMore';btn.onclick=()=>{more=true;fold();};root.after(btn);}
+    btn.textContent='+ '+[...new Set(labs)].slice(0,3).join(' · ')+' 더 적기';
+  }
+  /* 수치: 크게 + −/+ */
+  function stepOf(unit,val){
+    const u=String(unit||'').trim();
+    if(/kg|%|km|cm|시간/.test(u)||/\.\d/.test(String(val||'')))return 0.1;
+    if(/ml/.test(u))return 50;if(/^g$|kcal/.test(u))return 5;if(/분/.test(u))return 5;
+    return 1;
+  }
+  function steps(el){
+    const inp=el.querySelector('#dailyCareNumericPopupInput')||(el.id==='routineInputSheet'&&routineInputContext&&(routineInputContext.mode==='number'||routineInputContext.mode==='time')?el.querySelector('#routineInputValue'):null);
+    el.querySelectorAll('.ipSteps').forEach(x=>x.remove());
+    if(!inp)return;
+    el.classList.add('ipNum');
+    const unit=(el.querySelector('#dailyCareNumericPopupUnit,.routineInputUnit')||{}).textContent||'';
+    const s=stepOf(unit,inp.value||inp.placeholder);
+    const row=document.createElement('div');row.className='ipSteps';
+    const f=n=>String(Math.round(n*100)/100);
+    [[-s,'−'],[s,'+']].forEach(([d,sym])=>{const b=document.createElement('button');b.type='button';b.textContent=sym+f(s);
+      b.onpointerdown=e=>e.preventDefault();
+      b.onclick=()=>{const cur=Number(inp.value||0)||0;inp.value=f(Math.max(0,cur+d));inp.dispatchEvent(new Event('input',{bubbles:true}));};row.appendChild(b);});
+    const wrap=inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp;
+    wrap.after(row);
+  }
+  function decorate(el){
+    const id=el.id;
+    try{head(el,id);}catch(e){}
+    if(id==='routineInputSheet'){more=false;el.classList.remove('ipNum');setTimeout(()=>{try{fold();}catch(e){}},0);}
+    if(id==='dailyCareNumericModal'||id==='routineInputSheet'){el.classList.remove('ipNum');try{steps(el);}catch(e){}}
+    if(id==='routineActionSheet'){const c=el.querySelector('.routineActionCancel');if(c)c.textContent='닫기';
+      const bs=el.querySelectorAll('#routineActionButtons button');el.classList.toggle('ipTwo',bs.length===2);}
+  }
+  const watch=()=>IDS.forEach(id=>{const el=document.getElementById(id);if(!el||el.__ip)return;el.__ip=1;
+    let was=el.classList.contains('hide');
+    new MutationObserver(()=>{const h=el.classList.contains('hide');if(was&&!h)decorate(el);was=h;}).observe(el,{attributes:true,attributeFilter:['class']});});
+  watch();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
+  /* 기록 틀 칸을 다시 그릴 때도 접기 유지 */
+  try{const tr=tplRender;tplRender=function(){const r=tr.apply(this,arguments);try{if(!document.getElementById('routineInputSheet')?.classList.contains('hide'))fold();}catch(e){}return r;};}catch(e){}
+  /* 고르기 창: 어떤 루틴인지 기억 (아이콘용) */
+  try{const hr=handleRoutineRowTap;handleRoutineRowTap=function(ev,id){window.__ipActRid=id||null;return hr.apply(this,arguments);};}catch(e){}
+  try{const oq=openOneOffQuick;openOneOffQuick=function(id){window.__ipActRid=null;window.__ipActQl=id||null;return oq.apply(this,arguments);};}catch(e){}
 })();
 
 </script>
