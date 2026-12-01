@@ -3946,6 +3946,15 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasEdit{color:#3b2e00!import
 /* 식사 기록에 넣기 숨김 */
 #routineModal label.mealHid{display:none!important}
 
+/* ===== 다시 눌렀을 때 창 다듬기 (2026-12-02) ===== */
+#routineActionButtons.rasV2 .rasSum{background:var(--rc-soft);border-radius:14px;padding:12px 14px;margin:4px 0 12px!important;font-size:15px!important;line-height:1.45;color:var(--rc-tx)!important}
+#routineActionButtons.rasV2 .rasL2{display:block}
+#routineActionButtons.rasV2 .rasEdit{display:block;width:100%!important;height:42px!important;border-radius:14px!important;font-size:14.5px!important}
+#routineActionButtons.rasV2 .rasL3{gap:0;margin-top:8px;align-items:center}
+#routineActionButtons.rasV2 .rasL3 .rasTxt+.rasTxt::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--rc-line2);vertical-align:middle;margin:0 14px 0 0;position:relative;left:-8px}
+#routineActionButtons.rasV2 .rasL3 .rasTxt{padding:0 10px!important}
+#routineActionButtons.rasV2 .rasL4{margin-top:0}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -11270,7 +11279,7 @@ function freeLogEntries(log){
 })();
 function addFreeEntry(id){
   const r=loadLifeRoutines().find(x=>x.id===id);if(!r)return;
-  openRoutineInputSheet({mode:'free',id,title:r.name,hint:'기록 추가 (예: 영화 제목)',value:'',freeMode:'add'});
+  openRoutineInputSheet({mode:'free',id,title:r.name,hint:'',value:'',freeMode:'add'});
 }
 function pickFreeEntryToEdit(id){
   const r=loadLifeRoutines().find(x=>x.id===id);if(!r)return;
@@ -19393,7 +19402,7 @@ document.addEventListener('click',e=>{
   }
   const sr=showRoutineActionSheet;showRoutineActionSheet=function(){
     try{document.querySelector('#routineActionSheet .routineActionCard')?.classList.remove('rasUCard');}catch(e){}
-    const r=sr.apply(this,arguments);try{tidy();}catch(e){console.warn(e);}return r;
+    const r=sr.apply(this,arguments);try{if(window.__reTap)tidy();}catch(e){console.warn(e);}return r;
   };
 
   /* 단계 기록(일상 루틴): 다시 누르면 마지막 기록 고치기 */
@@ -19441,6 +19450,8 @@ document.addEventListener('click',e=>{
     box.querySelectorAll(':scope>.rasRow,:scope>.rasLinks2').forEach(x=>x.remove());
     if(edit){edit.className='rasEdit';edit.textContent='수정';const w=document.createElement('div');w.className='rasL2';w.appendChild(edit);box.appendChild(w);}
     const r3=document.createElement('div');r3.className='rasL3';
+    const rt=window.__reTap&&loadLifeRoutines().find(x=>x.id===window.__reTap),tp=rt&&tplGet(rt.id);
+    if(tp&&tp.m&&tp.mk==='tag')[...adds].forEach(b=>{if(/추가/.test(b.textContent)){adds.splice(adds.indexOf(b),1);b.remove();}});
     adds.forEach(b=>{b.className='rasTxt';b.textContent=b.textContent.replace(/\s*›$/,'').replace(/^기록 추가$|^새 기록 추가$/,'추가').trim();r3.appendChild(b);});
     dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
     if(r3.children.length)box.appendChild(r3);
@@ -19448,7 +19459,7 @@ document.addEventListener('click',e=>{
     const r4=document.createElement('div');r4.className='rasL4';r4.appendChild(c);box.appendChild(r4);
     box.classList.add('rasV2');
   }
-  const sr=showRoutineActionSheet;showRoutineActionSheet=function(){const r=sr.apply(this,arguments);try{tidy();}catch(e){console.warn(e);}return r;};
+  const sr=showRoutineActionSheet;showRoutineActionSheet=function(){const r=sr.apply(this,arguments);try{if(window.__reTap)tidy();}catch(e){console.warn(e);}return r;};
 
   /* 시작~끝 기록 지우기도 한 번 더 */
   try{const ro=rmRangeOpen;rmRangeOpen=function(t,init,cb,o){const r=ro.apply(this,arguments);const d=$('rgDel');if(d)d.onclick=()=>{closeRoutineInputSheet();askDel(()=>cb&&cb(null));};return r;};}catch(e){}
@@ -19462,6 +19473,17 @@ document.addEventListener('click',e=>{
   try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{mealVis();}catch(e){}return r;};}catch(e){}
   try{const om=openRoutineModal;openRoutineModal=function(){const r=om.apply(this,arguments);setTimeout(()=>{try{mealVis();}catch(e){}},400);return r;};}catch(e){}
   document.addEventListener('change',e=>{if(e.target&&e.target.id==='rIsMeal')setTimeout(mealVis,0);});
+})();
+
+
+/* ===== 다시 눌렀을 때 창은 '오늘 기록이 있는 일상 루틴'을 누를 때만 (2026-12-02)
+   처음 기록하려고 누를 때 · 퀵로그 · 데일리케어 창은 예전 모양 그대로 ===== */
+(function(){
+  const has=id=>{try{const r=loadLifeRoutines().find(x=>x.id===id);if(!r)return false;const l=getLifeDayLogs().find(x=>x.routineId===id);
+    return !!(l&&(l.completed||l.done||l.memo||Number(l.duration)>0||Number(l.value)>0));}catch(e){return false;}};
+  const wrap=fn=>function(){const id=arguments[fn==='tap'?1:0];const on=has(id);if(on)window.__reTap=id;try{return F[fn].apply(this,arguments);}finally{if(on)window.__reTap=null;}};
+  const F={tap:handleRoutineRowTap,tg:toggleLifeRoutine};
+  handleRoutineRowTap=wrap('tap');toggleLifeRoutine=wrap('tg');
 })();
 
 </script>
