@@ -3696,6 +3696,40 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 #rPauseWrap .edDate{width:100%}
 #rPauseWrap #rPauseUntil{width:100%!important}
 
+.mtTg button.on{background:var(--rc-solid,var(--rc-g))!important;border-color:var(--rc-solid,var(--rc-g))!important;color:#fff!important;font-weight:700}
+.edG .edGBox{background:transparent!important;flex-direction:row!important;gap:5px!important;justify-content:flex-start!important;padding:0!important}
+.edG .edGT{font-size:12px!important}
+/* 작은 기록 칸 */
+.tplCompact .tplBar{display:none!important}
+.tplCompact .tplF{display:grid!important;grid-template-columns:46px 1fr;align-items:start;column-gap:8px;margin:0 0 8px!important}
+.tplCompact .tplLab{padding-top:9px;margin:0!important;font-size:12.5px!important;color:var(--rc-tx2)!important;font-weight:600}
+.tplCompact .tplIn{height:38px!important;min-height:0!important;padding:6px 10px!important;font-size:14px!important}
+.tplCompact .tplChips{gap:5px!important;margin-top:5px!important}
+.tplCompact .tplChip{padding:5px 10px!important;font-size:12.5px!important}
+.tplCompact .tplTime input{height:38px!important;padding:4px 8px!important;max-width:150px}
+.tplCompact .tplPrevWrap{display:none!important}
+.mtCal{display:flex;justify-content:space-between;gap:10px;width:100%}
+.mtCal .mtL{min-width:0}
+.mtCal .mtR{flex:none;color:var(--rc-tx2);font-size:.92em;text-align:right}
+.mtEdCard .mtAdv{display:block;margin:12px 0 0;border:0;background:transparent;color:var(--rc-tx2);font:inherit;font-size:12.5px;padding:0}
+
+
+.rc-item:has(.mtCal) .rc-routine-name{flex:none;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-item .rc-meta:has(.mtCal){flex:1;min-width:0;display:block}
+.mtCal{align-items:baseline}
+.mtCal .mtL{font-size:var(--fs-2);color:var(--rc-tx);line-height:1.45;overflow-wrap:anywhere;text-align:left}
+.mtCal .mtR{font-size:var(--fs-1);color:var(--rc-mu);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+
+.rc-item .rc-meta:has(.mtCal){flex:1 1 0!important;max-width:none!important;width:auto!important;text-align:left!important;white-space:normal!important}
+.rc-item .rc-meta .mtCal{width:100%}
+
+.rc-item:has(.mtCal){flex-wrap:wrap;row-gap:2px}
+.rc-item:has(.mtCal) .rc-routine-name{flex:1 1 auto!important;max-width:none!important}
+.rc-item .rc-meta:has(.mtCal){flex:1 1 100%!important;padding-left:calc(var(--rc-dot,18px) + 9px)}
+.rc-item:has(.mtCal)>:first-child{--x:0}
+
+.mtCal .mtL{word-break:keep-all;overflow-wrap:break-word}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -13833,6 +13867,7 @@ function tplRender(){
       return `<div class="tplF">${lab}<div class="tplChips tplSel">${cur.map((x,k)=>`<span class="tplTag">${E(x)}<button type="button" aria-label="빼기" onclick="tplMultiDel(${i},${k})">×</button></span>`).join('')}
         <input class="tplIn tplAdd" placeholder="${f.type==='people'?(cur.length?'더 추가':'이름 입력'):(cur.length?'더 추가':'입력하면 이전 기록을 찾아요')}" enterkeyhint="done" oninput="tplFilterChips(${i},this.value)" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();tplMultiAdd(${i},this.value)}" onblur="if(this.value.trim())tplMultiAdd(${i},this.value)"></div>
         ${chips((hist[i]||[]).filter(x=>!cur.includes(x)).slice(0,TPL_SHOW),()=>false,'tplMultiAdd')}</div>`;}
+    if(f.type==='time'&&f.one){const cur=vals[i]||[];const m1=String(cur[0]||'').match(/(\d{1,2}:\d{2})/)||[];return `<div class="tplF tplOne">${lab}<div class="tplTime"><input type="time" value="${m1[1]?m1[1].padStart(5,'0'):''}" onchange="tplTimeSet(${i},0,0,this.value)"></div></div>`;}
     if(f.type==='time'){const cur=vals[i]||[];
       return `<div class="tplF">${lab}${cur.map((x,k)=>{const m=String(x).match(/(\d{1,2}:\d{2})(?:-(\d{1,2}:\d{2}))?/)||[];const pad=t=>t?t.padStart(5,'0'):'';
         return `<div class="tplTime"><input type="time" value="${pad(m[1])}" onchange="tplTimeSet(${i},${k},0,this.value)"><span>~</span><input type="time" value="${pad(m[2])}" onchange="tplTimeSet(${i},${k},1,this.value)"><button type="button" class="tplX" onclick="tplTimeDel(${i},${k})" aria-label="지우기">×</button></div>`;}).join('')}
@@ -17979,7 +18014,8 @@ document.addEventListener('click',e=>{
     const labs=[];
     const empty=f=>![...f.querySelectorAll('input,select,textarea')].some(x=>x.type!=='button'&&String(x.value||'').trim())&&!f.querySelector('.tplTag,.tplChip.on');
     const fs=[...root.querySelectorAll('.tplBox .tplF')];
-    fs.forEach((f,i)=>{const l=(f.querySelector('.tplLab')?.textContent||'').trim();if(empty(f)&&(FOLD_L.includes(l)||(i>=3&&fs.length>4))){f.classList.add('ipFold');labs.push(l);}});
+    const hasTitle=fs.some(f=>(f.querySelector('.tplLab')?.textContent||'').trim()==='제목');let isM=false;try{isM=!!(tplS&&tplS.tpl&&tplS.tpl.m);}catch(e){}
+    if(!isM)fs.forEach(f=>{const l=(f.querySelector('.tplLab')?.textContent||'').trim();if(empty(f)&&(['작가·감독','작가','감독'].includes(l)||(l==='메모'&&hasTitle))){f.classList.add('ipFold');labs.push(l);}});
     root.querySelectorAll('.tplBox .tplBar').forEach(b=>{const n=b.nextElementSibling;if(n&&n.classList.contains('ipFold'))b.classList.add('ipFold');});
     root.querySelectorAll('.mealExtraField:not(.mealNumField):not(.mealRecallField)').forEach(f=>{if(empty(f)){f.classList.add('ipFold');const l=(f.querySelector('label,span')?.textContent||'').trim();if(l&&l.length<8)labs.push(l);}});
     if(!labs.length){btn&&btn.remove();return;}
@@ -18313,6 +18349,154 @@ document.addEventListener('click',e=>{
   };
   try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{tidy();}catch(e){}return r;};}catch(e){}
 })();
+
+/* 메모 기록 다시 (2026-12-01): 태그 기록 · 항목별 기록 · 자유 기록 + 함께 적기(언제 · 어디서 · 누구랑)
+   입력 창은 메모 칸 먼저, 함께 적기 칸은 고른 것만 · 펼친 채로 · 작게, 언제는 시작 시각 하나
+   캘린더: 왼쪽 '메모 | 메모 with 누구랑', 오른쪽 '장소 | 시간' · 기록 틀 만들기 창도 같은 방식 */
+(function(){
+  const $=id=>document.getElementById(id);
+  const KINDS=[['tag','태그 기록','여러 개 골라 담기'],['item','항목별 기록','항목을 고른 뒤 골라 담기'],['free','자유 기록','원하는 내용을 자유롭게']];
+  const WITH=[['when','언제'],['where','어디서'],['who','누구랑']];
+  const isWhere=f=>f.type==='pick'&&/어디서|장소/.test(f.label||'');
+  window.mtInfer=function(t){
+    const s={k:'free',when:false,where:false,who:false,custom:false};if(!t)return s;
+    if(t.m){s.k=t.mk||'free';s.when=!!t.mw;s.where=!!t.mp;s.who=!!t.mh;return s;}
+    const fs=t.fields.filter(f=>f.type!=='bar');s.when=fs.some(f=>f.type==='time');s.who=fs.some(f=>f.type==='people');s.where=fs.some(isWhere);
+    const core=fs.filter(f=>!(f.type==='time'||f.type==='people'||isWhere(f)));
+    if(core.length===1&&core[0].type==='text')s.k='free';else if(core.length===1&&core[0].type==='multi')s.k='tag';
+    else if(core.length===2&&core[0].type==='pick'&&/^(multi|text)$/.test(core[1].type))s.k='item';else s.custom=true;
+    return s;
+  };
+  window.mtFields=function(s){
+    if(s.k==='free'&&!s.when&&!s.where&&!s.who)return null;
+    const f=[];
+    if(s.k==='tag')f.push({type:'multi',label:'태그'});
+    else if(s.k==='item')f.push({type:'pick',label:'항목'},{type:'multi',label:'내용'});
+    else f.push({type:'text',label:'메모'});
+    if(s.who)f.push({type:'bar'},{type:'people',label:'누구랑'});
+    if(s.where)f.push({type:'bar'},{type:'pick',label:'어디서'});
+    if(s.when)f.push({type:'bar'},{type:'time',label:'언제',one:true});
+    return {fields:f,m:1,mk:s.k,mw:s.when?1:0,mp:s.where?1:0,mh:s.who?1:0};
+  };
+  /* 캘린더에 보일 모양 */
+  window.mtFormat=function(t,raw){
+    let v={};try{v=tplParse(t,raw);}catch(e){}
+    const get=lab=>{const i=t.fields.findIndex(f=>f.label===lab);if(i<0)return null;return v[i];};
+    const arr=x=>Array.isArray(x)?x.filter(Boolean):(x?[String(x)]:[]);
+    let left='';
+    if(t.mk==='tag')left=arr(get('태그')).join(' · ');
+    else if(t.mk==='item'){const a=String(get('항목')||'').trim(),b=arr(get('내용')).join(' · ');left=[a,b].filter(Boolean).join(' | ');}
+    else left=String(get('메모')||'').trim();
+    const who=arr(get('누구랑'));if(who.length)left=(left?left+' ':'')+'with '+who.join(', ');
+    const right=[String(get('어디서')||'').trim(),arr(get('언제')).map(x=>String(x).split('-')[0]).join(', ')].filter(Boolean).join(' | ');
+    return {left,right};
+  };
+  /* 일상 루틴 창의 메모 세부: 새 이름 · 순서 */
+  const MT_OLD=window.mtPick;
+  let S=null;
+  function sheetState(){const rid=$('rId')?.value||'';if(!S)S=Object.assign(mtInfer(rid&&tplGet(rid)),{dirty:false});return S;}
+  function memoHtml2(){
+    const s=sheetState();
+    return `<div class="mtBox"><div class="mtSec">세부</div><div class="rmSubs mtSubs">${KINDS.map(([k,n,d])=>`<button type="button" class="rmS${!s.custom&&s.k===k?' on':''}" onclick="mtPick2('${k}')"><span class="rmR"></span><span class="rmT"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+      <div class="mtSec">함께 적기</div><div class="mtTg">${WITH.map(([k,n])=>`<button type="button" class="${s[k]?'on':''}" onclick="mtTog2('${k}')">${n}</button>`).join('')}</div>
+      ${s.custom?'<div class="edHint">직접 만든 기록 틀을 쓰고 있어요. 위에서 고르면 바뀌어요.</div>':''}</div>`;
+  }
+  window.mtPick2=k=>{const s=sheetState();s.k=k;s.custom=false;s.dirty=true;rmRender();};
+  window.mtTog2=k=>{const s=sheetState();s[k]=!s[k];s.custom=false;s.dirty=true;rmRender();};
+  const rh=rmHtml;rmHtml=function(){let h=rh.apply(this,arguments);try{if(RMS&&RMS.cat==='rt'&&RMS.m==='memo'&&RMS.box==='rmBoxRt'){h=h.replace(/<div class="mtBox">[\s\S]*$/,'');h+=memoHtml2();}}catch(e){}return h;};
+  /* 다시 그릴 때 화면이 맨 위로 올라가지 않게 */
+  const rr=rmRender;rmRender=function(){
+    const box=(typeof RMS!=='undefined'&&RMS&&$(RMS.box))||null;const keep=[];let p=box&&box.parentElement;while(p&&p!==document.body){if(p.scrollTop>0)keep.push([p,p.scrollTop]);p=p.parentElement;}
+    const r=rr.apply(this,arguments);keep.forEach(([e,y])=>{e.scrollTop=y;});requestAnimationFrame(()=>keep.forEach(([e,y])=>{e.scrollTop=y;}));return r;};
+  const om=openRoutineModal;openRoutineModal=function(){S=null;return om.apply(this,arguments);};
+  const sv=saveRoutineFromModal;saveRoutineFromModal=function(){
+    const editId=$('rId')?.value||'',before=new Set(loadLifeRoutines().map(x=>x.id)),memo=$('rType')?.value==='free',st=S;
+    const r=sv.apply(this,arguments);
+    try{if(memo&&st&&st.dirty){const L=loadLifeRoutines(),t=editId?L.find(x=>x.id===editId):L.find(x=>!before.has(x.id));if(t)tplSet(t.id,mtFields(st));}}catch(e){}
+    return r;};
+  /* 기록 창: 이 방식으로 만든 틀은 작게, 접지 않고 */
+  const tr=tplRender;tplRender=function(){const r=tr.apply(this,arguments);try{const box=document.querySelector('#routineInputWrap .tplBox')||document.querySelector('.tplBox');if(box&&tplS&&tplS.tpl&&tplS.tpl.m){box.classList.add('tplCompact');box.querySelectorAll('.ipFold').forEach(x=>x.classList.remove('ipFold'));const mb=document.querySelector('#routineInputSheet .ipMore');mb&&mb.remove();}}catch(e){}return r;};
+  /* 캘린더: 왼쪽 · 오른쪽 */
+  const rc=renderCalendarDetail;renderCalendarDetail=function(k){const r=rc.apply(this,arguments);try{fixCal(k);}catch(e){}return r;};
+  function fixCal(k){
+    const root=$('calendarDetail');if(!root)return;
+    (loadLifeLogs()[k]||[]).forEach(l=>{const t=tplGet(l.routineId);if(!t||!t.m)return;const raw=String(l.memo||'').trim();if(!raw)return;const f=mtFormat(t,raw);
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const hits=[];while(w.nextNode()){if(w.currentNode.nodeValue.includes(raw))hits.push(w.currentNode);}
+      hits.forEach(n=>{const sp=document.createElement('span');sp.className='mtCal';sp.innerHTML=`<span class="mtL">${escapeLife(f.left)}</span>${f.right?`<span class="mtR">${escapeLife(f.right)}</span>`:''}`;
+        const parts=n.nodeValue.split(raw);const frag=document.createDocumentFragment();parts.forEach((p,i)=>{if(p)frag.appendChild(document.createTextNode(p));if(i<parts.length-1)frag.appendChild(sp.cloneNode(true));});n.replaceWith(frag);});});
+  }
+  /* 기록 틀 만들기 창: 같은 방식 (칸 직접 고치기는 작게) */
+  const te=tplEdit;window.tplEditAdvanced=te;
+  tplEdit=function(rid){
+    const cur=tplGet(rid),s=Object.assign(mtInfer(cur),{});
+    let el=$('mtEdSheet');if(!el){el=document.createElement('div');el.id='mtEdSheet';el.className='routineActionOverlay';document.body.appendChild(el);el.onclick=e=>{if(e.target===el)el.remove();};}
+    const draw=()=>{el.innerHTML=`<div class="routineInputCard mtEdCard" role="dialog" aria-modal="true"><div class="routineActionTitle">기록 틀</div>
+      <div class="mtSec" style="margin-top:4px">세부</div><div class="rmSubs mtSubs">${KINDS.map(([k,n,d])=>`<button type="button" class="rmS${!s.custom&&s.k===k?' on':''}" data-k="${k}"><span class="rmR"></span><span class="rmT"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+      <div class="mtSec">함께 적기</div><div class="mtTg">${WITH.map(([k,n])=>`<button type="button" class="${s[k]?'on':''}" data-w="${k}">${n}</button>`).join('')}</div>
+      ${s.custom?'<div class="edHint">직접 만든 기록 틀이에요. 위에서 고르면 바뀌어요.</div>':''}
+      <button type="button" class="mtAdv">칸 직접 고치기 ›</button>
+      <div class="routineInputActions"><button type="button" class="mtNo">취소</button><button type="button" class="primary mtOk">저장</button></div></div>`;
+      el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s.k=b.dataset.k;s.custom=false;draw();});
+      el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{s[b.dataset.w]=!s[b.dataset.w];s.custom=false;draw();});
+      el.querySelector('.mtNo').onclick=()=>el.remove();
+      el.querySelector('.mtAdv').onclick=()=>{el.remove();te(rid);};
+      el.querySelector('.mtOk').onclick=()=>{if(!s.custom)tplSet(rid,mtFields(s));el.remove();try{tplMount(rid);}catch(e){}};};
+    draw();
+  };
+})();
+
+/* 메모 기록 틀(m:1) 저장 모양: '메모 with 누구 | 장소 | 19:00' — 빈 칸이 있어도 섞이지 않게 */
+(function(){
+  const idx=(t,l)=>t.fields.findIndex(f=>f.label===l);
+  const P=tplParse,C=tplCompose;
+  tplParse=function(t,text){
+    if(!t||!t.m)return P.apply(this,arguments);
+    const v={};t.fields.forEach((f,i)=>{if(f.type==='multi'||f.type==='people'||f.type==='time')v[i]=[];else if(f.type!=='bar')v[i]='';});
+    const segs=String(text||'').split(/\s*\|\s*/);let core=segs.shift()||'';
+    const who=[];const grab=s=>{const m=s.match(/(?:^|\s+)with\s+(.+)$/i);if(m){who.push(...m[1].split(/\s*[·,]\s*/).filter(Boolean));return s.slice(0,m.index);}return s;};
+    core=grab(core).trim();
+    segs.forEach(s=>{s=grab(s).trim();if(!s)return;const tm=s.match(/^(\d{1,2}:\d{2})(?:\s*[-~]\s*\d{1,2}:\d{2})?$/);
+      if(tm&&idx(t,'언제')>=0)v[idx(t,'언제')]=[tm[1].padStart(5,'0')];else if(idx(t,'어디서')>=0)v[idx(t,'어디서')]=s;else core=(core+' '+s).trim();});
+    if(idx(t,'누구랑')>=0)v[idx(t,'누구랑')]=who;
+    if(t.mk==='tag')v[idx(t,'태그')]=core.split(/\s*·\s*/).filter(Boolean);
+    else if(t.mk==='item'){const m=core.match(/^(\S+)\s*(.*)$/)||[];v[idx(t,'항목')]=m[1]||'';v[idx(t,'내용')]=(m[2]||'').split(/\s*·\s*/).filter(Boolean);}
+    else v[idx(t,'메모')]=core;
+    return v;
+  };
+  tplCompose=function(t,vals){
+    if(!t||!t.m)return C.apply(this,arguments);
+    const g=l=>{const i=idx(t,l);return i<0?undefined:vals[i];},arr=x=>(Array.isArray(x)?x:(x?[x]:[])).map(s=>String(s).trim()).filter(Boolean);
+    let core='';
+    if(t.mk==='tag')core=arr(g('태그')).join(' · ');
+    else if(t.mk==='item'){const a=String(g('항목')||'').trim().replace(/\s+/g,'_'),b=arr(g('내용')).join(' · ');core=[a,b].filter(Boolean).join(' ');}
+    else core=String(g('메모')||'').trim();
+    const who=arr(g('누구랑'));if(who.length)core=(core?core+' ':'')+'with '+who.join(' · ');
+    const tm=arr(g('언제')).map(x=>(x.match(/\d{1,2}:\d{2}/)||[''])[0]).filter(Boolean)[0]||'';
+    return [core,String(g('어디서')||'').trim(),tm].filter(Boolean).join(' | ');
+  };
+  mtFields=function(s){
+    if(s.k==='free'&&!s.when&&!s.where&&!s.who)return null;
+    const f=[];
+    if(s.k==='tag')f.push({type:'multi',label:'태그'});
+    else if(s.k==='item')f.push({type:'pick',label:'항목'},{type:'multi',label:'내용'});
+    else f.push({type:'text',label:'메모'});
+    if(s.when)f.push({type:'time',label:'언제',one:true});
+    if(s.where)f.push({type:'pick',label:'어디서'});
+    if(s.who)f.push({type:'people',label:'누구랑'});
+    return {fields:f,m:1,mk:s.k,mw:s.when?1:0,mp:s.where?1:0,mh:s.who?1:0};
+  };
+  mtFormat=function(t,raw){
+    const v=tplParse(t,raw),g=l=>{const i=idx(t,l);return i<0?undefined:v[i];},arr=x=>Array.isArray(x)?x.filter(Boolean):(x?[String(x)]:[]);
+    let left='';
+    if(t.mk==='tag')left=arr(g('태그')).join(' · ');
+    else if(t.mk==='item'){const a=String(g('항목')||'').replace(/_/g,' ').trim(),b=arr(g('내용')).join(' · ');left=[a,b].filter(Boolean).join(' | ');}
+    else left=String(g('메모')||'').trim();
+    const who=arr(g('누구랑'));if(who.length)left=(left?left+' ':'')+'with '+who.join(', ');
+    const right=[String(g('어디서')||'').trim(),arr(g('언제'))[0]||''].filter(Boolean).join(' | ');
+    return {left,right};
+  };
+})();
+
 
 </script>
 
