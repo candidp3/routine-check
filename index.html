@@ -17594,7 +17594,8 @@ document.addEventListener('click',e=>{
 
   /* ---------- 취미 설정 ---------- */
   let E=null;
-  window.hbAdd=async function(){
+  window.hbAdd=function(){try{rwOpen('free');return;}catch(e){}hbAddOld();};
+  window.hbAddOld=async function(){
     let name='';try{name=await appPrompt('새 취미 이름','');}catch(e){}
     name=String(name||'').trim();if(!name)return;
     const h={id:'hb_'+Date.now().toString(36),name,ft:[],ql:[],books:false,pin:false,col:null,best:true};
@@ -17660,6 +17661,30 @@ document.addEventListener('click',e=>{
     if(!ok)return;const v=load();v.list=v.list.filter(x=>x.id!==E.id);save(v);S.sel=null;hbClose();hbRender();
   };
 
+  /* ---------- 새 취미: FREE TIME 활동 + 기록 틀 + 취미를 한 번에 ---------- */
+  let NEW=null;
+  window.hbAfterNewFt=function(rid){
+    const r=loadLifeRoutines().find(x=>x.id===rid);if(!r)return;
+    load();const h=load().list.find(x=>(x.ft||[]).includes(rid));if(!h)return;
+    NEW={rid,hid:h.id,group:WATCH_RE.test(r.name||'')?'watch':'act'};
+    let s=document.getElementById('hbSheet');
+    if(!s){s=document.createElement('div');s.id='hbSheet';s.className='routineActionOverlay hide';s.onclick=e=>{if(e.target===s)hbNewDone(null);};document.body.appendChild(s);}
+    const draw=()=>{s.innerHTML=`<div class="routineInputCard hbCard" role="dialog" aria-modal="true">
+      <div class="routineActionTitle">'${esc(r.name)}'은 어떤 취미예요?</div>
+      <div class="hbHint" style="text-align:center;margin-bottom:6px">고른 대로 기록 칸이 만들어지고 HOBBY에 모여요.</div>
+      <div class="hbStc hbGrpPick"><button type="button" class="${NEW.group==='watch'?'on':''}" onclick="hbNewPick('watch')">감상<small>어디서 · 제목 · 작가·감독 · 메모</small></button><button type="button" class="${NEW.group==='act'?'on':''}" onclick="hbNewPick('act')">활동<small>활동 이름 · 장소 · 시간 · 메모</small></button></div>
+      <div class="routineInputActions"><button type="button" onclick="hbNewDone(null)">나중에</button><button type="button" class="primary" onclick="hbNewDone(NEW_G())">좋아요</button></div></div>`;};
+    window.NEW_G=()=>NEW&&NEW.group;
+    window.hbNewPick=g=>{if(NEW){NEW.group=g;draw();}};
+    draw();s.classList.remove('hide');
+  };
+  window.hbNewDone=function(g){
+    const n=NEW;NEW=null;document.getElementById('hbSheet')?.classList.add('hide');if(!n)return;
+    const h=getH(n.hid);if(!h)return;
+    if(g){h.group=g;putH(h);if(!tplGet(n.rid))tplSet(n.rid,JSON.parse(JSON.stringify(TPL_STD[g])));}
+    S.sel=h.id;
+    const v=document.getElementById('viewHobby');if(v&&!v.classList.contains('hide'))hbRender();
+  };
   /* ---------- 메뉴 ---------- */
   const nb=document.getElementById('navBooks');
   if(nb){
@@ -17853,6 +17878,18 @@ document.addEventListener('click',e=>{
   /* 고르기 창: 어떤 루틴인지 기억 (아이콘용) */
   try{const hr=handleRoutineRowTap;handleRoutineRowTap=function(ev,id){window.__ipActRid=id||null;return hr.apply(this,arguments);};}catch(e){}
   try{const oq=openOneOffQuick;openOneOffQuick=function(id){window.__ipActRid=null;window.__ipActQl=id||null;return oq.apply(this,arguments);};}catch(e){}
+})();
+
+/* FREE TIME 새 활동을 만들면 바로 '감상 / 활동'을 물어서 기록 틀과 취미를 같이 만들기 */
+(function(){
+  if(typeof rwSave!=='function')return;
+  const o=rwSave;
+  rwSave=function(){
+    const r=rw,isFree=!!(r&&r.isFree),name=r&&r.name,before=new Set(loadLifeRoutines().map(x=>x.id));
+    const res=o.apply(this,arguments);
+    if(isFree&&name)setTimeout(()=>{try{const n=loadLifeRoutines().find(x=>!before.has(x.id)&&x.block==='free');if(n&&typeof hbAfterNewFt==='function')hbAfterNewFt(n.id);}catch(e){}},250);
+    return res;
+  };
 })();
 
 </script>
