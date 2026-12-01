@@ -3930,6 +3930,22 @@ html #dailyCareNumericModal .lifeActions>#dailyCareNumericDeleteBtn:not(.hide)+.
 /* 버튼 높이 하나로: 편집 창 · 기록 창 모두 42 */
 .lifeModal .lifeActions>button{height:42px!important;min-height:0!important;border-radius:14px!important;font-size:14.5px!important}
 
+/* ===== 다시 눌렀을 때 창 (2026-12-02) ===== */
+#routineActionButtons.rasV2{text-align:center}
+#routineActionButtons.rasV2 .rasSum{text-align:center!important;font-size:15px;color:var(--rc-tx);margin:2px 0 12px}
+#routineActionButtons.rasV2 .rasL2{display:flex;justify-content:center}
+#routineActionButtons.rasV2 .rasEdit{height:38px!important;min-height:0!important;min-width:132px;width:auto!important;padding:0 26px!important;border:0!important;border-radius:12px!important;background:var(--rc-solid,var(--rc-g))!important;color:#fff!important;font:inherit;font-size:14px!important;font-weight:600}
+#routineActionButtons.rasV2 .rasL3{display:flex;justify-content:center;gap:22px;margin-top:10px}
+#routineActionButtons.rasV2 .rasL4{display:flex;justify-content:center;margin-top:2px}
+#routineActionButtons.rasV2 .rasTxt{border:0!important;background:transparent!important;min-height:0!important;height:34px!important;width:auto!important;padding:0 6px!important;font:inherit;font-size:14px!important;color:var(--rc-tx2)!important;font-weight:500}
+#routineActionButtons.rasV2 .rasRed{color:#c4554d!important}
+#routineActionButtons.rasV2 .rasClose{color:var(--rc-mu)!important}
+html[data-tc="yellow"] #routineActionButtons.rasV2 .rasEdit{color:#3b2e00!important}
+/* 수치 기록 창: 빠른 입력 버튼(-1 · +1) 없음 */
+#dailyCareNumericModal .ipSteps{display:none!important}
+/* 식사 기록에 넣기 숨김 */
+#routineModal label.mealHid{display:none!important}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -19083,7 +19099,7 @@ document.addEventListener('click',e=>{
   window.goalLine=function(kind,v,t,u){
     const has=v!==null&&v!==undefined&&v!==''&&isFinite(Number(v))&&(kind!=='acc'||Number(v)>0)&&(kind!=='time'||Number(v)>0);
     t=Number(t)||0;u=u||'';
-    if(kind==='time'){if(!has)return t?`목표 ${D(t)}`:'';return t?((v<60&&t<60)?`기록 ${fmt(Math.round(v))} / ${fmt(t)}분`:`기록 ${D(v)} / ${D(t)}`):`기록 ${D(v)}`;}
+    if(kind==='time'){if(!has)return t?`목표 ${D(t)}`:'';return `기록 ${D(v)}`;}
     const w=kind==='acc'?'누적':'기록';
     if(!has)return t?`목표 ${fmt(t)}${u}`:'';
     return t?`${w} ${fmt(v)} / ${fmt(t)}${u}`:`${w} ${fmt(v)}${u}`;
@@ -19399,6 +19415,53 @@ document.addEventListener('click',e=>{
   window.addEventListener('resize',()=>setTimeout(ask,80));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(ask,200);});
   [300,1500,4000].forEach(t=>setTimeout(ask,t));
+})();
+
+
+/* ===== 다시 눌렀을 때 창 (메모 · 시간 등, 수치 · 단계 빼고) (2026-12-02)
+   1줄 기록한 값 / 2줄 [수정] / 3줄 추가(시간은 타이머 이어서) · 삭제(빨강) / 4줄 닫기 — 모두 가운데
+   - 삭제는 늘 한 번 더 물어봄
+   - 식사 기록에 넣기는 메모 세부가 '태그 기록'일 때만 (이미 켠 항목은 그대로 보임)
+   - 시간 목록 표시: 목표 30분 → 기록 20분 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const ASK='이 기록을 삭제할까요?';
+  /* 삭제 확인: 바깥에서 한 번 물었으면 안쪽 확인은 건너뜀 */
+  const ac=appConfirm;appConfirm=function(){if(window.__noAsk)return Promise.resolve(true);return ac.apply(this,arguments);};
+  window.askDel=async function(fn){if(!(await appConfirm(ASK,{danger:true,ok:'삭제'})))return false;window.__noAsk=true;try{await fn();}finally{window.__noAsk=false;}return true;};
+  try{const d=deleteOneOffLog;deleteOneOffLog=async function(){if(!window.__noAsk&&!(await appConfirm(ASK,{danger:true,ok:'삭제'})))return;window.__noAsk=true;try{return await d.apply(this,arguments);}finally{window.__noAsk=false;}};}catch(e){}
+
+  function tidy(){
+    const sheet=$('routineActionSheet'),card=sheet&&sheet.querySelector('.routineActionCard'),box=$('routineActionButtons');
+    if(!card||!box||!box.classList.contains('rasU'))return;
+    const all=[...box.querySelectorAll('button')].filter(b=>!b.classList.contains('rasCancel')&&!b.classList.contains('rasItem'));
+    const isDel=b=>b.classList.contains('rasDel');
+    const isEdit=b=>/고치기|수정/.test(b.textContent);
+    const edit=all.find(b=>isEdit(b)&&!isDel(b)),dels=all.filter(isDel),adds=all.filter(b=>b!==edit&&!isDel(b));
+    box.querySelectorAll(':scope>.rasRow,:scope>.rasLinks2').forEach(x=>x.remove());
+    if(edit){edit.className='rasEdit';edit.textContent='수정';const w=document.createElement('div');w.className='rasL2';w.appendChild(edit);box.appendChild(w);}
+    const r3=document.createElement('div');r3.className='rasL3';
+    adds.forEach(b=>{b.className='rasTxt';b.textContent=b.textContent.replace(/\s*›$/,'').replace(/^기록 추가$|^새 기록 추가$/,'추가').trim();r3.appendChild(b);});
+    dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
+    if(r3.children.length)box.appendChild(r3);
+    const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();
+    const r4=document.createElement('div');r4.className='rasL4';r4.appendChild(c);box.appendChild(r4);
+    box.classList.add('rasV2');
+  }
+  const sr=showRoutineActionSheet;showRoutineActionSheet=function(){const r=sr.apply(this,arguments);try{tidy();}catch(e){console.warn(e);}return r;};
+
+  /* 시작~끝 기록 지우기도 한 번 더 */
+  try{const ro=rmRangeOpen;rmRangeOpen=function(t,init,cb,o){const r=ro.apply(this,arguments);const d=$('rgDel');if(d)d.onclick=()=>{closeRoutineInputSheet();askDel(()=>cb&&cb(null));};return r;};}catch(e){}
+
+  /* 식사 기록에 넣기: 태그 기록일 때만 */
+  function mealVis(){
+    const cb=$('rIsMeal'),lb=cb&&cb.closest('label');if(!lb)return;
+    const on=document.querySelector('#routineModal .mtSubs .rmS.on');const k=on?((/mtPick2\('(\w+)'\)/.exec(on.getAttribute('onclick')||'')||[])[1]||''):'';
+    lb.classList.toggle('mealHid',!cb.checked&&k!=='tag');
+  }
+  try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{mealVis();}catch(e){}return r;};}catch(e){}
+  try{const om=openRoutineModal;openRoutineModal=function(){const r=om.apply(this,arguments);setTimeout(()=>{try{mealVis();}catch(e){}},400);return r;};}catch(e){}
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='rIsMeal')setTimeout(mealVis,0);});
 })();
 
 </script>
