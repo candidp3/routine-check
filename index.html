@@ -3549,6 +3549,17 @@ html.kbOpen .routineActionOverlay{align-items:center!important}
 #routineActionSheet.ipTwo #routineActionButtons>button:first-child,#routineActionSheet.ipTwo #routineActionButtons button.primary{background:var(--rc-solid,var(--rc-g))!important;color:#fff!important;border:0!important}
 #routineActionSheet .routineActionCancel{border-radius:14px;background:var(--rc-soft);border:0;height:46px;margin-top:10px;width:100%;font-weight:600;color:var(--rc-tx)}
 
+.mgTop{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:2px 0 8px;font-size:var(--fs-1);color:var(--rc-tx2)}
+.mgTop span{margin-right:auto;font-weight:600;color:var(--rc-tx)}
+.mgTop button{border:0;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:var(--fs-1);font-weight:600}
+.mgTop .mgDelMany{background:#c4554d;color:#fff}.mgTop .mgDelMany:disabled{opacity:.4}
+.mgDel{color:#c4554d!important}
+.mgSelecting .routineManagerActions,.mgSelecting .dailyCareSettingActions{display:none!important}
+.mgCk{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--rc-line);margin-right:10px;align-self:center;box-sizing:border-box}
+.mgCk.on{background:var(--rc-g);border-color:var(--rc-g);box-shadow:inset 0 0 0 3px var(--rc-card)}
+.mgOn{border-color:var(--rc-g)!important}
+.mgSelecting .routineManagerRow,.mgSelecting .dailyCareSettingRow{display:flex;align-items:center}
+
 </style>
 <script>/* 저장 공간 지킴이 (2026-11-21): 기록을 저장하다 공간이 모자라면 자동 백업 사본(오래된 것부터)을 지우고 다시 저장 → 실제 기록은 꼭 저장되게 */
 (function(){try{var P=Storage.prototype,orig=P.setItem,PFX='__auto_backup__';
@@ -3906,11 +3917,11 @@ setTimeout(function(){try{
 
   <section class="backupCard backupBundle">
     <div class="backupCardTitle">MANAGE</div>
-    <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openDailyCareSettings()"><div><div class="backupSubTitle">데일리케어 관리</div><div class="backupHint">매일 챙기는 항목과 목표</div></div><span class="manageChev" aria-hidden="true">›</span></div>
     <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openInactiveRoutineManager()"><div><div class="backupSubTitle">루틴 관리</div><div class="backupHint">루틴·FREE TIME 항목의 편집, 순서, 사용 중지</div></div><span class="manageChev" aria-hidden="true">›</span></div>
     <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openLifeBlockSettings()"><div><div class="backupSubTitle">시간대 관리</div><div class="backupHint">BREAKFAST 같은 시간대 이름 바꾸기, 새벽·밤 추가</div></div><span class="manageChev" aria-hidden="true">›</span></div>
+    <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openDailyCareSettings()"><div><div class="backupSubTitle">데일리케어 관리</div><div class="backupHint">매일 챙기는 항목과 목표</div></div><span class="manageChev" aria-hidden="true">›</span></div>
+    <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openOneOffManage()"><div><div class="backupSubTitle">퀵로그 관리</div><div class="backupHint">매일이 아니라 생길 때만 한 줄로 남기는 기록</div></div><span class="manageChev" aria-hidden="true">›</span></div>
     <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openProjectManage()"><div><div class="backupSubTitle">프로젝트 관리</div><div class="backupHint">할 일과 마감일이 있는 일</div></div><span class="manageChev" aria-hidden="true">›</span></div>
-    <div class="backupPart settingLinkRow tapRow" role="button" tabindex="0" onclick="openOneOffManage()"><div><div class="backupSubTitle">QUICK LOG 관리</div><div class="backupHint">매일이 아니라 생길 때만 한 줄로 남기는 기록</div></div><span class="manageChev" aria-hidden="true">›</span></div>
   </section>
 
   <section class="backupCard backupBundle">
@@ -3993,7 +4004,7 @@ setTimeout(function(){try{
 </div>
 <div id="oneOffManageModal" class="lifeModal hide" onclick="if(event.target===this)closeOneOffManage()">
   <div class="lifeSheet">
-    <div class="lifeSheetHead"><b>QUICK LOG 관리</b><button class="lifeClose" onclick="closeOneOffManage()">×</button></div>
+    <div class="lifeSheetHead"><b>퀵로그 관리</b><button class="lifeClose" onclick="closeOneOffManage()">×</button></div>
     <div class="calendarChipSelectHint">필요할 때만 입력하는 항목이에요. 숨겨도 기록은 남아요.</div>
     <div id="oneOffSettingsList" class="oneOffSettingsList"></div>
     <button class="lifeMiniBtn" style="margin-top:9px" onclick="openOneOffRecordEditor()">+ 항목 추가</button>
@@ -4061,7 +4072,7 @@ setTimeout(function(){try{
 
 <div id="dailyCareSettingsModal" class="lifeModal hide" onclick="if(event.target===this)closeDailyCareSettings()">
   <div class="lifeSheet">
-    <div class="lifeSheetHead"><b>DAILY CARE 설정</b><button class="lifeClose" onclick="closeDailyCareSettings()">×</button></div>
+    <div class="lifeSheetHead"><b>데일리케어 관리</b><button class="lifeClose" onclick="closeDailyCareSettings()">×</button></div>
     <div class="calendarChipSelectHint">목표와 단위를 바꾸거나 새 항목을 추가해요.</div>
     <div id="dailyCareSettingsList" class="dailyCareSettingsList"></div>
     <button class="lifeMiniBtn" style="margin-top:9px" onclick="openDailyCareItemEditor()">+ 데일리케어 항목 추가</button>
@@ -17889,6 +17900,73 @@ document.addEventListener('click',e=>{
     const res=o.apply(this,arguments);
     if(isFree&&name)setTimeout(()=>{try{const n=loadLifeRoutines().find(x=>!before.has(x.id)&&x.block==='free');if(n&&typeof hbAfterNewFt==='function')hbAfterNewFt(n.id);}catch(e){}},250);
     return res;
+  };
+})();
+
+/* 관리 화면 (2026-12-01): 루틴·데일리케어 목록에 '삭제' · 여러 개 골라 삭제 · 루틴 복제 */
+(function(){
+  const idOf=row=>{const m=/\('([^']+)'\)/.exec(row.getAttribute('onclick')||'');return m?m[1]:'';};
+  const SEL={rt:null,dc:null};
+  const CONF={
+    rt:{root:'inactiveRoutineManagerList',row:'.routineManagerRow',acts:'.routineManagerActions',
+      name:id=>(loadLifeRoutines().find(x=>x.id===id)||{}).name||'',
+      del1:id=>deleteRoutineFromManager(id),
+      delMany:ids=>{saveLifeRoutines(loadLifeRoutines().filter(x=>!ids.includes(x.id)));try{renderLifeGuide();}catch(e){}try{renderCalendarSearchControls();}catch(e){}},
+      redraw:()=>renderInactiveRoutineManager()},
+    dc:{root:'dailyCareSettingsList',row:'.dailyCareSettingRow',acts:'.dailyCareSettingActions',
+      name:id=>(dailyCareDef(id)||{}).name||'',
+      del1:id=>deleteDailyCareItem(id),
+      delMany:ids=>{const ds=ids.map(id=>dailyCareDef(id)).filter(Boolean);try{archiveDailyCareDefinitions(ds);}catch(e){}const dl=loadDailyCareDeletedIds();ids.forEach(i=>dl.add(i));saveDailyCareDeletedIds(dl);saveDailyCareDefinitions(loadDailyCareDefinitions().filter(x=>!ids.includes(x.id)));try{update();}catch(e){}},
+      redraw:()=>renderDailyCareSettings()}
+  };
+  function deco(k){
+    const c=CONF[k],root=document.getElementById(c.root);if(!root)return;
+    const sel=SEL[k];
+    let bar=root.parentNode.querySelector('.mgTop[data-k="'+k+'"]');
+    if(!bar){bar=document.createElement('div');bar.className='mgTop';bar.dataset.k=k;root.parentNode.insertBefore(bar,root);}
+    bar.innerHTML=sel?`<span>${sel.size}개 골랐어요</span><button type="button" class="mgCancel">취소</button><button type="button" class="mgDelMany" ${sel.size?'':'disabled'}>삭제</button>`:`<button type="button" class="mgPick">여러 개 고르기</button>`;
+    bar.querySelector('.mgPick')&&(bar.querySelector('.mgPick').onclick=()=>{SEL[k]=new Set();deco(k);});
+    bar.querySelector('.mgCancel')&&(bar.querySelector('.mgCancel').onclick=()=>{SEL[k]=null;c.redraw();});
+    bar.querySelector('.mgDelMany')&&(bar.querySelector('.mgDelMany').onclick=async()=>{
+      const ids=[...SEL[k]];if(!ids.length)return;
+      if(!await appConfirm(`${ids.length}개를 삭제할까요?\n지난 기록은 그대로 보관해요.`,{ok:'삭제'}))return;
+      c.delMany(ids);SEL[k]=null;c.redraw();try{appToast(`${ids.length}개 삭제했어요`);}catch(e){}
+    });
+    root.classList.toggle('mgSelecting',!!sel);
+    root.querySelectorAll(c.row).forEach(row=>{
+      const id=idOf(row);if(!id)return;
+      row.querySelectorAll('.mgCk').forEach(x=>x.remove());
+      const acts=row.querySelector(c.acts);
+      if(acts&&!acts.querySelector('.mgDel')){const b=document.createElement('button');b.type='button';b.className='oneOffVisBtn mgDel';b.textContent='삭제';b.onclick=e=>{e.stopPropagation();c.del1(id);};const chev=acts.querySelector('.manageChev');acts.insertBefore(b,chev||null);}
+      if(sel){const ck=document.createElement('span');ck.className='mgCk'+(sel.has(id)?' on':'');row.insertBefore(ck,row.firstChild);row.classList.toggle('mgOn',sel.has(id));}
+      else row.classList.remove('mgOn');
+      if(!row.__mg){row.__mg=1;row.addEventListener('click',e=>{const s=SEL[k];if(!s)return;e.stopImmediatePropagation();e.preventDefault();s.has(id)?s.delete(id):s.add(id);deco(k);},true);}
+    });
+  }
+  const r1=renderInactiveRoutineManager;renderInactiveRoutineManager=function(){const r=r1.apply(this,arguments);try{deco('rt');}catch(e){}return r;};
+  const r2=renderDailyCareSettings;renderDailyCareSettings=function(){const r=r2.apply(this,arguments);try{deco('dc');}catch(e){}return r;};
+  try{const c1=closeInactiveRoutineManager;closeInactiveRoutineManager=function(){SEL.rt=null;return c1.apply(this,arguments);};}catch(e){}
+  try{const c2=closeDailyCareSettings;closeDailyCareSettings=function(){SEL.dc=null;return c2.apply(this,arguments);};}catch(e){}
+
+  /* 루틴 복제: 편집 창의 [삭제] 옆 */
+  window.duplicateRoutineFromModal=function(){
+    const id=document.getElementById('rId')?.value;const all=loadLifeRoutines(),r=all.find(x=>x.id===id);if(!r)return;
+    const nid='life_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    const copy=JSON.parse(JSON.stringify(r));copy.id=nid;copy.name=r.name+' 복사';copy.order=(Number(r.order)||0)+1;
+    all.splice(all.indexOf(r)+1,0,copy);saveLifeRoutines(all);
+    try{const t=tplGet(id);if(t)tplSet(nid,JSON.parse(JSON.stringify(t)));}catch(e){}
+    try{closeRoutineModal();}catch(e){}
+    try{renderLifeGuide();}catch(e){}try{renderInactiveRoutineManager();}catch(e){}
+    setTimeout(()=>{try{openRoutineModal(nid);}catch(e){}},80);
+    try{appToast(`'${copy.name}'을 만들었어요`);}catch(e){}
+  };
+  const om=openRoutineModal;
+  openRoutineModal=function(id){
+    const r=om.apply(this,arguments);
+    try{const del=document.getElementById('routineDeleteBtn');let d=document.getElementById('routineDupBtn');
+      if(del&&!d){d=document.createElement('button');d.type='button';d.id='routineDupBtn';d.className='lifeDelete';d.textContent='복제';d.onclick=()=>duplicateRoutineFromModal();del.after(d);}
+      if(d)d.classList.toggle('hide',!id);}catch(e){}
+    return r;
   };
 })();
 
