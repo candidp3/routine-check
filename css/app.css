@@ -1,0 +1,890 @@
+html.booting body>*{visibility:hidden!important}
+/* 새 창 최근 7일 줄 목록 · 프로젝트 할 일 줄 체크 (2026-11-17) */
+.tdsDayL{align-items:flex-start}
+.tdsDayLs{flex:1;min-width:0;display:flex;flex-direction:column}
+.tdsLn{display:flex;align-items:center;gap:.5rem;width:100%;min-height:1.8rem;padding:.2rem 0;border:0;background:transparent;font:inherit;font-size:var(--fs-2);color:var(--rc-tx);text-align:left;cursor:default}
+button.tdsLn{cursor:pointer;border-radius:8px}
+button.tdsLn:active{background:var(--rc-soft)}
+.tdsLnDot{flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--rc-g)}
+.tdsLnN{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rc-tx)}
+.tdsLnS{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rc-mu);font-size:var(--fs-1)}
+.tdsLnV{flex:none;color:var(--rc-tx2);font-variant-numeric:tabular-nums;font-size:var(--fs-1)}
+.tdsDayL .tdsDayK{padding-top:.45rem}
+.pjNext.pjTap{cursor:pointer;border-radius:10px;margin-left:-6px!important;margin-right:-6px;padding:4px 6px;-webkit-tap-highlight-color:transparent}
+.pjNext.pjTap:active{background:var(--rc-soft)}
+.pjNext.pjWait .pjNextText{color:var(--rc-mu);text-decoration:line-through}
+.pjNext .pjChk{display:inline-block;box-sizing:border-box}
+.pjGo{flex:none;color:var(--rc-mu);font-size:1.15em;line-height:1;margin-left:-4px}
+.pjTop{gap:8px}
+.pjTop .pjName{flex:1 1 auto}
+
+/* 누를 때 큰 상자 전체가 테마색으로 깜빡이는 기본 터치 강조 끄기 (2026-11-18) */
+html,body,*{-webkit-tap-highlight-color:transparent!important}
+.tdHero .thAllBtn:active,.tdJ3 button:active{opacity:.55}
+
+/* 새 창 날짜 칩 (2026-11-18) */
+.tdsTRow{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.tdsDate{display:inline-flex;align-items:center;border:1px solid var(--rc-line);border-radius:999px;background:var(--rc-card);height:1.75rem;font-size:var(--fs-1,12px);color:var(--rc-tx2);font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.tdsDate.off{border-color:var(--rc-pk);background:var(--rc-pl);color:var(--rc-tx)}
+.tdsDArr{border:0;background:transparent;color:var(--rc-mu);font:inherit;font-size:1.15em;line-height:1;width:1.6rem;height:100%;padding:0;cursor:pointer}
+.tdsDArr:disabled{opacity:.25}
+.tdsDLab{position:relative;padding:0 2px;cursor:pointer;font-variant-numeric:tabular-nums}
+.tdsPast{color:var(--rc-tx2)}
+.tdsDIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
+.tdsDIn::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* 새 창 머리: 메인 화면과 같은 여백·버튼 (2026-11-18)
+   - 좌우 여백 16px (메인과 같음), 오른쪽 버튼도 끝에서 16px
+   - + 버튼은 메인 달력 버튼과 같은 38px 동그라미·테두리
+   - 버튼은 제목 줄 높이에 맞춤 (메인처럼 제목과 한 줄로 보이게) */
+.tdsScreen{padding-left:16px!important;padding-right:16px!important}
+.tdsTop{margin:0 -16px 12px!important;padding:20px 16px 12px 4px!important;align-items:flex-start!important;gap:4px!important}
+.tdsTop .tdsBack{margin-top:-4px}
+.tdsTT{flex:1 1 auto}
+#tdsTitle{font-size:min(1.25rem,22px)!important;line-height:1.2!important}
+.tdsTRow{min-height:32px}
+.tdsTopAct{margin-top:-3px;gap:8px}
+.tdsTopAct .secAdd{width:38px!important;height:38px!important;min-width:38px;border-radius:50%!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc-g) 35%,transparent)!important}
+
+/* 새 창 머리 다듬기 2 (2026-11-18): + 버튼 테두리 없음 · 날짜는 메인 'TODAY 11.18 WED'처럼 제목 옆 글자로 (누르면 달력) */
+.tdsTopAct .secAdd{box-shadow:none!important}
+.tdsTRow{align-items:baseline!important;gap:10px!important;min-height:0!important}
+.tdsDate{border:0!important;background:transparent!important;height:auto!important;border-radius:0!important;font-size:min(.875rem,15.75px)!important;font-weight:400!important;color:var(--rc-mu)!important;letter-spacing:0!important}
+.tdsDate .tdsDArr{display:none!important}
+.tdsDLab{display:inline-flex;align-items:center;gap:3px;padding:4px 2px!important;margin:-4px -2px}
+.tdsDLab::after{content:"";width:.42em;height:.42em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-1px,-2px);margin-left:4px;opacity:.7}
+.tdsDate.off{color:var(--rc-pd,#c76b86)!important}
+.tdsTop .tdsBack{margin-top:-6px}
+.tdsTopAct{margin-top:-6px}
+
+/* 새 창 제목·날짜 글씨를 메인 'TODAY 11.18 WED'와 같게 (2026-11-18) */
+#tdsTitle{font-weight:600!important;letter-spacing:.02em!important;text-transform:uppercase}
+.tdsDate{font-size:var(--fs-2)!important;letter-spacing:.04em!important;font-variant-numeric:tabular-nums}
+
+/* 새 창 오른쪽 위 버튼들('전체 보기'·+) 가운데 맞춤 (2026-11-18) */
+.tdsTopAct{display:flex!important;align-items:center!important}
+
+/* 설정 줄: 설명이 버튼에 밀려 한 글자만 떨어지지 않게 (2026-11-18) */
+.settingLinkRow>div:first-child{flex:1 1 auto;min-width:0}
+.settingLinkRow>button{flex:none}
+.settingLinkRow .backupHint{word-break:keep-all;text-wrap:pretty}
+
+/* 11/19: 데일리케어 기록값 크게 · 초기화는 작게 / 시간대 캡슐과 '전체 루틴 보기' 사이 줄임 */
+.dailyCareItemCard .dailyCareMeta{font-size:min(.8125rem,15px)!important;font-weight:500!important;color:var(--rc-tx2)!important;font-variant-numeric:tabular-nums}
+.dailyCareItemCard .dailyCareReset{font-size:min(.6875rem,12.5px)!important}
+.tdHero .thAllBtn{margin-top:2px!important}
+
+/* 11/19-2: 데일리케어 항목 이름은 굵게, 기록값은 이름과 같은 크기·보통 굵기 · 캡슐 아래 여백 5px
+   · 캘린더 프로젝트: 기간은 연한 파스텔 마름모, 마감일(프로젝트·할 일)은 진한 마름모 */
+#viewToday .dailyCareItemCard .dcTxt,#viewToday .dailyCareItemCard .dailyCareName,.dailyCareItemCard .dcTxt{font-weight:600!important;color:var(--rc-tx)!important}
+.dailyCareItemCard .dailyCareMeta{font-size:.8125rem!important;font-weight:400!important;color:var(--rc-tx)!important}
+.tdHero .thAllBtn{margin-top:5px!important}
+.pjMk i.h{background:transparent!important;border-color:color-mix(in srgb,var(--c,var(--rc-g)) 45%,transparent)!important}
+.pjMk i.t{background:color-mix(in srgb,var(--c,var(--rc-g)) 40%,transparent)!important;border-color:transparent!important}
+
+/* 11/19-3: 데일리케어 기록값 = 이름과 같은 크기 (개인용·로그온리 똑같이) */
+#viewToday .dailyCareItemCard .dailyCareMeta,#viewToday .dailyCareNumericCard .dailyCareMeta,.dailyCareItemCard .dailyCareMeta{font-size:.8125rem!important;font-weight:400!important;color:var(--rc-tx)!important;letter-spacing:0!important}
+
+/* 11/19-4 디자인 정리: 데일리케어 기록값은 캡슐과 같은 회색 · 캘린더 검정 글씨 → 기본 진한 색 · 책 제목 굵게
+   · 책 수정 화면: 독서상태·형태 한 줄씩, 형태 버튼을 입력칸처럼, 아래 삭제·복사 버튼 모양 통일 */
+#viewToday .dailyCareItemCard .dailyCareMeta,#viewToday .dailyCareNumericCard .dailyCareMeta,.dailyCareItemCard .dailyCareMeta{color:var(--rc-tx2)!important}
+#viewCalendar .calDay,#viewCalendar button{color:var(--rc-tx)}
+#viewCalendar .calDay.today,#viewCalendar .calDay.sel{color:inherit}
+.bookName{font-weight:600!important}
+#bookModal .bookField:has(#bookFormatChoices),#bookModal .bookField:has(#bookStatus){grid-column:1/-1}
+#bookModal .bookFormGrid .bookFormatMulti{min-height:0;gap:8px!important}
+#bookModal .bookFormGrid .bookFormatMulti .bookFormatChoice{height:44px!important;font-size:var(--fs-2)!important;background:var(--rc-soft)!important;border:1.5px solid transparent!important;border-radius:12px!important;color:var(--rc-tx)!important}
+#bookModal .bookFormGrid .bookFormatMulti .bookFormatChoice.on{background:var(--rc-gl)!important;border-color:var(--rc-g)!important;font-weight:600!important}
+#bookModal .bookFooterLeft button{border:0!important;background:var(--rc-soft)!important;color:var(--rc-tx2)!important}
+/* 이전 기록 더 보기: 자주 쓴 순 | 최신순 (2026-11-20) */
+.hpSeg{display:flex;gap:4px;padding:3px;margin:2px 0 10px;border-radius:12px;background:var(--rc-soft)}
+.hpSeg button{flex:1;border:0;background:transparent;padding:8px 0;border-radius:9px;font:inherit;font-size:.8125rem;font-weight:500;color:var(--rc-mu)}
+.hpSeg button.on{background:var(--rc-card);color:var(--rc-tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* 쉬어가기 (2026-11-20) */
+.tdHero .thRestTag{display:inline-flex;align-items:center;margin:3px 0 2px;padding:3px 9px;border-radius:999px;background:var(--rc-gl);color:var(--rc-gd);font-size:.75rem;font-weight:500;letter-spacing:.01em}
+.calDay .rsMk{position:absolute;top:3px;left:4px;width:9px;height:9px;color:var(--rc-gs);opacity:.75;pointer-events:none;line-height:0}
+.calDay .rsMk svg{width:9px;height:9px;stroke-width:2.4}
+.calDay{position:relative}
+.rsDetail{display:flex;align-items:center;gap:7px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--rc-soft);font-size:.8125rem;color:var(--rc-tx2)}
+.rsDetail b{font-weight:600;color:var(--rc-tx)}
+.rsDetail .rsIc,.rsRow .rsIc{width:16px;height:16px;color:var(--rc-gs);flex:none;line-height:0}
+.rsDetail .rsIc svg,.rsRow .rsIc svg{width:16px;height:16px}
+.rsForm{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px;padding:14px;border-radius:14px;background:var(--rc-soft)}
+.rsQuick{display:flex;gap:6px}
+.rsQuick button{flex:1;height:34px;border:1px solid var(--rc-line2);border-radius:10px;background:var(--rc-card);color:var(--rc-tx2);font:inherit;font-size:.8125rem}
+.rsDates{display:flex;align-items:flex-end;gap:8px}
+.rsDates label{flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:4px;font-size:.75rem;color:var(--rc-mu);min-width:0;margin:0}
+.rsGroup{margin:4px 0 2px;font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--rc-mu)}
+.rsDates input{width:100%;height:42px;box-sizing:border-box;border:1px solid var(--rc-line2);border-radius:10px;background:var(--rc-card);color:var(--rc-tx);font:inherit;font-size:.875rem;padding:0 10px}
+.rsDash{padding-bottom:11px;color:var(--rc-mu)}
+.rsName{height:42px;box-sizing:border-box;border:1px solid var(--rc-line2);border-radius:10px;background:var(--rc-card);color:var(--rc-tx);font:inherit;font-size:.875rem;padding:0 12px}
+.rsAdd{height:44px;border:0;border-radius:12px;background:var(--rc-solid);color:#fff;font:inherit;font-size:.875rem;font-weight:600}
+.rsRow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--rc-line)}
+.rsRow .rsTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rsRow .rsTx b{font-size:.875rem;font-weight:600;color:var(--rc-tx)}
+.rsRow .rsTx small{font-size:.75rem;color:var(--rc-mu)}
+.rsRow.now .rsTx small{color:var(--rc-gs)}
+.rsDel{border:0;background:transparent;color:var(--rc-mu);font:inherit;font-size:.8125rem;padding:6px 4px}
+.rsPast{margin-top:12px}
+.rsPast summary{font-size:.8125rem;color:var(--rc-mu);padding:6px 0;cursor:pointer}
+.rPauseRow{display:flex;align-items:center;gap:8px}
+.rPauseRow input{flex:1;min-width:0}
+.rPauseRow span{font-size:.8125rem;color:var(--rc-mu);flex:none}
+.rPauseClr{flex:none;border:0;background:transparent;color:var(--rc-mu);font:inherit;font-size:.8125rem;padding:6px}
+/* RECORD 루틴별 한 주 */
+.rwGrid{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.rwRow{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,26px) 18px;align-items:center;column-gap:4px}
+.rwHead .rwC{font-size:.6875rem;color:var(--rc-mu);text-align:center}
+.rwHead .rwC.tdy{color:var(--rc-gs);font-weight:600}
+.rwName{font-size:.8125rem;color:var(--rc-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.rwN{font-size:.6875rem;color:var(--rc-mu);text-align:right;font-variant-numeric:tabular-nums}
+.rwC{display:flex;justify-content:center}
+.rwC i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;box-sizing:border-box;line-height:0}
+.rwC i svg{width:12px;height:12px}
+.rwC i.rw-done{background:var(--c);color:#fff}
+.rwC i.rw-todo{border:1.5px solid var(--rc-line2)}
+.rwC i.rw-off{width:22px;height:22px;position:relative}
+.rwC i.rw-off::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--rc-line2)}
+.rwC i.rw-rest{color:var(--rc-gs);opacity:.7}
+.rwC i.rw-rest svg{width:13px;height:13px}
+.rwC i.rw-fut{border:1.5px dashed var(--rc-line);opacity:.6}
+.rwBlock{margin:8px 0 1px;font-size:.6875rem;font-weight:600;letter-spacing:.06em;color:var(--rc-mu);display:flex;align-items:center;gap:6px}
+.rwBlock::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--c)}
+.rwGrid .rwBlock:first-of-type{margin-top:2px}
+
+/* RECORD 시간대 → 루틴별 한 주 (2026-11-20) */
+.rwSheet{margin:4px 0 6px}
+.rwSheet .rwGrid{gap:2px}
+.rwRow.rwTap{width:100%;border:0;background:transparent;padding:6px 0;font:inherit;text-align:left;border-radius:10px;cursor:pointer}
+.rwRow.rwTap:active{background:var(--rc-soft)}
+.rwLegend .r::before{border:0!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366b08f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-13 14-14-1 9-6 14-14 14z'/%3E%3Cpath d='M5 19l7-7'/%3E%3C/svg%3E") center/10px no-repeat!important;width:10px!important;height:10px!important}
+.rwLegend .n::before{width:4px!important;height:4px!important;border-radius:50%!important;background:var(--rc-line2)!important;margin:0 7px 1px 3px;vertical-align:1px!important}
+.rwLegend .d::before{background:var(--rc-gs)!important}
+#viewAll_v2 .rr-card>h2.rrEn{letter-spacing:.04em}
+/* 키보드 */
+html .lifeModal{bottom:var(--kb,0px)!important;top:0!important;height:auto!important}
+.lifeModal>.lifeSheet{max-height:min(90vh,calc(100% - 16px))}
+
+#sleepManualDateNote b,#dailyCareDurationDateNote b{font-weight:600;color:var(--rc-tx)}
+
+/* 프리다이빙 기록 (2026-11-21) */
+#stManualModal .dvGrp{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+#stManualModal .dvGrp>span{flex:none;width:34px;font-size:var(--fs-1);color:var(--rc-mu)}
+#stManualModal .dvChips{display:flex;flex-wrap:wrap;gap:6px}
+#stManualModal .dvChips button{height:34px;padding:0 12px;border:1px solid var(--rc-line2);border-radius:999px;background:var(--rc-card);color:var(--rc-tx2);font:inherit;font-size:var(--fs-1);font-weight:500}
+#stManualModal .dvChips button.on{border-color:var(--rc-g);background:var(--rc-gl);color:var(--rc-gd);font-weight:600}
+#stManualModal .dvName{font-size:var(--fs-1);color:var(--rc-mu);margin-top:2px}
+#stManualModal .dvVal{display:flex;align-items:center;gap:8px}
+#stManualModal .dvVal input{width:84px;height:44px;box-sizing:border-box;border:1px solid var(--rc-line2);border-radius:12px;background:var(--rc-soft);color:var(--rc-tx);font:inherit;font-size:var(--fs-3);text-align:center}
+#stManualModal .dvVal span{font-size:var(--fs-2);color:var(--rc-tx2)}
+#stManualModal .stManualKinds button{white-space:nowrap}
+#staticSessionBody .dvBig{font-size:var(--fs-4,20px);color:var(--rc-tx)}
+#staticSessionBody .dvBig b{font-weight:700;margin-right:4px}
+#staticSessionBody .dvPB{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--rc-gl);color:var(--rc-gd);font-size:var(--fs-1);font-weight:600;vertical-align:3px}
+#staticSessionBody .dvMemo{color:var(--rc-mu);font-size:var(--fs-1)}
+
+/* 지난 날 고치기 (2026-11-22) */
+:root{--rc-past:#D0647A;--rc-pastl:#FBE9EC}
+@media (prefers-color-scheme:dark){:root{--rc-past:#F29AAA;--rc-pastl:rgba(242,154,170,.14)}}
+body.tdPastMode #lifeDateShort,body.tdPastMode #lifeBarDate{color:var(--rc-past);font-weight:600}
+body.tdPastMode #tdHero .thIco{background:var(--rc-pastl)!important;color:var(--rc-past)!important}
+body.tdPastMode #tdHero .thIco svg{color:var(--rc-past)}
+body.tdPastMode #tdHero .thNow{display:none}
+body.tdPastMode #tdHero{box-shadow:inset 0 0 0 1.5px var(--rc-pastl)}
+#tdHero .thPastTag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 3px}
+#tdHero .thPastTag span{padding:3px 9px;border-radius:999px;background:var(--rc-pastl);color:var(--rc-past);font-size:.75rem;font-weight:600}
+#tdHero .thPastTag button{border:0;background:transparent;padding:3px 2px;font:inherit;font-size:.75rem;color:var(--rc-tx2);text-decoration:underline;text-underline-offset:3px}
+.tdsPast{color:var(--rc-past)!important;font-weight:600}
+/* 달력 요약 연필 버튼 */
+#calendarDetail .calEdRow{cursor:pointer}
+
+/* 달력 연필 버튼 통일 (2026-11-23): 동그라미 없이 작은 연필만 */
+#calendarDetail .calEdIc,#calendarChipEditBtn.calPenBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0!important;margin:-6px -7px -6px auto;border:0;border-radius:8px;background:transparent!important;color:var(--rc-mu);flex:none}
+#calendarDetail .calEdIc svg,#calendarChipEditBtn.calPenBtn svg{width:16px;height:16px}
+#calendarDetail .calEdRow:active .calEdIc,#calendarChipEditBtn.calPenBtn:active{background:var(--rc-soft)!important;color:var(--rc-tx2)}
+
+/* 누를 때 나오는 버튼 (2026-11-23): 큰 버튼 1 + 작은 글자 */
+.routineActionButtons.rasNew{display:flex;flex-direction:column;gap:10px}
+.rasNew .rasSum{margin:-2px 2px 2px;font-size:var(--fs-2);color:var(--rc-tx2);line-height:1.45;word-break:keep-all;text-align:center}
+.rasNew .rasList{display:flex;flex-direction:column;border:1px solid var(--rc-line);border-radius:14px;overflow:hidden;background:var(--rc-card)}
+.rasNew .rasItem{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:0;background:transparent;font:inherit;font-size:var(--fs-2);color:var(--rc-tx);text-align:left}
+.rasNew .rasItem+.rasItem{border-top:1px solid var(--rc-line)}
+.rasNew .rasItem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rasNew .rasItem i{font-style:normal;color:var(--rc-mu)}
+.rasNew .rasItem:active{background:var(--rc-soft)}
+.rasNew .rasMain{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--rc-solid);color:#fff;font:inherit;font-size:var(--fs-3);font-weight:600}
+.rasNew .rasLinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;margin-top:2px}
+.routineActionButtons.rasNew .rasLinks button{width:auto!important;min-height:0!important;height:auto!important;flex:none!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 6px!important;margin:0!important;font:inherit;font-size:var(--fs-2)!important;font-weight:400!important;color:var(--rc-tx2)!important}
+.routineActionButtons.rasNew .rasItem{width:100%!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;justify-content:flex-start!important;font-weight:400!important}
+.rasNew .rasLinks i{font-style:normal;color:var(--rc-line2)}
+.routineActionButtons.rasNew .rasLinks .rasDanger{color:var(--rc-mu)!important}
+.routineActionCard .routineActionCancel{background:transparent!important;border:0!important;color:var(--rc-mu)!important;font-size:var(--fs-2)!important;min-height:40px!important;margin-top:2px}
+.rasQuick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}
+.rasQuick button{height:32px;padding:0 12px;border:1px solid var(--rc-line2);border-radius:999px;background:var(--rc-card);color:var(--rc-tx2);font:inherit;font-size:var(--fs-1)}
+.rasQuick .rasBook{margin-left:auto;border:0;background:transparent;color:var(--rc-gd);text-decoration:underline;text-underline-offset:3px}
+/* 프리다이빙 기록 추가: [훈련 | 다이빙] */
+#stManualKinds.stKinds2{display:block;background:none;padding:0}
+#stManualKinds .stTop2{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--rc-soft)}
+#stManualKinds .stTop2 button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:var(--fs-2);color:var(--rc-mu)}
+#stManualKinds .stTop2 button.on{background:var(--rc-card);color:var(--rc-tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#stManualKinds .stSub2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#stManualKinds .stSub2 button{height:34px;padding:0 13px;border:1px solid var(--rc-line2);border-radius:999px;background:var(--rc-card);color:var(--rc-tx2);font:inherit;font-size:var(--fs-1)}
+#stManualKinds .stSub2 button.on{border-color:var(--rc-g);background:var(--rc-gl);color:var(--rc-gd);font-weight:600}
+
+/* 다른 날로 옮기기 (2026-11-23) */
+.lgMoveRow{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;font-size:var(--fs-1);color:var(--rc-mu)}
+.lgMoveRow button{border:0;background:transparent;padding:6px 4px;font:inherit;font-size:var(--fs-1);color:var(--rc-tx2);text-decoration:underline;text-underline-offset:3px}
+.lgMoveRow i{font-style:normal;color:var(--rc-line2)}
+#lgDatePick{z-index:2150}
+#lgDatePick .lgdpRow input{width:100%;height:48px;box-sizing:border-box;border:1px solid var(--rc-line2);border-radius:12px;background:var(--rc-soft);color:var(--rc-tx);font:inherit;font-size:var(--fs-3);padding:0 12px;margin:6px 0 10px}
+#lgDatePick .lgdpQuick{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+#lgDatePick .lgdpQuick button{height:32px;padding:0 12px;border:1px solid var(--rc-line2);border-radius:999px;background:var(--rc-card);color:var(--rc-tx2);font:inherit;font-size:var(--fs-1)}
+
+/* 프로젝트 새창 (2026-11-23) */
+#pjView{z-index:125}
+#pjView .pjvEdit{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--rc-tx2);display:flex;align-items:center;justify-content:center}
+#pjView .pjvEdit svg{width:19px;height:19px}
+#pjView .tdsTT small{color:var(--rc-mu)}
+.pjvBody{padding-top:6px}
+.pjvCard{background:var(--rc-card);border:1px solid var(--rc-line);border-radius:20px;padding:16px 16px 12px;margin:0 0 12px}
+.pjvProg{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pjvProg .pjBar{flex:1;margin:0}
+.pjvProg span{font-size:var(--fs-1);color:var(--rc-mu);font-variant-numeric:tabular-nums}
+.pjvList{display:flex;flex-direction:column}
+.pjvRow{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--rc-line);transition:opacity .3s}
+.pjvList .pjvRow:last-child{border-bottom:0}
+.pjvChk{flex:none;width:24px;height:24px;border-radius:50%;border:1.6px solid var(--rc-line2);background:transparent;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+.pjvChk svg{width:13px;height:13px}
+.pjvRow.done .pjvChk{background:var(--rc-g);border-color:var(--rc-g)}
+.pjvTx{flex:1;min-width:0;font-size:var(--fs-2);color:var(--rc-tx);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;padding:12px 0}
+.pjvRow.done .pjvTx{color:var(--rc-mu);text-decoration:line-through;text-decoration-color:var(--rc-line2)}
+.pjvRow.pjvJust{opacity:.55}
+.pjvDue{flex:none;font-size:var(--fs-1);color:var(--rc-mu);font-variant-numeric:tabular-nums}
+.pjvDue.soon{color:var(--rc-gd);font-weight:600}
+.pjvDue.over{color:var(--rc-past,#D0647A);font-weight:600}
+.pjvEmpty{padding:14px 0 10px;font-size:var(--fs-2);color:var(--rc-mu);text-align:center}
+.pjvAdd{display:flex;gap:8px;margin-top:10px}
+.pjvAdd input{flex:1;min-width:0;height:44px;box-sizing:border-box;border:0;border-radius:12px;background:var(--rc-soft);color:var(--rc-tx);font:inherit;font-size:var(--fs-2);padding:0 14px}
+.pjvAdd button{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--rc-gl);color:var(--rc-gd);font-size:22px;line-height:1}
+.pjvDoneTgl{display:block;margin:2px auto 12px;border:0;background:transparent;font:inherit;font-size:var(--fs-1);color:var(--rc-mu);padding:6px}
+.pjvDoneList{padding-top:6px;padding-bottom:6px}
+.pjvNote{background:var(--rc-card);border:1px solid var(--rc-line);border-radius:20px;padding:14px 16px}
+.pjvNote b{display:block;font-size:var(--fs-1);font-weight:600;color:var(--rc-mu);letter-spacing:.04em;margin-bottom:6px}
+.pjvNote p{margin:0;font-size:var(--fs-2);color:var(--rc-tx2);line-height:1.6;white-space:pre-wrap}
+
+/* 프로젝트 편집창 정리 (2026-11-23): 칸 테두리·배경을 줄이고 버튼은 저장 하나만 크게 */
+#projectModal .pjTaskRow{gap:8px;padding:2px 0;border-bottom:1px solid var(--rc-line)}
+#projectModal .pjTaskRow .pjTaskInput{background:transparent!important;border:0!important;box-shadow:none!important;padding:12px 2px!important;min-height:0!important;height:auto!important;font-size:var(--fs-2)}
+#projectModal .pjTaskRow .pjTaskInput:focus{outline:none;box-shadow:inset 0 -1.5px 0 var(--rc-g)!important}
+#projectModal .pjDrag{color:var(--rc-line2)!important;font-size:15px!important;width:22px!important}
+#projectModal .pjX{color:var(--rc-mu)!important;opacity:.6;font-size:18px!important;width:28px!important}
+#projectModal .pjTD{height:30px!important;min-width:0!important;padding:0 8px!important;font-size:var(--fs-1)!important;background:var(--rc-soft)!important}
+#projectModal .pjTD.set{background:var(--rc-gl)!important;color:var(--rc-gd)!important}
+#projectModal .pjTD .pjTDx{opacity:.6}
+#projectModal .pjAddRow{margin-top:10px}
+#projectModal .lifeActions{display:flex;align-items:center;gap:10px}
+#projectModal .lifeActions .pjCancelBtn{display:none}
+#projectModal .lifeActions .pjFootLinks{flex:1;display:flex;gap:4px;align-items:center}
+#projectModal .lifeActions .pjFootLinks button{border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 6px!important;width:auto!important;min-height:0!important;flex:none!important;font:inherit;font-size:var(--fs-2)!important;color:var(--rc-mu)!important}
+#projectModal .lifeActions .lifeSave{flex:0 0 52%}
+#projectModal #pjDupBtn.pjDupTop{display:none!important}
+
+/* 독서 책 고르기 창 머리 (2026-11-23) */
+#readingBookModal .modalHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#readingBookModal .modalHead .lifeClose{flex:none}
+#readingBookModal .readingPickSkip{color:var(--rc-mu)}
+/* 프리다이빙 기록 추가 [훈련 | 다이빙]: 다른 화면(상태 고르기)과 같은 따로 떨어진 버튼 */
+#stManualKinds .stTop2{display:flex;gap:8px;padding:0;background:none;border-radius:0}
+#stManualKinds .stTop2 button{flex:1;height:42px;border:1px solid var(--rc-line2);border-radius:12px;background:var(--rc-card);color:var(--rc-mu);box-shadow:none;font:inherit;font-size:var(--fs-2)}
+#stManualKinds .stTop2 button.on{border-color:var(--rc-g);background:var(--rc-gl);color:var(--rc-gd);font-weight:600;box-shadow:none}
+/* 프로젝트 할 일 글씨 = FREE TIME·QUICK LOG 항목 글씨, 두 항목 글씨 색도 같게 */
+.pjNextText,.pjvTx{font-size:.8125rem!important;font-weight:400!important;color:var(--rc-tx)!important}
+.pjvRow.done .pjvTx{color:var(--rc-mu)!important}
+.freeName{color:var(--rc-tx)!important}
+/* 저장·취소 버튼: 설정 화면 버튼과 같은 크기, 지우기·취소는 작은 글자 */
+#routineInputSheet .routineInputActions{display:flex!important;grid-template-columns:none!important;align-items:center;gap:4px}
+.routineInputActions>button:not(.primary){flex:none!important;width:auto!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:9px 8px!important;font-size:13.5px!important;font-weight:500!important;color:var(--rc-mu)!important}
+.routineInputActions>button.primary{margin-left:auto;flex:0 0 52%!important;height:39px!important;min-height:0!important;padding:0 12px!important;border-radius:11px!important;font-size:13.5px!important;font-weight:600!important}
+#bookModal .bookFooterLeft button,#bookModal .bookModalFooterRight .bookCancelBtn{background:transparent!important;border:0!important;box-shadow:none!important;padding:9px 8px!important;min-height:0!important;height:auto!important;font-size:13.5px!important;font-weight:500!important;color:var(--rc-mu)!important}
+#bookModal .bookModalFooterRight .bookSaveBtn{height:39px!important;min-height:0!important;min-width:120px;padding:0 16px!important;border-radius:11px!important;font-size:13.5px!important;font-weight:600!important;background:var(--rc-solid)!important;color:#fff!important;border:0!important}
+#oneOffLogModal .lifeActions{display:flex;align-items:center;gap:4px}
+#oneOffLogModal .lifeActions .lifeDelete{flex:none!important;width:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:9px 8px!important;color:var(--rc-mu)!important}
+#oneOffLogModal .lifeActions .lifeSave{margin-left:auto;flex:0 0 52%!important}
+
+/* QUICK LOG 오늘 한 항목: FREE TIME과 같은 색 (2026-11-23) */
+#tdsMain #quickLogBlock .snackQuickBtn.qlDone,.oneOffQuickRow .snackQuickBtn.qlDone{background:var(--rc-gl)!important;border-color:var(--rc-gs)!important;box-shadow:inset 0 0 0 .5px var(--rc-gs)!important;color:var(--rc-tx)!important}
+#tdsMain #quickLogBlock .snackQuickBtn.qlDone .qIc,#tdsMain #quickLogBlock .snackQuickBtn.qlDone:not(:has(.qIc)) .qPlus{background:var(--rc-card)!important}
+.oneOffQuickRow .snackQuickBtn .qMeta{display:block;font-size:var(--fs-1);color:var(--rc-tx2);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftTodayLogs{margin-top:10px}
+
+/* 독서 책 고르기 아래 작은 글자 (2026-11-23) */
+#readingBookModal .rbLinks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;margin-top:6px}
+#readingBookModal .rbLinks button{border:0;background:transparent;padding:8px 6px;font:inherit;font-size:var(--fs-2);color:var(--rc-tx2)}
+#readingBookModal .rbLinks .rbSkip{color:var(--rc-mu)}
+#readingBookModal .rbLinks i{font-style:normal;color:var(--rc-line2)}
+#readingBookModal .rbEmpty{padding:14px 0 4px;text-align:center;font-size:var(--fs-2);color:var(--rc-mu)}
+/* 목록 시트(기록 여러 개 중 고르기): 한 상자 안에 줄로만 */
+.routineActionCard .routineActionButtons.rasNew .rasList{border:1px solid var(--rc-line)!important;border-radius:14px!important;background:var(--rc-card)!important;overflow:hidden;gap:0!important}
+.routineActionCard .routineActionButtons.rasNew .rasList .rasItem{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:50px!important;height:auto!important;padding:0 14px!important;margin:0!important;color:var(--rc-tx)!important;font-weight:400!important}
+.routineActionCard .routineActionButtons.rasNew .rasList .rasItem+.rasItem{border-top:1px solid var(--rc-line)!important}
+.routineActionCard .routineActionButtons.rasNew .rasList .rasItem:active{background:var(--rc-soft)!important}
+/* 칸 오른쪽 아래 색 점 (요약 점과 같은 색) */
+.freeChip,.oneOffQuickRow .snackQuickBtn{position:relative}
+.freeChip .ftDot,.oneOffQuickRow .snackQuickBtn .ftDot{position:absolute;right:9px;bottom:9px;width:6px;height:6px;border-radius:50%;opacity:.9;pointer-events:none}
+/* 책 정보 창: 버튼이 맨 아래에 붙게 */
+#bookModal .modalBox.bookModalBox{padding-bottom:0!important}
+#bookModal #bookModalFooter{position:sticky!important;bottom:0!important;background:var(--rc-card)!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;margin-bottom:0!important;z-index:2}
+
+/* 프리다이빙 기록 목록(오늘 기록 보기)도 한 상자 + 줄 */
+#stLogList{border:1px solid var(--rc-line);border-radius:14px;background:var(--rc-card);overflow:hidden}
+#stLogList .oneOffSettingRow.pjManageRow{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;min-height:52px;padding:8px 8px 8px 14px!important}
+#stLogList .oneOffSettingRow.pjManageRow+.oneOffSettingRow.pjManageRow{border-top:1px solid var(--rc-line)!important}
+#stLogList .pjName{font-weight:400!important;color:var(--rc-tx)!important}
+#stLogList .pjEmpty{border:0}
+
+#stLogList .oneOffSettingRow.pjManageRow{min-height:0!important;height:auto!important;padding:13px 6px 13px 14px!important;align-items:center!important}
+#stLogList .pjManageMain{gap:1px!important}
+#stLogList .pjManageMeta{font-size:.6875rem!important;color:var(--rc-mu)!important}
+#stLogList button{width:30px!important;height:30px!important;min-height:0!important;background:transparent!important;border:0!important;color:var(--rc-mu)!important;font-size:.875rem!important;padding:0!important}
+
+/* FREE TIME·QUICK LOG 오늘 기록 캡슐: 한 줄 · 아이콘 이름 | 내용 */
+.oneOffTodayLogs .olChip>span:not(.appIco)::before{content:'';display:inline-block;width:1px;height:.8em;background:var(--rc-line2);margin:0 7px 0 1px;vertical-align:-1px}
+.oneOffTodayLogs .olChip{white-space:nowrap}
+.oneOffTodayLogs .olChip>.appIco{display:inline-flex;width:15px;height:15px;color:var(--rc-gd);margin-right:-1px}.oneOffTodayLogs .olChip>.appIco svg{width:15px;height:15px}
+/* 지금 시간대 루틴 캡슐: 시간 기록 */
+.lbPeek button.pkHasTm{height:auto!important;min-height:0;padding-top:6px!important;padding-bottom:6px!important}
+.lbPeek .pkCol{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.2;min-width:0}
+.lbPeek .pkTm{font-size:.625rem;color:var(--rc-mu);margin-top:1px;font-weight:400}
+/* 작은 입력창(수치·메모·수면·시간·테이블): 아래에서 올라오지 않고 가운데 카드로 (2026-11-23) */
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal).lifeModal{align-items:center!important;padding:16px;box-sizing:border-box}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheet{width:min(100%,360px)!important;max-width:360px!important;max-height:calc(100% - 8px);overflow-y:auto;border-radius:18px!important;border:1px solid var(--rc-line);box-shadow:0 12px 32px rgba(42,48,36,.12);padding:16px 14px 14px!important;margin:0!important;box-sizing:border-box;animation:none!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheetHead{justify-content:center!important;margin-bottom:8px!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheetHead b{font-size:var(--fs-3)!important;font-weight:var(--fw-3,600)!important;text-align:center}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheetHead .lifeClose{display:none!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions{display:flex!important;grid-template-columns:none!important;align-items:center;gap:4px;margin-top:12px!important;padding:0!important;position:static!important;background:transparent!important;border:0!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:not(.lifeSave):not(.dailyCarePopupSave){flex:none!important;width:auto!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:9px 8px!important;font-size:13.5px!important;font-weight:500!important;color:var(--rc-mu)!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button.hide{display:none!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button[id$="Del"],:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button[id$="Delete"]{color:var(--rc-past,#D0647A)!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>:is(.lifeSave,.dailyCarePopupSave){margin-left:auto!important;flex:0 0 52%!important;width:auto!important;height:39px!important;min-height:0!important;padding:0 12px!important;border-radius:11px!important;font-size:13.5px!important;font-weight:600!important;background:var(--rc-solid)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+#dailyCareNumericModal .dailyCareNumericPopupHint{background:transparent!important;border:0!important;padding:0!important;margin:-4px 2px 10px!important;text-align:center;font-size:var(--fs-2)!important;color:var(--rc-mu)!important}
+#dailyCareNumericModal .dailyCareNumericPopupHint:empty{display:none}
+#dailyCareNumericModal #dailyCareNumericInputLabel{display:none}
+#dailyCareNumericModal .dailyCarePopupInputWrap{display:flex!important;align-items:center;gap:8px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:auto!important}
+#dailyCareNumericModal .dailyCarePopupInputWrap input{flex:1;height:42px!important;border:1px solid var(--rc-line)!important;border-radius:11px!important;background:var(--rc-soft2,var(--rc-soft))!important;padding:0 12px!important;font:inherit;font-size:var(--fs-3)!important;box-shadow:none!important;outline:none;min-width:0}
+#dailyCareNumericModal .dailyCarePopupInputWrap input:focus{border-color:var(--rc-g)!important;background:var(--rc-card)!important}
+#dailyCareNumericModal .dailyCarePopupInputWrap span{font-size:var(--fs-3);color:var(--rc-mu);flex:none}
+#dailyCareNumericModal .lifeField{margin:0!important}
+
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions{margin-bottom:0!important}
+
+/* 시간대 루틴 캡슐: 제목 · 시간 한 줄 (2026-11-23 v2) */
+.lbPeek button.pkHasTm{height:revert!important;padding-top:revert!important;padding-bottom:revert!important}
+.lbPeek .pkCol{flex-direction:row!important;align-items:baseline!important;gap:0!important;white-space:nowrap}
+.lbPeek .pkTm{font-size:.6875rem!important;margin:0!important}
+.lbPeek .pkTm::before{content:'·';margin:0 4px;color:var(--rc-line2)}
+
+/* DAILY CARE 카드 (2026-11-23) */
+#viewToday .dailyCareItemCard{position:relative}
+#viewToday .dailyCareItemCard .dailyCareReset{display:none!important}
+#viewToday .dailyCareItemCard .dcMore{position:absolute;top:4px;right:4px;z-index:2;width:22px;height:22px;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--rc-mu)!important;font-size:15.75px;line-height:1;letter-spacing:-1px}
+#viewToday .dailyCareItemCard .dailyCareMeta.dcTwo{display:flex!important;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
+#viewToday .dailyCareItemCard .dcVal{color:var(--rc-tx)}
+#viewToday .dailyCareItemCard .dcVal.dcNone{color:var(--rc-mu)}
+#viewToday .dailyCareItemCard .dcGoal{font-size:.6875rem;color:var(--rc-mu);font-weight:400}
+#viewToday .dcNumAct{grid-template-columns:1fr!important;display:grid!important}
+#viewToday .dcNumAct button{width:100%}
+
+.rr-numeric-card .rrBodyDot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+
+/* 키보드가 올라오면 가운데 카드 창도 키보드 위 공간 안에서 스크롤되게 (2026-11-24) */
+html .routineActionOverlay{bottom:var(--kb,0px)!important;top:0!important;height:auto!important}
+.routineActionOverlay>.routineInputCard,.routineActionOverlay>.routineActionCard{max-height:calc(100% - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.kbOpen .routineActionOverlay{align-items:center!important}
+/* DAILY CARE: '기록 없음'은 목표와 같은 크기, 목표와 버튼 사이 조금 더 */
+#viewToday .dailyCareItemCard .dcVal.dcNone{font-size:.6875rem!important;line-height:1.5}
+#viewToday .dailyCareItemCard .dailyCareMeta.dcTwo{margin-bottom:7px!important}
+
+/* 지금 시간대 캡슐: 시간 기록이 있어도 높이 같게, 전체를 조금 작게 (2026-11-24) */
+.lbPeek button,.lbPeek button.pkHasTm{height:27px!important;min-height:0!important;padding:0 11px 0 8px!important;font-size:.78rem!important;gap:5px!important}
+.lbPeek button i{width:12px!important;height:12px!important}
+.lbPeek .lbMore{height:27px!important;font-size:.78rem!important}
+.lbPeek .pkTm{font-size:.6875rem!important}
+
+#oneOffQuickRow .snackQuickBtn .qlMore{position:absolute;top:4px;right:6px;width:24px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--rc-mu);font-size:15px;letter-spacing:-1px;line-height:1;z-index:2}
+
+/* 지금 시간대 캡슐: 개수·상태와 상관없이 모두 같은 크기, 예전보다 조금 작게 (2026-11-24 v2) */
+.tdHero .lbPeek button,.tdHero .thRest button,.tdHero .lbPeek button.pkHasTm,.tdHero .thRest button.pkHasTm{height:2.1rem!important;min-height:0!important;padding:0 .85rem 0 .65rem!important;font-size:.78rem!important;gap:.45rem!important;line-height:1!important}
+.tdHero .lbPeek button i,.tdHero .thRest button i{width:.9rem!important;height:.9rem!important}
+.tdHero .lbPeek .lbMore{height:2.1rem!important}
+
+/* ===== 항목 편집 화면 통일 (2026-11-24) ===== */
+.ufForm .ufGone{display:none!important}
+.ufForm .life2col.ufOne{grid-template-columns:1fr!important}
+.ufForm .ufLabel{font-size:var(--fs-1,.75rem);color:var(--rc-mu);margin:0 0 7px 2px;font-weight:500}
+.ufForm .ufLabel span{margin-left:6px;font-weight:400;opacity:.85}
+.ufNameRow{display:flex;align-items:flex-end;gap:10px;margin:2px 0 16px}
+.ufNameRow .ufIco{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--rc-line);background:var(--rc-gl);color:var(--rc-gd);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ufNameRow .ufIco .appIco,.ufNameRow .ufIco svg{width:22px;height:22px}
+.ufNameRow .ufIco .ufEmo{font-size:22px;line-height:1}
+.ufNameRow .ufIco .ufPlus{font-size:22px;color:var(--rc-mu);font-weight:300}
+.ufNameField{flex:1;min-width:0}
+.ufNameField input{width:100%;box-sizing:border-box}
+.ufTypeBox{grid-column:1/-1;margin:0 0 14px}
+.ufChips{display:flex;flex-wrap:wrap;gap:6px}
+.ufChips button{border:1px solid var(--rc-line);background:var(--rc-card);color:var(--rc-tx2);border-radius:999px;height:36px;padding:0 15px;font:inherit;font-size:var(--fs-2,.8125rem)}
+.ufChips button.on{border-color:var(--rc-g);background:var(--rc-gl);color:var(--rc-gd);font-weight:600}
+.ufTypeHint{font-size:var(--fs-1,.75rem);color:var(--rc-mu);margin:7px 2px 0;min-height:1em}
+.ufTypeHint:empty{display:none}
+.ufForm #oneOffTypeHint{display:none!important}
+.ufSwitch{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--rc-line);border-radius:14px;margin:6px 0 4px;cursor:pointer;background:var(--rc-card)}
+.ufSwitch b{display:block;font-size:var(--fs-2,.8125rem);font-weight:600;color:var(--rc-tx)}
+.ufSwitch small{display:block;font-size:var(--fs-1,.75rem);color:var(--rc-mu);margin-top:2px}
+.ufSwitch .svSw{flex:none}
+.ufMore{margin:10px 0 2px;border-top:1px solid var(--rc-line);padding-top:6px}
+.ufMore summary{list-style:none;cursor:pointer;font-size:var(--fs-2,.8125rem);color:var(--rc-mu);padding:8px 2px}
+.ufMore summary::-webkit-details-marker{display:none}
+.ufMore summary::after{content:' ›';display:inline-block;transition:transform .15s}
+.ufMore[open] summary::after{transform:rotate(90deg)}
+.ufMoreBody{display:grid;gap:12px;padding:4px 0 6px}
+/* 빠른 버튼 */
+.ufQuick{grid-column:1/-1;margin:2px 0 8px}
+.ufQChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ufQChip{display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 4px 0 13px;border-radius:999px;background:var(--rc-gl);color:var(--rc-gd);font-size:var(--fs-2,.8125rem);font-weight:600}
+.ufQChip button{border:0;background:transparent;color:inherit;opacity:.65;width:26px;height:26px;font-size:15px;padding:0;cursor:pointer}
+.ufQEmpty{font-size:var(--fs-1,.75rem);color:var(--rc-mu);padding:8px 2px}
+.ufQSug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.ufQSug span{font-size:var(--fs-1,.75rem);color:var(--rc-mu);margin-right:2px}
+.ufQSug button{border:1px dashed var(--rc-line2);background:transparent;color:var(--rc-tx2);border-radius:999px;height:30px;padding:0 11px;font:inherit;font-size:var(--fs-1,.75rem)}
+.ufQAdd{display:flex;gap:6px}
+.ufQAdd input{flex:1;min-width:0}
+.ufQAdd button{flex:none;border:0;border-radius:11px;background:var(--rc-soft);color:var(--rc-tx2);padding:0 14px;font:inherit;font-size:var(--fs-2,.8125rem)}
+/* 아래 버튼: 작은 글씨 삭제 · 취소 + 큰 저장 */
+.ufForm .lifeActions{display:flex!important;grid-template-columns:none!important;align-items:center;gap:4px}
+.ufForm .lifeActions>button:not(.lifeSave){flex:none!important;width:auto!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 8px!important;font-size:13.5px!important;font-weight:500!important;color:var(--rc-mu)!important}
+.ufForm .lifeActions>button.hide{display:none!important}
+.ufForm .lifeActions>button[id$="DeleteBtn"]{color:var(--rc-past,#D0647A)!important}
+.ufForm .lifeActions>.lifeSave{margin-left:auto!important;flex:0 0 52%!important;height:44px!important;border-radius:12px!important}
+
+.ufSwitch.on .svSw{background:var(--rc-g,#3f9c7c)}
+.ufSwitch.on .svSw::after{transform:translateX(20px)}
+.ufForm #dailyCareTypeHint{display:none!important}
+.ufNameField input{display:block;width:100%;height:48px;box-sizing:border-box;border:1px solid var(--rc-line)!important;border-radius:12px!important;background:var(--rc-soft2,var(--rc-soft))!important;padding:0 14px!important;font:inherit;font-size:var(--fs-3,.9375rem)!important;color:var(--rc-tx);outline:none;box-shadow:none!important}
+.ufNameField input:focus{border-color:var(--rc-g)!important;background:var(--rc-card)!important}
+
+/* 편집 화면 다듬기 (2026-11-24 v2) */
+.ufForm details.ufMore{border:0!important;border-top:1px solid var(--rc-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:6px 0 0!important;margin:12px 0 2px!important}
+.ufForm details.ufMore>summary{padding:8px 2px!important;background:transparent!important}
+/* TODAY에 보이기는 목록의 '숨기기'와 같은 기능이라 편집 화면에서는 뺌 */
+.ufForm .ufSwitch{display:none!important}
+/* 아래 버튼: 삭제는 글씨만(왼쪽), 취소·저장은 각각 버튼 */
+.ufForm .lifeActions>button:not(.lifeSave):not([id$="DeleteBtn"]){margin-left:auto!important;flex:0 0 28%!important;height:44px!important;border-radius:12px!important;background:var(--rc-soft)!important;border:1px solid var(--rc-line)!important;color:var(--rc-tx2)!important;font-weight:500!important;padding:0 10px!important}
+.ufForm .lifeActions>button[id$="DeleteBtn"]+button:not(.lifeSave){margin-left:auto!important}
+.ufForm .lifeActions>.lifeSave{margin-left:0!important;flex:0 0 40%!important}
+.ufForm .lifeActions{gap:8px!important}
+
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions{gap:8px!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:not(.lifeSave):not(.dailyCarePopupSave):not([id$="Del"]):not([id$="Delete"]){margin-left:auto!important;flex:0 0 30%!important;height:39px!important;border-radius:11px!important;background:var(--rc-soft)!important;border:1px solid var(--rc-line)!important;color:var(--rc-tx2)!important;padding:0 10px!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>:is(.lifeSave,.dailyCarePopupSave){margin-left:0!important;flex:0 0 42%!important}
+
+/* 테마 색 9가지: 한 줄에 여유 있게 */
+.themeColorChoices .themeSwatch i{width:28px!important;height:28px!important}
+
+/* RECORD: 주·월·년 밑줄과 제목 앞 표시를 테마 색으로 (2026-11-25) — 책 화면처럼 */
+#viewAll_v2 .rr-tabs .on,#viewAll_v2 .bookPeriodTab.on{border-bottom-color:var(--rc-gs,var(--accent))!important;color:var(--rc-tx)!important}
+#viewAll_v2 .rr-card>h2::before{width:6px!important;height:6px!important;border-radius:1.5px!important;background:var(--rc-gs,var(--accent))!important}
+
+/* B안: 위쪽 제목을 작은 한 줄로 (2026-11-29) */
+.lifeTop{padding-top:10px!important;padding-bottom:4px!important;min-height:0!important;margin-bottom:0!important}
+#lifeTitle{font-size:15px!important;letter-spacing:.06em}
+#lifeTitle *{font-size:12px!important}
+.lifeTop button{transform:scale(.8)}
+.booksHead .booksTitle,.backupHero{display:none!important}
+
+.snackQuickBtn.qtRun{box-shadow:inset 0 0 0 1.5px var(--rc-gs)}
+
+/* 기록 방식 고르기 */
+.rmHidden{display:none!important}
+.rmBox{margin-top:4px;grid-column:1/-1}
+.rmGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rmM{position:relative;text-align:left;border:1.5px solid transparent;background:var(--rc-card,#fff);border-radius:18px;padding:13px 14px 12px;font:inherit;color:var(--rc-tx);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.rmM.on{border-color:var(--rc-gs);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.rmM .rmIc{width:34px;height:34px;border-radius:50%;background:var(--rc-soft);display:flex;align-items:center;justify-content:center;color:var(--rc-gs);margin-bottom:6px}
+.rmM .rmIc svg{width:18px;height:18px}
+.rmM b{font-size:16px}.rmM small{font-size:12.5px;color:var(--rc-tx2)}
+.rmCk{position:absolute;right:11px;top:11px;width:20px;height:20px;border-radius:50%;background:var(--rc-gs);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.rmSec{margin:18px 4px 8px;font-size:13px;color:var(--rc-tx2);font-weight:600}
+.rmSubs{background:var(--rc-card,#fff);border-radius:18px;padding:6px}
+.rmS{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:left;font:inherit;color:var(--rc-tx)}
+.rmS.on{background:var(--rc-soft)}
+.rmR{width:20px;height:20px;border-radius:50%;border:1.6px solid var(--rc-line2,#cfd8d3);flex:none;box-sizing:border-box}
+.rmS.on .rmR{border:6px solid var(--rc-gs)}
+.rmT{display:flex;flex-direction:column;min-width:0}.rmT b{font-size:15px}.rmT small{font-size:12.5px;color:var(--rc-tx2)}
+.rmS em{margin-left:auto;font-style:normal;font-size:12px;color:var(--rc-gs);background:var(--rc-soft);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.rmS.on em{background:var(--rc-card,#fff)}
+.rmExtra{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-size:14px;color:var(--rc-tx2)}
+.rmExtra input{width:88px;height:40px;border-radius:12px;border:1px solid var(--rc-line);background:var(--rc-card,#fff);padding:0 10px;font:inherit;color:var(--rc-tx)}
+.rmExtra input.rmUnit{width:72px}
+.rmCompact .rmM{background:var(--rc-soft);padding:11px 12px}.rmCompact .rmM.on{background:var(--rc-card,#fff)}
+.rmCompact .rmSubs{background:var(--rc-soft)}.rmCompact .rmS.on{background:var(--rc-card,#fff)}
+.rmCompact .rmSec{margin-top:12px}
+/* 시작~끝 입력 */
+.rmRangeRow{display:flex;align-items:flex-end;gap:8px;margin-top:12px}
+.rmRangeRow label{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--rc-tx2)}
+.rmRangeRow input{width:100%;box-sizing:border-box;padding:10px;font:inherit;font-size:17px;color:var(--rc-tx)}
+.rmRangeRow>span{padding-bottom:12px;color:var(--rc-tx2)}
+.rmRangeSum{text-align:center;margin:12px 0 2px;font-size:15px;font-weight:600;color:var(--rc-gs);min-height:20px}
+.rmRangeBtns{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+.rmRangeBtns button{width:100%;min-height:44px}
+.rmRangeBtns .rmDel{color:#c0504d!important}
+/* 데일리케어: 체크 · 메모 카드 */
+.dcSp .dailyCareMeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dcSp .dcOn{color:var(--dc-fg,var(--rc-gs));font-weight:600}
+.dcSp .dcLine{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcSp .dailyCareActions{display:flex}
+.dcSp .dailyCareActions button{flex:1}
+#dailyCareItemModal:is(.dcSpCheck,.dcSpMemo,.dcSpMood) :is(#dailyCareUnitField,#dailyCareTargetField,#dailyCareQuickField){display:none!important}
+#dailyCareItemModal.dcSpDurmin .dailyCareDurationChecks{display:none!important}
+#dailyCareItemModal:is(.dcSpCheck,.dcSpMemo,.dcSpMood) .ufQuick{display:none!important}
+
+.rmTpl{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;border:0;background:var(--rc-card,#fff);border-radius:16px;padding:13px 14px;text-align:left;font:inherit;color:var(--rc-tx)}
+.rmCompact .rmTpl{background:var(--rc-soft)}
+.rmTpl span{flex:1;display:flex;flex-direction:column}.rmTpl b{font-size:15px}.rmTpl small{font-size:12.5px;color:var(--rc-tx2)}
+.rmSw{width:42px;height:25px;border-radius:13px;background:var(--rc-line2,#d6dcd9);position:relative;flex:none}
+.rmSw::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .15s}
+.rmTpl.on .rmSw{background:var(--rc-gs)}.rmTpl.on .rmSw::after{left:20px}
+#pjvBody .pjvRow{cursor:pointer}
+.pjtDue{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--rc-tx2)}
+.pjtDue input{flex:1}
+.pjTaskCard .routineInputText{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;color:var(--rc-tx)}
+.pjtBtns{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:7px}.pjtBtns button{width:100%;min-height:44px}
+.pjtBtns .pjtDel{color:#c0504d!important}
+
+#viewAll_v2 .rr-metric-chips,.rr-metric-chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;padding-bottom:2px}
+.rr-metric-chips::-webkit-scrollbar{display:none}
+#viewAll_v2 .rr-metric-chip,.rr-metric-chip{flex:none;white-space:nowrap}
+
+/* HOBBY */
+.hbView .booksHead{margin-bottom:10px}
+.hbChips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.hbChip{border:0;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:7px 13px;font:inherit;font-size:var(--fs-2)}
+.hbChip.on{background:var(--rc-g);color:#fff;font-weight:600}
+.hbChip.pin::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-right:6px;vertical-align:middle}
+.hbChip.ghost{background:transparent;border:1px dashed var(--rc-line);color:var(--rc-tx2)}
+.hbSum{background:var(--rc-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.hbSumHd{display:flex;align-items:center;justify-content:space-between}
+.hbSumHd b{font-size:var(--fs-3,15px)}
+.hbDots{border:0;background:transparent;color:var(--rc-tx2);font-size:20px;line-height:1;padding:2px 6px}
+.hbRow{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:var(--fs-2);color:var(--rc-tx2)}
+.hbRow b{color:var(--rc-tx);font-weight:600;text-align:right}
+.hbRow b.big{font-size:22px;color:var(--rc-g)}
+.hbLink,.hbGo{border:0;background:transparent;color:var(--rc-g);font:inherit;font-size:var(--fs-2);padding:8px 0 0;font-weight:600}
+.hbTabs{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--rc-line);margin-bottom:8px}
+.hbTabs button{border:0;background:transparent;font:inherit;font-size:var(--fs-2);color:var(--rc-tx2);padding:8px 0;border-bottom:2px solid transparent;margin-bottom:-1px}
+.hbTabs button.on{color:var(--rc-tx);font-weight:600;border-bottom-color:var(--rc-g)}
+.hbTabs .hbAddRec{margin-left:auto;color:var(--rc-g);font-weight:600}
+.hbTl{display:flex;flex-direction:column}
+.hbTlRow{display:flex;gap:10px;align-items:baseline;border:0;background:transparent;text-align:left;font:inherit;color:var(--rc-tx);padding:9px 2px;border-bottom:1px solid var(--rc-line2,var(--rc-line))}
+.hbTlRow .d{flex:none;width:68px;font-size:var(--fs-1);color:var(--rc-tx2)}
+.hbTlRow .t{min-width:0;font-size:var(--fs-2);word-break:keep-all;overflow-wrap:anywhere}
+.hbTlRow em{font-style:normal;font-size:var(--fs-1);color:var(--rc-tx2);background:var(--rc-soft);border-radius:6px;padding:1px 6px;margin-right:6px}
+.hbMoreBtn{display:block;margin:10px auto 0;border:0;background:var(--rc-soft);border-radius:99px;padding:7px 16px;font:inherit;font-size:var(--fs-2);color:var(--rc-tx2)}
+.hbNone,.hbEmpty{color:var(--rc-tx2);font-size:var(--fs-2);text-align:center;padding:28px 8px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hbNone button,.hbEmpty button{border:0;background:var(--rc-g);color:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-size:var(--fs-2)}
+.hbColHd{font-size:var(--fs-1);color:var(--rc-tx2);margin:4px 2px 4px}
+.hbColRow{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;font:inherit;color:var(--rc-tx);padding:10px 2px;border-bottom:1px solid var(--rc-line2,var(--rc-line))}
+.hbColRow .n{flex:1;min-width:0;font-size:var(--fs-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbColRow .m{flex:none;font-size:var(--fs-1);color:var(--rc-tx2)}
+.hbColRow .s{flex:none;font-size:11px;color:var(--rc-g);background:var(--rc-gs);border-radius:99px;padding:2px 7px}
+.hbColSub{display:flex;flex-direction:column;background:var(--rc-soft);border-radius:12px;padding:4px 10px;margin:6px 0 8px}
+.hbColSub button{display:flex;gap:10px;border:0;background:transparent;text-align:left;font:inherit;font-size:var(--fs-1);color:var(--rc-tx);padding:7px 0}
+.hbColSub button span{flex:none;width:64px;color:var(--rc-tx2)}
+#viewBooks.hbEmbed{padding:0;margin:0;box-shadow:none;background:transparent}
+#viewBooks.hbEmbed .booksTitle,#viewBooks.hbEmbed .booksSub{display:none}
+#viewBooks.hbEmbed .booksHead{margin-bottom:6px!important;justify-content:flex-end}
+#hbSheet{z-index:2050}
+.hbCard{max-height:86vh;overflow:auto}
+.hbF{display:flex;align-items:center;gap:10px;margin-top:10px}
+.hbF>span{flex:none;width:44px;font-size:var(--fs-2);color:var(--rc-tx2)}
+.hbF input,.hbF select{flex:1;min-width:0;font:inherit;font-size:var(--fs-2);padding:9px 10px;border:1px solid var(--rc-line);border-radius:10px;background:var(--rc-card);color:var(--rc-tx)}
+.hbSec{font-size:var(--fs-1);color:var(--rc-tx2);font-weight:600;margin:16px 0 2px}
+.hbGrp{font-size:11px;color:var(--rc-tx2);margin:10px 0 2px;letter-spacing:.04em}
+.hbCk{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:var(--fs-2)}
+.hbCk input{width:18px;height:18px;accent-color:var(--rc-g);flex:none}
+.hbCk span{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hbCk small{font-size:11px;color:var(--rc-tx2);background:var(--rc-soft);border-radius:6px;padding:1px 6px}
+.hbTg{display:flex;align-items:center;justify-content:space-between;padding:10px 0 4px;font-size:var(--fs-2)}
+.hbTg input{width:18px;height:18px;accent-color:var(--rc-g)}
+.hbHint{font-size:var(--fs-1);color:var(--rc-tx2);margin-top:6px}
+.hbCard .routineInputActions{grid-template-columns:auto 1fr 1fr;position:sticky;bottom:-1px;background:inherit;padding-top:8px}
+.hbCard .routineInputActions .hbDel{border:0!important;background:transparent!important;color:#c4554d;padding:0 8px}
+
+/* 수치 입력 창: 버튼 셋이어도 창 안에 */
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:not(.hide){flex:1 1 0!important;min-width:0!important;padding-left:6px!important;padding-right:6px!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeActions>button:is(.lifeSave,.dailyCarePopupSave){flex:1.4 1 0!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#sleepManualModal,#dailyCareDurationModal,#staticTableEditModal) .lifeSheet{box-sizing:border-box}
+
+
+/* HOBBY 감상 */
+.hbWf{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;scrollbar-width:none}
+.hbWf::-webkit-scrollbar{display:none}
+.hbWf button{flex:none;border:0;background:var(--rc-soft);color:var(--rc-tx2);border-radius:99px;padding:6px 11px;font:inherit;font-size:var(--fs-1)}
+.hbWf button.on{background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));font-weight:600}
+.hbWks{display:flex;flex-direction:column}
+.hbWk{display:flex;gap:10px;align-items:center;border:0;background:transparent;text-align:left;font:inherit;color:var(--rc-tx);padding:11px 2px;border-bottom:1px solid var(--rc-line2,var(--rc-line))}
+.hbWk .a{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hbWk .a b{font-size:var(--fs-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbWk .a small{font-size:var(--fs-1);color:var(--rc-tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbWk .z{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hbWk .z small{font-size:11px;color:var(--rc-tx2)}
+.hbWk .st{font-style:normal;font-size:11px;border-radius:99px;padding:2px 8px;background:var(--rc-soft);color:var(--rc-tx2)}
+.hbWk .st:not(.auto){background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx))}
+.stars{color:#E7A93B;font-size:12px;letter-spacing:-1px}.stars i{font-style:normal;color:var(--rc-line)}
+.hbStc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hbStc button{flex:1;min-width:0;border:1px solid var(--rc-line);background:var(--rc-card);color:var(--rc-tx);border-radius:12px;padding:8px 6px;font:inherit;font-size:var(--fs-1)}
+.hbStc button.on{border-color:var(--rc-g);background:var(--rc-gs);font-weight:600}
+.hbGrpPick{margin:4px 0 6px}.hbGrpPick button{display:flex;flex-direction:column;gap:2px;padding:10px 6px;font-size:var(--fs-2)}
+.hbGrpPick small{font-size:11px;color:var(--rc-tx2);font-weight:400}
+.hbStar{display:flex;gap:4px;margin-top:4px}
+.hbStar button{border:0;background:transparent;font-size:26px;line-height:1;color:var(--rc-line);padding:2px}
+.hbStar button.on{color:#E7A93B}
+.hbWkRows{max-height:160px;overflow:auto;background:var(--rc-soft);border-radius:12px;padding:4px 10px;margin-top:6px}
+.hbWkRow{display:flex;gap:10px;font-size:var(--fs-1);padding:6px 0}.hbWkRow span{flex:none;width:64px;color:var(--rc-tx2)}
+.hbTpl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-1);color:var(--rc-tx2);margin-top:10px}
+.hbTpl button{flex:none;border:0;background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));border-radius:99px;padding:6px 10px;font:inherit;font-size:var(--fs-1)}
+.hbF>span{width:auto!important;min-width:44px}
+
+/* 입력 창 다듬기 */
+.ipHd{display:flex;align-items:center;gap:10px;margin:0 0 10px;min-width:0}
+.ipHd>.routineActionTitle,.ipHd>b{flex:1;min-width:0;margin:0!important;text-align:left!important;font-size:17px!important;font-weight:700!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ipIc{flex:none;width:34px;height:34px;border-radius:50%;background:var(--rc-gs);color:var(--rc-gd,var(--rc-g));display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.ipIc svg{width:18px;height:18px}
+.ipIc.hide{display:none}
+.ipDay{flex:none;font-size:12px;color:var(--rc-g);background:var(--rc-gs);border-radius:99px;padding:4px 9px;font-weight:600}
+.ipDay:empty{display:none}
+.lifeSheetHead.ipHasHd{display:block}
+.lifeSheetHead.ipHasHd .lifeClose{display:none}
+.lifeSheetHead.ipHasHd .ipHd{margin:0}
+.routineInputHint:empty,.dailyCareNumericPopupHint:empty{display:none}
+/* 버튼 줄: [취소] [저장 넓게], 지우기는 왼쪽 글자 */
+.routineInputCard .routineInputActions,#oneOffLogModal .lifeActions,#dailyCareNumericModal .lifeActions{display:flex!important;align-items:center;gap:8px;margin-top:16px}
+.routineInputCard .routineInputActions>button,#oneOffLogModal .lifeActions>button,#dailyCareNumericModal .lifeActions>button{flex:0 0 84px!important;min-width:0!important;height:46px;border-radius:14px!important;border:0!important;background:var(--rc-soft)!important;color:var(--rc-tx)!important;font-weight:600;font-size:15px}
+.routineInputCard .routineInputActions>button.primary,#oneOffLogModal .lifeActions>button.lifeSave,#dailyCareNumericModal .lifeActions>button:is(.lifeSave,.dailyCarePopupSave){flex:1 1 auto!important;background:var(--rc-solid,var(--rc-g))!important;color:#fff!important}
+#oneOffLogModal #olDel,#dailyCareNumericModal .lifeActions>button.dailyCareDel,#dailyCareNumericModal .lifeActions>button[onclick*="elete"]{flex:0 0 auto!important;background:transparent!important;color:#c4554d!important;padding:0 6px!important;margin-right:auto}
+#oneOffLogModal #olDel.hide,#dailyCareNumericModal .lifeActions>button.hide{display:none!important}
+/* 덜 쓰는 칸 */
+.ipFold{display:none!important}
+.ipMore{display:block;border:0;background:transparent;color:var(--rc-g);font:inherit;font-size:14px;font-weight:600;padding:12px 2px 2px;text-align:left}
+/* 수치: 크게 */
+#dailyCareNumericModal.ipNum .dailyCarePopupInputWrap input#dailyCareNumericPopupInput,#routineInputSheet.ipNum .routineInputUnitRow input#routineInputValue{font-size:34px!important;font-weight:700!important;text-align:center!important;height:58px!important;border-radius:14px!important}
+.ipNum :is(#dailyCareNumericPopupUnit,.routineInputUnit){font-size:16px!important}
+.ipSteps{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.ipSteps button{border:0;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700}
+/* 고르기: 둘이면 큰 칸 두 개 나란히 */
+#routineActionSheet.ipTwo #routineActionButtons{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+#routineActionSheet.ipTwo .rasLinks{display:contents!important}
+#routineActionSheet.ipTwo #routineActionButtons button{min-height:64px!important;border-radius:16px!important;font-size:15px!important;font-weight:700!important;background:var(--rc-soft)!important;color:var(--rc-tx)!important;border:0!important;text-decoration:none!important;margin:0!important;width:auto!important}
+#routineActionSheet.ipTwo #routineActionButtons>button{min-height:64px;border-radius:16px;font-size:15px;font-weight:700}
+#routineActionSheet.ipTwo #routineActionButtons>button:first-child,#routineActionSheet.ipTwo #routineActionButtons button.primary{background:var(--rc-solid,var(--rc-g))!important;color:#fff!important;border:0!important}
+#routineActionSheet .routineActionCancel{border-radius:14px;background:var(--rc-soft);border:0;height:46px;margin-top:10px;width:100%;font-weight:600;color:var(--rc-tx)}
+
+.mgTop{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:2px 0 8px;font-size:var(--fs-1);color:var(--rc-tx2)}
+.mgTop span{margin-right:auto;font-weight:600;color:var(--rc-tx)}
+.mgTop button{border:0;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:var(--fs-1);font-weight:600}
+.mgTop .mgDelMany{background:#c4554d;color:#fff}.mgTop .mgDelMany:disabled{opacity:.4}
+.mgDel{color:#c4554d!important}
+.mgSelecting .routineManagerActions,.mgSelecting .dailyCareSettingActions{display:none!important}
+.mgCk{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--rc-line);margin-right:10px;align-self:center;box-sizing:border-box}
+.mgCk.on{background:var(--rc-g);border-color:var(--rc-g);box-shadow:inset 0 0 0 3px var(--rc-card)}
+.mgOn{border-color:var(--rc-g)!important}
+.mgSelecting .routineManagerRow,.mgSelecting .dailyCareSettingRow{display:flex;align-items:center}
+
+/* 입력 창 통일 2: 크기 줄이고 같은 모양 */
+.ipHd>.routineActionTitle,.ipHd>b{font-size:16px!important}
+.ipIc{width:30px!important;height:30px!important;background:var(--rc-gs)!important;color:var(--rc-g)!important;font-size:14px!important}
+.ipIc svg{width:16px!important;height:16px!important;color:var(--rc-g)!important;stroke:currentColor}
+.ipDay{font-size:11.5px;padding:3px 8px;background:var(--rc-gs)!important;color:var(--rc-g)!important}
+.ipGen{display:none!important}
+.routineInputHint,.dailyCareNumericPopupHint{text-align:left!important;font-size:12.5px!important;margin:0 0 8px!important}
+#dailyCareNumericModal.ipNum .dailyCarePopupInputWrap input#dailyCareNumericPopupInput,#routineInputSheet.ipNum .routineInputUnitRow input#routineInputValue{font-size:24px!important;height:48px!important}
+#dailyCareNumericModal.ipNum input#dailyCareNumericPopupInput::placeholder,#routineInputSheet.ipNum input#routineInputValue::placeholder{font-size:15px;font-weight:400;color:var(--rc-tx2)}
+.ipSteps button{padding:6px 14px;font-size:13px}
+.routineInputCard .routineInputActions>button,#oneOffLogModal .lifeActions>button,#dailyCareNumericModal .lifeActions>button,#rmRangeSheet .rmRangeBtns>button{height:42px!important;min-height:0!important;font-size:14.5px!important;border-radius:12px!important}
+#rmRangeSheet .rmRangeBtns{display:flex!important;gap:8px;margin-top:14px}
+#rmRangeSheet .rmRangeBtns>button{flex:0 0 84px!important;border:0!important;background:var(--rc-soft)!important;color:var(--rc-tx)!important;font-weight:600}
+#rmRangeSheet .rmRangeBtns>button:last-child{flex:1 1 auto!important;background:var(--rc-solid,var(--rc-g))!important;color:#fff!important}
+#rmRangeSheet .rmRangeSum{font-size:14px}
+#routineActionSheet.ipTwo #routineActionButtons button{min-height:48px!important;font-size:14.5px!important;border-radius:12px!important}
+#routineActionSheet #routineActionButtons>:not(button):not(.rasLinks){grid-column:1/-1;text-align:left;font-size:13px;color:var(--rc-tx2)}
+#routineActionSheet .routineActionCancel{height:40px!important;font-size:14px}
+.ipRange{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--rc-g);font:inherit;font-size:13px;font-weight:600}
+/* 기록 방식 고르기: 작게 — 방식 4개 한 줄, 세부 방식 2개씩 */
+.rmGrid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+.rmM{padding:9px 4px!important;border-radius:12px!important;align-items:center!important;text-align:center!important;gap:3px!important}
+.rmM small{display:none!important}
+.rmM b{font-size:13px!important}
+.rmM .rmIc svg{width:18px;height:18px}
+.rmCk{width:15px!important;height:15px!important;font-size:9px!important;right:5px!important;top:5px!important}
+.rmSec{margin:12px 2px 6px!important;font-size:12px!important}
+.rmSubs{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px!important;border-radius:14px!important}
+.rmS{padding:9px 8px!important;gap:8px!important}
+.rmS .rmT b{font-size:13.5px!important}.rmS .rmT small{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmS .rmR{width:16px!important;height:16px!important}
+.rmS>:not(.rmR):not(.rmT){display:none}
+/* 메모 기록 모양: 작게 */
+.tplOpt{padding:9px 12px!important;border-radius:12px!important}
+.tplOpt small,.tplOpt .tplEx{font-size:11.5px!important}
+.tplEdCard .routineActionTitle{font-size:16px!important;text-align:left!important}
+
+/* 편집 창 (루틴·퀵로그·데일리케어): 칸 이름 글씨·간격 통일, 더 보기 없이 잠시 쉬기 한 줄 */
+.lifeModal:has(.ufNameRow) :is(.ufLabel,.lifeField>label,.rmSec){font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important;margin:0 0 7px!important;padding:0!important;display:block;letter-spacing:0}
+.lifeModal:has(.ufNameRow) .lifeField{margin-top:18px!important}
+.lifeModal:has(.ufNameRow) .lifeField:empty,.lifeModal:has(.ufNameRow) .lifeField:not(:has(*:not(.hide))){display:none}
+.lifeModal:has(.ufNameRow) .ufTypeBox{margin-top:18px!important}
+.lifeModal:has(.ufNameRow) .rmSec{margin-top:14px!important}
+.lifeModal:has(.ufNameRow) .life2col{gap:0!important;row-gap:0!important}
+.lifeModal:has(.ufNameRow) .life2col:empty{display:none}
+.ufNameRow{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"lab lab" "ico inp";column-gap:10px;align-items:center}
+.ufNameRow .ufNameField{display:contents!important}
+.ufNameRow .ufLabel{grid-area:lab}
+.ufNameRow .ufIco{grid-area:ico;width:46px!important;height:46px!important}
+.ufNameRow .ufNameField>input{grid-area:inp}
+.lifeModal:has(.ufNameRow) :is(.ufNameField>input,.subSelBtn,.lifeField>select,.lifeField>input,.rPauseRow select,.rPauseRow input){height:46px!important;min-height:46px!important;font-size:15px!important;box-sizing:border-box}
+.lifeModal:has(.ufNameRow) .rmTpl{margin-top:10px!important;padding:11px 14px!important}
+.lifeModal:has(.ufNameRow) .rmTpl b{font-size:14px!important}
+.lifeModal:has(.ufNameRow) details.ufMore{margin-top:0!important;border:0!important;padding:0!important}
+.lifeModal:has(.ufNameRow) details.ufMore>summary{display:none!important}
+.lifeModal:has(.ufNameRow) .ufMoreBody{padding:0!important;border:0!important}
+#rPauseWrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
+#rPauseWrap>label{margin:0!important}
+#rPauseWrap>label :is(small,span,em){display:none}
+#rPauseWrap .fieldHint{display:none!important}
+.lifeModal:has(.ufNameRow) .lifeActions{margin-top:22px!important}
+
+/* 편집 창 간격 70% · 같은 글씨 */
+.lifeModal:has(.ufNameRow) .lifeField{margin-top:13px!important}
+.lifeModal:has(.ufNameRow) .ufTypeBox{margin-top:13px!important}
+.lifeModal:has(.ufNameRow) :is(.ufLabel,.lifeField>label,.rmSec,.edF>label,.countOptRow>label){font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important;margin:0 0 5px!important}
+.lifeModal:has(.ufNameRow) .rmSec{margin-top:16px!important}
+.lifeModal:has(.ufNameRow) .rmTpl{margin-top:12px!important}
+.rmOne .rmSec,.rmOne .rmSubs{display:none!important}
+.rmSubs{grid-template-columns:repeat(3,1fr)!important}
+.rmS{flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:9px 8px!important}
+.rmS .rmT small{white-space:normal!important}
+.edRow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.edRow2>.lifeField{margin-top:0!important}
+.edRecRow{margin-top:13px}
+.edF{display:flex;flex-direction:column;min-width:0}
+.edF input{width:100%;box-sizing:border-box}
+.edF2{justify-content:flex-end}
+.edChk{display:flex!important;align-items:center;gap:8px;font-size:14px!important;font-weight:500!important;color:var(--rc-tx)!important;min-height:46px;margin:0!important}
+.edChk input{width:18px!important;height:18px!important;accent-color:var(--rc-g);flex:none;min-height:0!important}
+.edHint{font-size:12px;color:var(--rc-tx2);margin-top:4px}
+.edGone{display:none!important}
+#rFreeOptions .edCalLab{margin-top:8px!important}
+#rPauseWrap{display:block!important}
+#rPauseWrap>label{margin:0 0 5px!important;display:block}
+#rPauseWrap .rPauseRow{display:flex;align-items:center;gap:6px}
+#rPauseWrap .rPauseRow>:not(input){font-size:13px;color:var(--rc-tx2)}
+/* 날짜 칸 화살표를 드롭박스와 같게 */
+#rPauseUntil{position:relative;appearance:none;-webkit-appearance:none;background:var(--rc-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%238a958f'/%3E%3C/svg%3E") no-repeat right 12px center!important;padding-right:28px!important;border:1px solid transparent!important;border-radius:12px!important;width:100%;flex:1;min-width:0}
+#rPauseUntil::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.dayPills{display:grid!important;grid-template-columns:repeat(7,1fr);gap:5px}
+.dayPills label{justify-content:center;margin:0!important;padding-left:0!important;padding-right:0!important}
+/* 수정 창 아래 버튼: 삭제·복제는 작은 글자, 취소·저장 */
+#routineModal .lifeActions{display:flex!important;align-items:center;gap:8px}
+#routineModal .lifeActions #routineDeleteBtn,#routineModal .lifeActions #routineDupBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;background:transparent!important;border:0!important;padding:0 6px!important;font-size:13.5px!important;height:42px}
+#routineModal .lifeActions #routineDeleteBtn{color:#c4554d!important}
+#routineModal .lifeActions #routineDupBtn{color:var(--rc-tx2)!important;margin-right:auto}
+#routineModal .lifeActions #routineDeleteBtn.hide+#routineDupBtn.hide+button{margin-left:auto}
+#routineModal .lifeActions>button:not(#routineDeleteBtn):not(#routineDupBtn):not(.lifeSave){flex:0 0 80px!important;height:42px}
+#routineModal .lifeActions>.lifeSave{flex:1 1 0!important;min-width:0!important;height:42px}
+
+#rNumGraphRow{margin-top:6px!important}
+#rNumGraphRow .edChk{min-height:34px}
+.lifeModal:has(.ufNameRow) .life2col{margin-top:0!important}
+.lifeModal:has(.ufNameRow) .ufTypeBox+.lifeField,.lifeModal:has(.ufNameRow) #rTimeOptions,.lifeModal:has(.ufNameRow) #rLtUnitWrap,.lifeModal:has(.ufNameRow) #rCountOptions,.lifeModal:has(.ufNameRow) #rFreeOptions{margin-top:12px!important}
+
+.lifeModal:has(.ufNameRow) .rmBox .rmSec{margin-top:20px!important}
+.rmSubs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+.edRow3{display:grid;grid-template-columns:3fr 4fr 3fr;gap:8px;align-items:end}
+.edRow73{display:grid;grid-template-columns:7fr 3fr;gap:8px;align-items:end}
+.edG .edGBox{display:flex!important;align-items:center;justify-content:center;height:46px;border-radius:12px;background:var(--rc-soft);margin:0!important;cursor:pointer}
+.edG .edGBox input{width:20px!important;height:20px!important;min-height:0!important;accent-color:var(--rc-g);margin:0}
+.edRow3 input,.edRow73 input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0}
+.edHint{font-size:12px!important;color:var(--rc-tx2);margin-top:5px}
+.edDate{position:relative;display:block;flex:1;min-width:0}
+.edDate::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--rc-mu);font-size:var(--fs-1);pointer-events:none}
+#rPauseUntil{background-image:none!important;padding-right:26px!important}
+
+.edRow3{grid-template-columns:4fr 4fr 2fr!important}
+.edRow73{grid-template-columns:8fr 2fr!important}
+.edG .edGBox{gap:4px;padding:0 4px;flex-direction:column}
+.edG .edGT{font-size:10px;color:var(--rc-tx2);line-height:1;white-space:nowrap}
+#rPauseWrap .rPauseRow>:not(.edDate):not(input){display:none!important}
+.edRecRow{grid-template-columns:1fr 1fr!important}
+.mtBox{margin-top:0}
+.mtSec{margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--rc-tx2)}
+.mtSubs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--rc-card,#fff);border-radius:14px;padding:4px}
+.mtTg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mtTg button{height:40px;border:1.5px solid var(--rc-line);background:var(--rc-card);color:var(--rc-tx);border-radius:12px;font:inherit;font-size:14px}
+.mtTg button.on{border-color:var(--rc-g);background:var(--rc-gs);color:var(--rc-gd,var(--rc-tx));font-weight:600}
+
+.rmBox.rmOne .mtBox .rmSubs{display:grid!important}
+#rPauseWrap .rPauseRow{display:block!important}
+#rPauseWrap .edDate{width:100%}
+#rPauseWrap #rPauseUntil{width:100%!important}
+
+.mtTg button.on{background:var(--rc-solid,var(--rc-g))!important;border-color:var(--rc-solid,var(--rc-g))!important;color:#fff!important;font-weight:700}
+.edG .edGBox{background:transparent!important;flex-direction:row!important;gap:5px!important;justify-content:flex-start!important;padding:0!important}
+.edG .edGT{font-size:12px!important}
+/* 작은 기록 칸 */
+.tplCompact .tplBar{display:none!important}
+.tplCompact .tplF{display:grid!important;grid-template-columns:46px 1fr;align-items:start;column-gap:8px;margin:0 0 8px!important}
+.tplCompact .tplLab{padding-top:9px;margin:0!important;font-size:12.5px!important;color:var(--rc-tx2)!important;font-weight:600}
+.tplCompact .tplIn{height:38px!important;min-height:0!important;padding:6px 10px!important;font-size:14px!important}
+.tplCompact .tplChips{gap:5px!important;margin-top:5px!important}
+.tplCompact .tplChip{padding:5px 10px!important;font-size:12.5px!important}
+.tplCompact .tplTime input{height:38px!important;padding:4px 8px!important;max-width:150px}
+.tplCompact .tplPrevWrap{display:none!important}
+.mtCal{display:flex;justify-content:space-between;gap:10px;width:100%}
+.mtCal .mtL{min-width:0}
+.mtCal .mtR{flex:none;color:var(--rc-tx2);font-size:.92em;text-align:right}
+.mtEdCard .mtAdv{display:block;margin:12px 0 0;border:0;background:transparent;color:var(--rc-tx2);font:inherit;font-size:12.5px;padding:0}
+
+
+.rc-item:has(.mtCal) .rc-routine-name{flex:none;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-item .rc-meta:has(.mtCal){flex:1;min-width:0;display:block}
+.mtCal{align-items:baseline}
+.mtCal .mtL{font-size:var(--fs-2);color:var(--rc-tx);line-height:1.45;overflow-wrap:anywhere;text-align:left}
+.mtCal .mtR{font-size:var(--fs-1);color:var(--rc-mu);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+
+.rc-item .rc-meta:has(.mtCal){flex:1 1 0!important;max-width:none!important;width:auto!important;text-align:left!important;white-space:normal!important}
+.rc-item .rc-meta .mtCal{width:100%}
+
+.rc-item:has(.mtCal){flex-wrap:wrap;row-gap:2px}
+.rc-item:has(.mtCal) .rc-routine-name{flex:1 1 auto!important;max-width:none!important}
+.rc-item .rc-meta:has(.mtCal){flex:1 1 100%!important;padding-left:calc(var(--rc-dot,18px) + 9px)}
+.rc-item:has(.mtCal)>:first-child{--x:0}
+
+.mtCal .mtL{word-break:keep-all;overflow-wrap:break-word}
+
+/* 메모 기록 틀 입력 창: 식사 창처럼 (이름표 위 · 칸 높이 38 · 언제+어디서 한 줄) */
+.tplBox.tplCompact{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:10px}
+.tplCompact .tplF{display:grid!important;grid-template-columns:none!important;grid-column:1/-1;gap:4px!important;margin:0!important;min-width:0}
+.tplCompact .tplF.tplHalf{grid-column:auto}
+.tplCompact .tplLab{padding:0!important;font-size:var(--fs-1)!important;font-weight:400!important;color:var(--rc-mu)!important}
+.tplCompact .tplIn:not(.tplAdd),.tplCompact .tplTime input{width:100%!important;max-width:none!important;box-sizing:border-box;height:38px!important;padding:0 9px!important;border-radius:12px!important;border:1px solid var(--rc-line)!important;background:var(--rc-bg2,#f2f6fa)!important;font-size:var(--fs-2)!important}
+.tplCompact .tplTime{display:block;width:100%}
+.tplCompact .tplSel{min-height:38px!important;height:auto!important;padding:3px 6px!important;gap:4px!important;align-items:center;flex-wrap:wrap!important;background:var(--rc-bg2,#f2f6fa)!important;font-size:var(--fs-2)!important}
+.tplCompact .tplSel .tplTag{padding:3px 6px 3px 9px!important;font-size:12.5px!important}
+.tplCompact .tplSel .tplAdd{flex:1 1 70px;min-width:60px;height:30px!important;padding:0 4px!important;border:0!important;background:transparent!important;font-size:var(--fs-2)!important}
+.tplCompact .tplChips:not(.tplSel){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:5px!important;margin-top:2px!important}
+.tplCompact .tplChips:not(.tplSel):empty{display:none}
+.tplCompact .tplChips:not(.tplSel)::-webkit-scrollbar{display:none}
+.tplCompact .tplChip{flex:none;padding:4px 10px!important;font-size:12.5px!important;white-space:nowrap}
+.tplCompact .tplLinks{grid-column:1/-1}
+/* 루틴 목록 표시 */
+.mtMeta .mealMetaL{min-width:0}
+
+.tplCompact .tplF{align-content:start!important;align-self:start}

@@ -1,5 +1,5 @@
-const CACHE='routine-check-v6-185';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pretendard-sub.woff2'];
+const CACHE='routine-check-v6-186';
+const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pretendard-sub.woff2','./css/base.css','./css/app.css','./css/input.css','./js/a.js','./js/input.js'];
 
 self.addEventListener('install',e=>{
   self.skipWaiting();
