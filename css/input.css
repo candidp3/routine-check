@@ -201,3 +201,6 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 /* 1202-14 기록 상자 여러 개 */
 #routineActionButtons.rasV2 .rasSums{display:flex;flex-direction:column;gap:8px;margin:4px 0}
 #routineActionButtons.rasV2 .rasSums .rasSumBtn{margin:0!important}
+
+/* ===== 저장될 모양(→ …) 줄: 모든 기록 창에서 보이게 (2026-12-03 1203-1) ===== */
+.tplCompact .tplPrevWrap:not(.empty){display:block!important}

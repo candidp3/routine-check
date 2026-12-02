@@ -11,3 +11,7 @@
 .ftPeek .ftPk .pkTm::before{content:'·';margin:0 4px;color:var(--rc-line2)}
 /* 1202-13 ··· 창 큰 버튼: 글자만 가운데 */
 #routineActionButtons.rasV2>.rasSumBtn:only-of-type{justify-content:center}
+/* 1202-9~11 추가 수정: 캡슐 왼쪽에 아이콘, 줄마다 양쪽 끝까지 채움 */
+.ftPeek .ftPk{flex:1 1 auto;justify-content:center}
+.ftPeek .ftPk .pkIco{flex:none;display:inline-flex;width:15px;height:15px;margin-right:6px;color:var(--rc-g)}
+.ftPeek .ftPk .pkIco .appIco,.ftPeek .ftPk .pkIco svg{width:15px;height:15px;display:block}

@@ -38,7 +38,8 @@
           let v=ftVal(rt,l);
           try{if(rt.type==='time'&&rasIsReading(rt)){const bk=rasBooksOf(k);if(bk)v=(v?v+' · ':'')+bk;}}catch(e){}
           const ents=freeLogEntries(l);if(ents.length){const s=ftMemo(rt,ents[0]);v=v?v+' · '+s:s;}
-          return `<button type="button" class="ftPk" onclick="handleRoutineRowTap(null,'${id}')"><span class="pkNm">${E(rt.name)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;
+          const ic=document.querySelector(`.freeChip[onclick*="'${id}'"] .appIco`);
+          return `<button type="button" class="ftPk" onclick="handleRoutineRowTap(null,'${id}')">${ic?`<span class="pkIco">${ic.outerHTML}</span>`:''}<span class="pkNm">${E(rt.name)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;
         }).join('');
       });
     }catch(e){console.warn(e);}
