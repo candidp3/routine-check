@@ -422,7 +422,9 @@
   /* 저장된 메모 틀: 누구랑을 맨 끝으로 (읽기·저장은 칸 이름으로 해서 기록에는 영향 없음) */
   try{const all=tplLoadAll();Object.keys(all).forEach(id=>{const t=tplGet(id);if(!t||!t.m)return;const f=whoLast(t.fields);if(f.some((x,i)=>x!==t.fields[i]))tplSet(id,{...t,fields:f});});}catch(e){}
   /* 칸 직접 고치기 */
-  const TY=[['multi','태그','적거나 이전 기록에서 골라 담아요','사과 · 요거트'],['text','메모','자유롭게 적어요','한 줄 메모'],['time','시간','시각을 적어요','19:00']];
+  /* 칸 종류 넷: 태그(여러 개) · 선택(하나) · 자유 · 시간 (2026-12-02 1202-4) */
+  const TY=[['multi','태그','여러 개 골라 담아요','사과 · 요거트'],['pick','선택','하나만 골라요','집'],['text','자유','자유롭게 적어요','한 줄 메모'],['time','시간','시각을 적어요','19:00']];
+  try{TPL_TYPES.multi='태그';TPL_TYPES.pick='선택';TPL_TYPES.text='자유';}catch(e){}
   const tyName=k=>(TY.find(x=>x[0]===k)||[k,k==='people'?'함께':k])[1];
   tplEdRender=function(){
     const el=$('tplEdRoot');if(!el||!tplEd)return;
@@ -431,7 +433,7 @@
     const fs=tplEd.fields,isItem=tplEd.m&&fs.some(f=>!isX(f)&&f.label==='항목');
     const lastI=tplEd.m&&fs.some(isWho)?fs.length-2:fs.length-1;
     const mv=(i,d)=>`<button type="button" onclick="tplEdMove(${i},${d})" aria-label="${d<0?'위로':'아래로'}"${(d<0&&i===0)||(d>0&&i===lastI)?' disabled':''}>${d<0?'↑':'↓'}</button>`;
-    const typeSel=(f,i)=>{const opts=TY.map(x=>x.slice(0,2));if(f.type==='pick')opts.push(['pick','선택']);if(f.type==='people')opts.push(['people','함께']);
+    const typeSel=(f,i)=>{const opts=TY.map(x=>x.slice(0,2));if(f.type==='people')opts.push(['people','함께']);
       return `<select class="te2Type" onchange="tplEd.fields[${i}].type=this.value;tplEdRender()">${opts.map(([k,n])=>`<option value="${k}"${f.type===k?' selected':''}>${n}</option>`).join('')}</select>`;};
     const rows=fs.map((f,i)=>{
       if(f.type==='bar')return `<div class="te2Row te2Bar"><span>구분선 |</span>${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;
@@ -546,7 +548,7 @@
   window.askDel=async function(fn){if(!(await appConfirm(ASK,{danger:true,ok:'삭제'})))return false;window.__noAsk=true;try{await fn();}finally{window.__noAsk=false;}return true;};
   try{const d=deleteOneOffLog;deleteOneOffLog=async function(){if(!window.__noAsk&&!(await appConfirm(ASK,{danger:true,ok:'삭제'})))return;window.__noAsk=true;try{return await d.apply(this,arguments);}finally{window.__noAsk=false;}};}catch(e){}
 
-  /* 메모 기록 한 줄: 태그 '태그 | 어디서 with 누구랑' · 항목 '항목 | 태그 | 어디서 with 누구랑' · 자유 '내용 | 어디서 with 누구랑'
+  /* 메모 기록 한 줄: 태그 '태그 | 어디서' · 항목 '항목 | 태그 | 어디서' · 자유 '내용 | 어디서'
      (시간 · 추가 칸은 안 보임. 틀이 없는 예전 메모는 적은 그대로) */
   function memoLine(rid,text,log,first){
     const raw=String(text||'').trim(),t=tplGet(rid);if(!t||!t.m)return raw;
@@ -557,9 +559,8 @@
     else if(t.mk==='item')parts=[String(g('항목')||'').replace(/_/g,' ').trim(),arr(g('내용')||g('태그')).join(' · ')];
     else parts=[String(g('메모')||'').trim()];
     parts.push(String(g('어디서')||'').trim()||(first&&log?String(log.place||'').trim():''));
-    let out=parts.filter(Boolean).join(' | ');const who=arr(g('누구랑'));
-    if(who.length)out=(out?out+' ':'')+'with '+who.join(', ');
-    return out||raw;
+    /* 누구랑은 상자에 안 보임 (2026-12-02 1202-3 다시) */
+    return parts.filter(Boolean).join(' | ')||raw;
   }
   window.lgMemoLine=memoLine;
   /* 기록이 있는 일상 루틴을 다시 눌렀을 때: [기록 상자 = 수정] / 추가 · 삭제 / 닫기 */
@@ -668,4 +669,32 @@
   }
   const watch=()=>{sheet=document.getElementById('routineInputSheet');if(sheet&&!sheet.__lgTq){sheet.__lgTq=1;new MutationObserver(()=>fixTime()).observe(sheet,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}};
   watch();if(!sheet)document.addEventListener('DOMContentLoaded',watch);
+})();
+
+
+/* ===== 메모 틀 캡슐: 누른 칸 아래에만 펼침 (2026-12-02 1202-4)
+   평소엔 칸만 보이고, 칸을 누르면 그 칸의 캡슐이 펼쳐짐. '이전 기록'은 첫 칸(태그 등)을 눌렀을 때 함께 보임.
+   '자유롭게 쓰기'로 바꾸면 이전 기록은 늘 보임 ===== */
+(function(){
+  const wrapOf=el=>el&&el.closest&&el.closest('.tplBox')?.parentElement;
+  function open(fld){
+    const box=fld.closest('.tplBox'),wrap=box&&box.parentElement;if(!wrap)return;
+    box.querySelectorAll('.tplF.lgOpen').forEach(x=>{if(x!==fld)x.classList.remove('lgOpen');});
+    fld.classList.add('lgOpen');
+    const first=[...box.querySelectorAll(':scope>.tplF')][0];
+    wrap.classList.toggle('lgRcOpen',fld===first);
+  }
+  function closeAll(wrap){if(!wrap)return;wrap.querySelectorAll('.tplF.lgOpen').forEach(x=>x.classList.remove('lgOpen'));wrap.classList.remove('lgRcOpen');}
+  document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('.tplBox>.tplF');if(f&&e.target.matches('input,textarea'))open(f);},true);
+  document.addEventListener('pointerdown',e=>{
+    const t=e.target;if(!t.closest)return;const card=t.closest('.routineInputCard,.lifeModal,.routineActionOverlay');if(!card)return;
+    const box=card.querySelector('.tplBox');if(!box)return;const wrap=box.parentElement;
+    if(t.closest('.tplF.lgOpen')||t.closest('.rcBox'))return;
+    const f=t.closest('.tplBox>.tplF');if(f&&t.matches('input,textarea'))return; /* 다른 칸: focusin 에서 엶 */
+    closeAll(wrap);
+  },true);
+  /* 틀이 있는 동안만 이전 기록을 접음 */
+  const mark=()=>{document.querySelectorAll('.tplBox').forEach(b=>{const w=b.parentElement;let on=false;try{on=typeof tplS!=='undefined'&&tplS&&!tplS.free;}catch(e){}w.classList.toggle('lgTplOn',!!on);});};
+  try{lgWrap('tplRender',9000200,function(tr){return function(){const r=tr.apply(this,arguments);try{mark();const a=document.activeElement,f=a&&a.closest&&a.closest('.tplBox>.tplF');if(f)open(f);}catch(e){}return r;};});}catch(e){}
+  document.addEventListener('focusin',mark,true);
 })();
