@@ -171,3 +171,17 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasEdit{color:#3b2e00!import
 #routineActionButtons.rasV2 .rasL3 .rasTxt{padding:0 10px!important}
 #routineActionButtons.rasV2 .rasL4{margin-top:0}
 .ltDeco.cmNow{margin:4px 0 10px}
+
+/* ===== 다시 눌렀을 때 창: 기록 상자가 곧 수정 버튼 (2026-12-02 1202-6) =====
+   글씨 · 배경은 예전 수정 버튼과 같게, 오른쪽에 연필 표시 */
+#routineActionButtons.rasV2 .rasSumBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border:0!important;border-radius:14px!important;
+  background:var(--rc-solid,var(--rc-g))!important;color:#fff!important;font:inherit;font-size:14.5px!important;font-weight:600;line-height:1.45;padding:11px 14px!important;margin:4px 0 4px!important;cursor:pointer;text-align:center}
+#routineActionButtons.rasV2 .rasSumBtn .rasSumTx{white-space:pre-line;word-break:keep-all;min-width:0}
+#routineActionButtons.rasV2 .rasSumBtn .rasPen{flex:none;display:flex;opacity:.85}
+#routineActionButtons.rasV2 .rasSumBtn .rasPen svg{width:16px;height:16px}
+html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!important}
+#routineActionButtons.rasV2 .rasSum:not(.rasSumBtn){white-space:pre-line}
+
+/* ===== 아래 메뉴바가 화면 양옆으로 8px씩 넘치던 것 (2026-12-02 1202-2)
+   메모 입력 중 키보드가 뜨고 닫힐 때 화면이 옆으로 살짝 밀리던 원인. 보이는 모양은 그대로 ===== */
+.bottomNav{box-sizing:border-box;padding-left:env(safe-area-inset-left,0px)!important;padding-right:env(safe-area-inset-right,0px)!important}
