@@ -823,3 +823,29 @@
   const all=()=>{document.querySelectorAll('.lifeModal[id],#routineInputSheet').forEach(watch);};
   all();document.addEventListener('DOMContentLoaded',all);
 })();
+
+
+/* ===== '→ 저장될 모양' 줄 = 목록에 실제로 보이는 모양 (2026-12-03 1203-1 다시)
+   메모 틀: 목록처럼 왼쪽 내용 · 오른쪽 '장소 | 시간'. 식사 기록: 내용 | 단백질 30g … · 오른쪽 '장소 | 시간'. 예전 틀: 적은 그대로 ===== */
+(function(){
+  const E=s=>escapeLife(String(s==null?'':s));
+  function prev(){
+    const p=document.getElementById('tplPrev');if(!p||typeof tplS==='undefined'||!tplS||tplS.free)return;
+    const raw=tplCompose(tplS.tpl,tplS.vals);let L=raw,R='';
+    try{if(tplS.tpl&&tplS.tpl.m){const f=mtFormat(tplS.tpl,raw);L=f.left;R=f.right;}}catch(e){}
+    try{
+      const sh=p.closest('#routineInputSheet');const id=sh&&routineInputContext&&routineInputContext.id;const rt=id&&loadLifeRoutines().find(x=>x.id===id);
+      if(rt&&isMealFreeRoutine(rt)){
+        const vals=[...sh.querySelectorAll('input[id^="mealLink_"]')].map(x=>{const n=Number(x.value);if(!(n>0))return '';const d=dailyCareDef(x.id.slice(9))||{};return `${d.name||''} ${formatDailyCareNumber(n)}${d.unit||''}`.trim();}).filter(Boolean);
+        if(vals.length)L=[L,vals.join(' · ')].filter(Boolean).join(' | ');
+        const pl=String(document.getElementById('mealPlaceInput')?.value||'').trim(),tm=String(document.getElementById('mealTimeInput')?.value||'').trim();
+        if(pl||tm)R=[pl||'',tm||''].filter(Boolean).join(' | ');
+      }
+    }catch(e){}
+    p.classList.add('pv2');p.innerHTML=(L||R)?`<span class="pvL">→ ${E(L)}</span>${R?`<span class="pvR">${E(R)}</span>`:''}`:'';
+    p.parentElement.classList.toggle('empty',!(L||R));
+  }
+  const ts=tplSync;tplSync=function(){const r=ts.apply(this,arguments);try{prev();}catch(e){}return r;};
+  document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#routineInputSheet'))setTimeout(()=>{try{prev();}catch(x){}},0);},true);
+  window.lgTplPreview=prev;
+})();

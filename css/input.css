@@ -204,3 +204,9 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 
 /* ===== 저장될 모양(→ …) 줄: 모든 기록 창에서 보이게 (2026-12-03 1203-1) ===== */
 .tplCompact .tplPrevWrap:not(.empty){display:block!important}
+/* 1203-1 저장될 모양: 목록처럼 왼쪽 내용 · 오른쪽 장소 | 시간 */
+.tplPrev.pv2{display:flex;align-items:baseline;gap:10px}
+.tplPrev.pv2 .pvL{flex:1;min-width:0}
+.tplPrev.pv2 .pvR{flex:none;white-space:nowrap}
+:is(#routineInputWrap,#oneOffLogModal) .tplPrevWrap .tplPrev.pv2 span{display:block;font-size:inherit;color:inherit;margin:0}
+.tplBox>.tplPrevWrap{grid-column:1/-1;width:100%}

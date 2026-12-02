@@ -15,3 +15,15 @@
 .ftPeek .ftPk{flex:1 1 auto;justify-content:center}
 .ftPeek .ftPk .pkIco{flex:none;display:inline-flex;width:15px;height:15px;margin-right:6px;color:var(--rc-g)}
 .ftPeek .ftPk .pkIco .appIco,.ftPeek .ftPk .pkIco svg{width:15px;height:15px;display:block}
+/* 1202-12 최근 7일 (E안) */
+.ftwDay{background:var(--rc-card);border-radius:18px;padding:12px 16px 4px;margin:0 0 12px}
+.ftwH{display:flex;align-items:baseline;gap:8px;padding:0 0 6px;border-bottom:1px solid var(--rc-line)}
+.ftwH b{font-size:var(--fs-2);font-weight:700;color:var(--rc-tx)}
+.ftwH em{font-style:normal;font-size:var(--fs-1);color:var(--rc-mu)}
+.ftwRow{display:grid;grid-template-columns:.5rem 5.6em minmax(0,1fr) auto;align-items:center;column-gap:.6rem;width:100%;min-height:2.4rem;padding:0;border:0;border-bottom:1px solid var(--rc-line);background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.ftwRow:last-child{border-bottom:0}
+div.ftwRow{cursor:default}
+.ftwRow i{width:.5rem;height:.5rem;border-radius:50%;background:var(--rc-line2)}
+.ftwN{font-size:var(--fs-2);color:var(--rc-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftwL{font-size:var(--fs-1);color:var(--rc-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ftwR{font-size:var(--fs-1);color:var(--rc-mu);white-space:nowrap}

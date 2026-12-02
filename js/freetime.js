@@ -38,8 +38,8 @@
           let v=ftVal(rt,l);
           try{if(rt.type==='time'&&rasIsReading(rt)){const bk=rasBooksOf(k);if(bk)v=(v?v+' · ':'')+bk;}}catch(e){}
           const ents=freeLogEntries(l);if(ents.length){const s=ftMemo(rt,ents[0]);v=v?v+' · '+s:s;}
-          const ic=document.querySelector(`.freeChip[onclick*="'${id}'"] .appIco`);
-          return `<button type="button" class="ftPk" onclick="handleRoutineRowTap(null,'${id}')">${ic?`<span class="pkIco">${ic.outerHTML}</span>`:''}<span class="pkNm">${E(rt.name)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;
+          /* 아이콘: 루틴 아이콘 글자를 앱 아이콘으로 바꿔 주는 칸(lbPkIco)에 넣음 */
+          return `<button type="button" class="ftPk" onclick="handleRoutineRowTap(null,'${id}')">${rt.icon?`<span class="lbPkIco pkIco">${E(rt.icon)}</span>`:''}<span class="pkNm">${E(rt.name)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;
         }).join('');
       });
     }catch(e){console.warn(e);}
@@ -67,4 +67,40 @@
   }
   const fm=ftItemMenu;
   ftItemMenu=function(id){const r=fm.apply(this,arguments);try{menuTidy();}catch(e){console.warn(e);}return r;};
+})();
+
+/* ===== 1202-12 최근 7일 (E안): 날짜마다 흰 카드 · 한 기록 한 줄 [색 점 | 이름 | 내용 | 장소 · 시간]
+   내용 = 값(20분 · 55 / 50kg · 좋음 · 했어요) + 메모 (일상루틴 목록과 같은 모양, '기록' 말 없이). 오른쪽 = '장소 | 시간' 있을 때만 ===== */
+(function(){
+  const E=s=>escapeLife(String(s==null?'':s));
+  function lines(k,ids){
+    const all=loadLifeLogs(),rs=loadLifeRoutines(),out=[];let rd={};try{rd=loadReadingLogs()||{};}catch(e){}
+    (Array.isArray(all[k])?all[k]:[]).filter(l=>l&&ids.has(l.routineId)).forEach(l=>{
+      const r=rs.find(x=>x.id===l.routineId);if(!r)return;
+      let col='';try{col=ftDotHex(ftColorById(r.id))||'';}catch(e){}
+      const tap=r.type==='check'?'':`tdsEditFree('${k}','${r.id}')`;
+      const v=r.type==='check'?'했어요':ftVal(r,l),ents=freeLogEntries(l),t=tplGet(r.id);
+      const isRead=r.id==='free_read'||r.name==='독서',books=isRead&&Array.isArray(rd[k])?rd[k].filter(x=>x&&Number(x.minutes)>0):[];
+      if(books.length){let sum=0;books.forEach(b=>{sum+=Number(b.minutes)||0;out.push({col,n:r.name,L:[formatDurationMin(Number(b.minutes)||0),readingTitleOf(b.bookId)].filter(Boolean).join(' · '),R:'',tap});});
+        const rest=(Number(l.duration)||0)-sum;if(r.type==='time'&&rest>0)out.push({col,n:r.name,L:formatDurationMin(rest),R:'',tap});}
+      if(ents.length)ents.forEach((e,j)=>{let L=e,R='';if(t&&t.m){try{const f=mtFormat(t,e);L=f.left;R=f.right;}catch(x){}}
+        out.push({col,n:r.name,L:[j||books.length?'':v,L].filter(Boolean).join(' · '),R,tap});});
+      else if(!books.length)out.push({col,n:r.name,L:v,R:'',tap});
+    });
+    return out;
+  }
+  const row=x=>{const inner=`<i style="${x.col?`background:${x.col}`:''}"></i><span class="ftwN">${E(x.n)}</span><span class="ftwL">${E(x.L)}</span><span class="ftwR">${E(x.R)}</span>`;
+    return x.tap?`<button type="button" class="ftwRow" onclick="${x.tap}">${inner}</button>`:`<div class="ftwRow">${inner}</div>`;};
+  const prev=tdsExtra;
+  tdsExtra=function(id){
+    const r=prev.apply(this,arguments);
+    try{
+      if(id!=='freetime')return r;const box=document.getElementById('tdsExtra');if(!box)return r;
+      const base=tdsBase||lifeLogKey(),ids=new Set([...document.querySelectorAll('#tdsMain .freeChipWrap')].map(w=>w.dataset.routineId));
+      let h='';for(let i=0;i<7;i++){const k=periodAddDays(base,-i),ls=lines(k,ids);if(!ls.length)continue;
+        h+=`<div class="ftwDay"><div class="ftwH"><b>${tdsDayLabel(k)}</b><em>${ls.length}개</em></div>${ls.map(row).join('')}</div>`;}
+      if(h){const head=box.querySelector('.tdsSecT');box.innerHTML=(head?head.outerHTML:'<div class="tdsSecT">최근 7일</div>')+h;}
+    }catch(e){console.warn(e);}
+    return r;
+  };
 })();
