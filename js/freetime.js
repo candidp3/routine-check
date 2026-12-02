@@ -104,3 +104,35 @@
     return r;
   };
 })();
+
+/* ===== 퀵로그도 프리타임과 같게 (2026-12-03 1202-12 추가): 오늘 기록 캡슐 · 최근 7일 (E안) ===== */
+(function(){
+  const E=s=>escapeLife(String(s==null?'':s));
+  const TOK=/⟪[a-z0-9_]+⟫\s*/g;
+  const clean=t=>String(t||'').replace(/^기록\s+/,'').trim();
+  const col=n=>{try{return qlColorByName(n)||'';}catch(e){return '';}};
+  const rt=renderOneOffTodayLogs;
+  renderOneOffTodayLogs=function(){
+    const r=rt.apply(this,arguments);
+    try{const root=document.getElementById('oneOffTodayLogs');if(root){
+      const it=quickLogItems(lifeLogKey(),false);root.classList.add('ftPeek');
+      root.innerHTML=it.map(x=>{const raw=String(x.n||''),ic=(raw.match(/⟪[a-z0-9_]+⟫/)||[])[0]||'',nm=raw.replace(TOK,'').trim(),v=clean(x.t);
+        return `<button type="button" class="ftPk" onclick="${E(x.c||'')}">${ic?`<span class="lbPkIco pkIco">${E(ic)}</span>`:''}<span class="pkNm">${E(nm)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;}).join('');
+    }}catch(e){console.warn(e);}
+    return r;
+  };
+  const prev=tdsExtra;
+  tdsExtra=function(id){
+    const r=prev.apply(this,arguments);
+    try{
+      if(id!=='quicklog')return r;const box=document.getElementById('tdsExtra');if(!box)return r;
+      const base=tdsBase||lifeLogKey();let h='';
+      for(let i=0;i<7;i++){const k=periodAddDays(base,-i),it=quickLogItems(k,false);if(!it.length)continue;
+        h+=`<div class="ftwDay"><div class="ftwH"><b>${tdsDayLabel(k)}</b><em>${it.length}개</em></div>${it.map(x=>{const nm=String(x.n||'').replace(TOK,'').trim(),c=col(nm);
+          const inner=`<i style="${c?`background:${c}`:''}"></i><span class="ftwN">${E(nm)}</span><span class="ftwL">${E(clean(x.t))}</span><span class="ftwR"></span>`;
+          return x.c?`<button type="button" class="ftwRow" onclick="${E(x.c)}">${inner}</button>`:`<div class="ftwRow">${inner}</div>`;}).join('')}</div>`;}
+      if(h){const head=box.querySelector('.tdsSecT');box.innerHTML=(head?head.outerHTML:'<div class="tdsSecT">최근 7일</div>')+h;}
+    }catch(e){console.warn(e);}
+    return r;
+  };
+})();

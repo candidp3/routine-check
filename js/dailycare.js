@@ -31,3 +31,51 @@
   saveLifeRoutines=function(){const r=sv.apply(this,arguments);if(!busy){busy=true;try{if(sweep())setTimeout(()=>{try{renderLifeGuide();}catch(e){}},0);}finally{busy=false;}}return r;};
   const a=waterFix(),b=sweep();if(a||b)setTimeout(()=>{try{renderLifeGuide();}catch(e){}},0);
 })();
+
+/* ===== 데일리케어 ··· 창: 같은 종류는 같은 버튼 · 같은 계산 (2026-12-03 1203-3 다시)
+   - '오늘 기록 지우기'는 화면 글자가 아니라 저장된 값으로 판단 → 누적 항목(단백질 · 물 · 새로 만든 누적)은 오늘 값이 있으면 늘 보임
+   - 누적 항목 지우기: 식사 기록에서 온 값은 남기고 직접 입력한 값만 지움 (식사 기록 값은 식사 기록에서 지움) ===== */
+(function(){
+  const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
+  function total(id,k){
+    if(id==='protein')return Number(getStateForKey(k).proteinG)||0;
+    if(id==='water')return Number(getStateForKey(k).waterMl)||0;
+    const v=dailyCareNumericValue(k,id);return v==null?0:Number(v)||0;
+  }
+  function setTotal(id,k,v){
+    if(id==='protein'||id==='water'){const s=getStateForKey(k);s[id==='protein'?'proteinG':'waterMl']=Math.max(0,v||0);saveStateForKey(k,s);if(k===activeDateKey)state=s;return;}
+    const all=getDailyCareValues();all[k]=all[k]&&typeof all[k]==='object'?all[k]:{};if(v==null)delete all[k][id];else all[k][id]=v;localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));
+  }
+  const refresh=()=>{['renderCustomDailyCare','renderDailyCareDashboard','render','renderLifeGuide'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});};
+  window.lgDcTotal=total;
+  const hr=dcHasRecord;
+  dcHasRecord=function(id,card){
+    try{const d=dcDefOf(id)||{};if(d.type==='cumulative'||id==='protein'||id==='water')return total(id,activeDateKey)>0;}catch(e){}
+    return hr.apply(this,arguments);
+  };
+  async function clearCum(id){
+    const d=dcDefOf(id)||{},k=activeDateKey,u=d.unit||'',t=total(id,k);
+    const meal=(()=>{try{return mealLinkedIds().includes(id)?mealTotalFor(k,id):0;}catch(e){return 0;}})(),man=Math.round((t-meal)*100)/100;
+    if(meal>0){
+      if(man<=0){await appAlert(`오늘 ${d.name||''} ${fmt(t)}${u}은 모두 식사 기록에서 왔어요.\n식사 기록에서 고치거나 지워 주세요.`);return;}
+      if(!await appConfirm(`직접 입력한 ${fmt(man)}${u}을 지울까요?\n식사 기록 ${fmt(meal)}${u}은 그대로 남아요.`,{ok:'지우기',cancel:'취소'}))return;
+      setTotal(id,k,meal);
+    }else{
+      if(!await appConfirm(`오늘 ${d.name||'이 항목'} 기록을 지울까요?`,{ok:'지우기',cancel:'취소'}))return;
+      setTotal(id,k,(id==='protein'||id==='water')?0:null);
+    }
+    refresh();
+  }
+  dcMoreMenu=function(id){
+    const card=document.querySelector(`#viewToday .dailyCareItemCard[data-daily-care-id="${CSS.escape(id)}"]`);
+    const d=dcDefOf(id)||{},acts=[],cum=d.type==='cumulative'||id==='protein'||id==='water';
+    if(card&&card.classList.contains('dailyCareNumericCard'))acts.push({label:dcHasRecord(id,card)?'기록 고치기':'기록하기',kind:'primary',run:()=>{const b=card.querySelector('.dcNumAct button');b&&b.click();}});
+    if(id==='sleep')acts.push({label:'직접 기록',kind:'primary',run:()=>manualSleep()});
+    else if(d.type==='duration')acts.push({label:'직접 기록',kind:'primary',run:()=>openCustomDailyCareDurationModal(id)});
+    if(dcHasRecord(id,card)){
+      acts.push({label:'오늘 기록 지우기',kind:'danger',run:()=>{if(cum)clearCum(id);else{const rb=card&&card.querySelector('.dailyCareReset');if(rb)rb.click();else dcClearNumeric(id);}}});
+    }
+    acts.push({label:'항목 설정',run:()=>{try{openDailyCareItemEditor(id);}catch(e){openDailyCareSettings();}}});
+    showRoutineActionSheet(d.name||'',acts);
+  };
+})();
