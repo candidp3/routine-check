@@ -691,10 +691,51 @@
     const box=card.querySelector('.tplBox');if(!box)return;const wrap=box.parentElement;
     if(t.closest('.tplF.lgOpen')||t.closest('.rcBox'))return;
     const f=t.closest('.tplBox>.tplF');if(f&&t.matches('input,textarea'))return; /* 다른 칸: focusin 에서 엶 */
-    closeAll(wrap);
+    /* 손을 뗀 뒤에 접음: 누르는 순간 접으면 버튼이 움직여 저장 등이 안 눌림 */
+    const done=()=>{document.removeEventListener('pointerup',done,true);document.removeEventListener('pointercancel',done,true);setTimeout(()=>closeAll(wrap),0);};
+    document.addEventListener('pointerup',done,true);document.addEventListener('pointercancel',done,true);
   },true);
   /* 틀이 있는 동안만 이전 기록을 접음 */
   const mark=()=>{document.querySelectorAll('.tplBox').forEach(b=>{const w=b.parentElement;let on=false;try{on=typeof tplS!=='undefined'&&tplS&&!tplS.free;}catch(e){}w.classList.toggle('lgTplOn',!!on);});};
   try{lgWrap('tplRender',9000200,function(tr){return function(){const r=tr.apply(this,arguments);try{mark();const a=document.activeElement,f=a&&a.closest&&a.closest('.tplBox>.tplF');if(f)open(f);}catch(e){}return r;};});}catch(e){}
   document.addEventListener('focusin',mark,true);
+})();
+
+
+/* ===== 태그 고르기 · 입력할 때 화면 깜빡임 없애기 (2026-12-02 1202-8)
+   캡슐을 고르거나 지울 때 칸 전체를 다시 그리면 쓰던 칸이 사라졌다 생기면서 키보드가 닫혔다 열려 화면이 깜빡였음
+   → 그 자리에서 캡슐 · 태그만 바꾸고, 쓰던 칸은 그대로 둠 (모양이 안 맞을 때만 예전처럼 다시 그림) ===== */
+(function(){
+  const E=s=>escapeLife(s);
+  function syncInPlace(){
+    if(typeof tplS==='undefined'||!tplS||tplS.free)return false;
+    const box=document.getElementById(TPL_TA)?.parentElement?.querySelector('.tplBox');if(!box)return false;
+    const flds=[...box.querySelectorAll(':scope>.tplF')],fs=tplS.tpl.fields.map((f,i)=>[f,i]).filter(([f])=>f.type!=='bar');
+    if(flds.length!==fs.length)return false;
+    for(let k=0;k<fs.length;k++){const [f,i]=fs[k],el=flds[k];
+      if(f.type==='multi'||f.type==='people'){
+        const sel=el.querySelector('.tplSel'),inp=sel&&sel.querySelector('.tplAdd');if(!inp)return false;
+        const cur=Array.isArray(tplS.vals[i])?tplS.vals[i]:[];
+        sel.querySelectorAll('.tplTag').forEach(x=>x.remove());
+        cur.forEach((x,kk)=>{const sp=document.createElement('span');sp.className='tplTag';sp.innerHTML=`${E(x)}<button type="button" aria-label="빼기" onpointerdown="event.preventDefault()" onclick="tplMultiDel(${i},${kk})">×</button>`;sel.insertBefore(sp,inp);});
+        inp.placeholder=f.type==='people'?(cur.length?'더 추가':'이름 입력'):(cur.length?'더 추가':'입력하면 이전 기록을 찾아요');
+        tplFilterChips(i,inp.value);
+      }else if(f.type==='pick'){
+        const inp=el.querySelector('input.tplIn');if(!inp)return false;const v=tplS.vals[i]||'';if(inp.value!==v)inp.value=v;
+        tplFilterChips(i,'');
+      }
+    }
+    try{tplSync();}catch(e){}
+    return true;
+  }
+  ['tplMultiAdd','tplMultiDel','tplPick'].forEach(fn=>{
+    const orig=window[fn];if(typeof orig!=='function')return;
+    window[fn]=function(){
+      const R=window.tplRender;let used=false;
+      window.tplRender=function(){if(!used&&syncInPlace()){used=true;return;}return R.apply(this,arguments);};
+      try{return orig.apply(this,arguments);}finally{window.tplRender=R;}
+    };
+  });
+  /* 태그 × 도 누를 때 쓰던 칸 키보드가 닫히지 않게 */
+  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.tplTag button'))e.preventDefault();},true);
 })();

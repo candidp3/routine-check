@@ -191,3 +191,9 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 .lgTplOn:not(.lgRcOpen)>.rcBox{display:none!important}
 .tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){animation:lgChipIn .16s ease-out}
 @keyframes lgChipIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+/* ===== 스크롤 되는 창: 키보드가 떠도 아래 버튼 밑 여백 그대로 (2026-12-02 1202-7)
+   버튼 줄을 창 아래에 붙여 두고, 창 안쪽 여백(14px)을 버튼 줄이 가지고 있게 ===== */
+.routineActionOverlay .routineInputCard>.routineInputActions{position:sticky;bottom:-14px;margin-bottom:-14px!important;padding-bottom:14px!important;background:var(--rc-card,#fff);z-index:3}
+/* 태그 칸을 펼친 동안 캡슐 줄 높이 고정 (글자 칠 때마다 창이 들썩이지 않게) */
+.tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){min-height:36px}
