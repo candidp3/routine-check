@@ -1,0 +1,13 @@
+
+/* ===== 프리타임 영역 (2026-12-02~) ===== */
+/* 1202-9 상자 안에는 기록을 안 보임 (타이머 도는 중만 보임) */
+.freeGrid .freeChip:not(.timing) .freeMeta{display:none!important}
+/* 1202-10 오늘 기록 캡슐 = 오늘 화면 '지금 시간대' 캡슐 모양 */
+.ftTodayLogs.ftPeek{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ftPeek .ftPk{flex:0 1 auto;display:inline-flex;align-items:center;max-width:100%;height:2.1rem;padding:0 .85rem;border:0;border-radius:99px;background:var(--rc-soft2,var(--rc-soft,#f1f4f2));color:var(--rc-mu);font:inherit;font-size:.78rem;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ftPeek .ftPk:active{filter:brightness(.97)}
+.ftPeek .ftPk .pkNm{flex:none}
+.ftPeek .ftPk .pkTm{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.6875rem;color:var(--rc-mu)}
+.ftPeek .ftPk .pkTm::before{content:'·';margin:0 4px;color:var(--rc-line2)}
+/* 1202-13 ··· 창 큰 버튼: 글자만 가운데 */
+#routineActionButtons.rasV2>.rasSumBtn:only-of-type{justify-content:center}

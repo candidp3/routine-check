@@ -197,3 +197,7 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 .routineActionOverlay .routineInputCard>.routineInputActions{position:sticky;bottom:-14px;margin-bottom:-14px!important;padding-bottom:14px!important;background:var(--rc-card,#fff);z-index:3}
 /* 태그 칸을 펼친 동안 캡슐 줄 높이 고정 (글자 칠 때마다 창이 들썩이지 않게) */
 .tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){min-height:36px}
+
+/* 1202-14 기록 상자 여러 개 */
+#routineActionButtons.rasV2 .rasSums{display:flex;flex-direction:column;gap:8px;margin:4px 0}
+#routineActionButtons.rasV2 .rasSums .rasSumBtn{margin:0!important}

@@ -297,6 +297,9 @@
     else{const items=(SH&&SH.actions||[]).filter(x=>x&&x.kind!=='primary'&&x.kind!=='danger').map(x=>String(x.label||'').replace(/^수정 · /,''));
       top=`<div class="cmNow ltDeco ltMood"><span>오늘</span><b>${E(items.join(' · ')||'-')}</b></div>`;}
     if(head)head.insertAdjacentHTML('afterend',top);else sheet.insertAdjacentHTML('afterbegin',top);
+    /* 수치 수정 창: 빠른 입력 캡슐 4개 (1202-15) */
+    if(f.kind==='numeric')try{const inp=[...sheet.querySelectorAll('input')].find(x=>(x.type==='number'||x.inputMode==='decimal')&&x.offsetParent!==null);
+      if(inp&&window.lgQuickFill){const q=document.createElement('div');q.className='rasQuick ltDeco';(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp).after(q);lgQuickFill(q,inp,lgQuickSteps(Number(f.r.target)||0,false),f.r.ltUnit||'');}}catch(e){console.warn(e);}
     const act=sheet.querySelector('.lifeActions');
     const link=document.createElement('div');link.className='cmFix ltDeco';
     const hasDel=[...sheet.querySelectorAll('.lifeActions button')].some(b=>/삭제|지우기/.test(b.textContent)&&!b.classList.contains('hide')&&b.offsetParent!==null);
@@ -578,13 +581,19 @@
     const sumEl=box.querySelector(':scope>.rasSum');
     if(rt&&rt.type==='free'&&sumEl){try{const log=getLifeDayLogs().find(x=>x.routineId===rt.id);const ls=freeLogEntries(log).map((e,k)=>memoLine(rt.id,e,log,k===0)).filter(Boolean);if(ls.length)sumEl.textContent=ls.join('\n');}catch(e){}}
     /* 기록 상자 = 수정 버튼 (누르면 수정, 따로 있던 수정 버튼은 없앰) (2026-12-02 1202-6) */
-    if(edit&&sumEl){const b=document.createElement('button');b.type='button';b.className='rasSum rasSumBtn';
-      b.innerHTML='<span class="rasSumTx"></span><span class="rasPen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span>';
-      b.querySelector('.rasSumTx').textContent=sumEl.textContent;b.setAttribute('aria-label','수정 · '+sumEl.textContent);b.onclick=()=>edit.click();sumEl.replaceWith(b);}
+    const PEN='<span class="rasSumTx"></span><span class="rasPen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span>';
+    const mkBox=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.className='rasSum rasSumBtn';b.innerHTML=PEN;b.querySelector('.rasSumTx').textContent=txt;b.setAttribute('aria-label','수정 · '+txt);b.onclick=fn;return b;};
+    /* 메모 기록이 여러 개면 상자도 여러 개, 상자마다 그 기록만 수정 (2026-12-02 1202-14) */
+    let ents=[];if(rt&&rt.type==='free'){try{const log=getLifeDayLogs().find(x=>x.routineId===rt.id);ents=freeLogEntries(log).map((e,k)=>({e,k,t:memoLine(rt.id,e,log,k===0)}));}catch(e){}}
+    if(edit&&sumEl&&ents.length>1){
+      const wrap=document.createElement('div');wrap.className='rasSums';
+      ents.forEach(x=>wrap.appendChild(mkBox(x.t||x.e,()=>{closeRoutineActionSheet();openRoutineInputSheet({mode:'free',id:rt.id,title:rt.name,hint:'기록 수정 · 비우면 삭제',value:x.e,entryIndex:x.k});})));
+      sumEl.replaceWith(wrap);}
+    else if(edit&&sumEl){sumEl.replaceWith(mkBox(sumEl.textContent,()=>edit.click()));}
     else if(edit){edit.className='rasEdit';edit.textContent='수정';const w=document.createElement('div');w.className='rasL2';w.appendChild(edit);box.appendChild(w);}
     const r3=document.createElement('div');r3.className='rasL3';
-    /* 메모 기록은 한 항목에 하루 하나: 추가 없음 (태그 기록과 같게) */
-    if(rt&&rt.type==='free')[...adds].forEach(b=>{if(/추가/.test(b.textContent)){adds.splice(adds.indexOf(b),1);b.remove();}});
+    /* 일상루틴 메모 기록은 한 항목에 하루 하나: 추가 없음 (태그 기록과 같게). 프리타임은 추가 있음 (1202-14) */
+    if(rt&&rt.type==='free'&&rt.block!=='free')[...adds].forEach(b=>{if(/추가/.test(b.textContent)){adds.splice(adds.indexOf(b),1);b.remove();}});
     adds.forEach(b=>{b.className='rasTxt';b.textContent=b.textContent.replace(/\s*›$/,'').replace(/^기록 추가$|^새 기록 추가$/,'추가').trim();r3.appendChild(b);});
     dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
     if(r3.children.length)box.appendChild(r3);
@@ -655,6 +664,23 @@
     if(rest&&rest.trim())setTimeout(()=>{const n=document.querySelector(`.tplAdd[oninput*="tplFilterChips(${i},"]`);if(n){n.value=rest.trimStart();n.focus();try{tplFilterChips(i,n.value);}catch(x){}}},10);
   },true);
 
+  /* 빠른 입력 캡슐 4개: 목표의 약 10% · 25% · 50%를 깔끔한 숫자로 → −a · +a · +b · +c (2026-12-02 1202-15)
+     목표가 없으면 시간 −5 · +5 · +10 · +30, 수치 −1 · +1 · +5 · +10 */
+  const NICE=[0.1,0.2,0.5,1,2,5,10,15,20,30,45,50,60,90,100,120,200,250,500,1000,2000,2500,5000,10000];
+  const nice=x=>NICE.reduce((b,n)=>Math.abs(n-x)<Math.abs(b-x)?n:b,NICE[0]);
+  const up=x=>NICE.find(n=>n>x)||x*2;
+  window.lgQuickSteps=function(target,isTime){
+    if(!(target>0))return isTime?[5,10,30]:[1,5,10];
+    let a=nice(target*.1),b=nice(target*.25),c=nice(target*.5);if(isTime){a=Math.max(5,Math.round(a));}
+    if(b<=a)b=up(a);if(c<=b)c=up(b);return [a,b,c];
+  };
+  window.lgQuickFill=function(q,inp,st,unit){
+    q.classList.add('lgQ');q.querySelectorAll('button[data-n],button[data-m]').forEach(x=>x.remove());
+    const f=n=>{try{return formatDailyCareNumber(n);}catch(e){return String(n);}};
+    [-st[0],st[0],st[1],st[2]].reverse().forEach(n=>{const b=document.createElement('button');b.type='button';b.dataset.m=n;b.textContent=(n<0?'−':'+')+f(Math.abs(n))+(unit||'');
+      b.onpointerdown=e=>e.preventDefault();
+      b.onclick=()=>{const v=Math.max(0,Math.round(((Number(inp.value)||0)+n)*100)/100);inp.value=String(v);inp.dispatchEvent(new Event('input',{bubbles:true}));};q.prepend(b);});
+  };
   /* 시간 기록 빠른 버튼 */
   let sheet=null;
   const isTime=()=>{try{return routineInputContext&&routineInputContext.mode==='time';}catch(e){return false;}};
@@ -662,12 +688,10 @@
     if(!sheet||sheet.classList.contains('hide')||!isTime())return;
     const st=sheet.querySelector('.ipSteps');if(st)st.remove();
     const q=sheet.querySelector('.rasQuick');
-    if(q&&!q.querySelector('[data-m]')){const inp=sheet.querySelector('#routineInputValue');if(!inp)return;
-      [5,-5].forEach(n=>{const b=document.createElement('button');b.type='button';b.dataset.m=n;b.textContent=(n<0?'−':'+')+Math.abs(n)+'분';
-        b.onpointerdown=e=>e.preventDefault();
-        b.onclick=()=>{inp.value=String(Math.max(0,(Number(inp.value)||0)+n));inp.dispatchEvent(new Event('input',{bubbles:true}));};q.prepend(b);});}
-  }
-  const watch=()=>{sheet=document.getElementById('routineInputSheet');if(sheet&&!sheet.__lgTq){sheet.__lgTq=1;new MutationObserver(()=>fixTime()).observe(sheet,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}};
+    if(q&&!q.classList.contains('lgQ')){const inp=sheet.querySelector('#routineInputValue');if(!inp)return;
+      let tg=0;try{const r=loadLifeRoutines().find(x=>x.id===routineInputContext.id);tg=Number(r&&r.target)||0;}catch(e){}
+      lgQuickFill(q,inp,lgQuickSteps(tg,true),'분');}
+  }  const watch=()=>{sheet=document.getElementById('routineInputSheet');if(sheet&&!sheet.__lgTq){sheet.__lgTq=1;new MutationObserver(()=>fixTime()).observe(sheet,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}};
   watch();if(!sheet)document.addEventListener('DOMContentLoaded',watch);
 })();
 
@@ -738,4 +762,64 @@
   });
   /* 태그 × 도 누를 때 쓰던 칸 키보드가 닫히지 않게 */
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.tplTag button'))e.preventDefault();},true);
+})();
+
+
+/* ===== 쓰다가 창이 실수로 닫혀도 쓰던 내용 남기기 (2026-12-02 1202-16)
+   - 창 바깥을 누르거나 뒤로가기로 닫히면 그대로 두었다가, 같은 창을 다시 열면 채워 줌
+   - 저장 · 취소 · 삭제를 직접 누르면 지움. 오늘이 지나면 지움
+   - 같은 창인지는 '창 + 제목 + 열 때 칸 값'으로 알아봄 (다른 항목 창에는 안 채움) ===== */
+(function(){
+  const KEY='lg_popup_drafts_v1',SKIP=/Manage|Settings|backup|secVis|library|History|Picker|ChipSelect|noteDiary|readingEntries/i;
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}};
+  const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
+  const day=()=>{try{return getLocalDateKey(new Date());}catch(e){return '';}};
+  const fieldsOf=p=>[...p.querySelectorAll('input,textarea,select')].filter(x=>!/^(hidden|file|button|submit|reset|range|color)$/.test(x.type||''));
+  const idOf=(x,i)=>x.id?'#'+x.id:x.tagName+':'+i;
+  const snap=p=>fieldsOf(p).map((x,i)=>[idOf(x,i),(x.type==='checkbox'||x.type==='radio')?(x.checked?'1':'0'):String(x.value||'')]);
+  const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h);};
+  const titleOf=p=>(p.querySelector('.routineActionTitle,.lifeSheetTitle,.lifeSheetHead h3,h2,h3')?.textContent||'').trim();
+  const st=new WeakMap();
+  function opened(p){
+    setTimeout(()=>{
+      if(p.classList.contains('hide'))return;
+      const s0=snap(p),key=p.id+'|'+titleOf(p)+'|'+hash(JSON.stringify(s0));
+      st.set(p,{key,s0:JSON.stringify(s0),clear:false});
+      const all=load(),d=all[key];
+      if(d&&d.day===day()&&Array.isArray(d.v)){
+        const ta=(typeof TPL_TA!=='undefined')&&p.querySelector('#'+TPL_TA);
+        const fs=fieldsOf(p);
+        d.v.forEach(([id,v])=>{const x=fs.find((y,i)=>idOf(y,i)===id);if(!x)return;if(x.type==='checkbox'||x.type==='radio')x.checked=v==='1';else x.value=v;});
+        try{if(ta&&typeof tplS!=='undefined'&&tplS&&!tplS.free){tplS.vals=tplParse(tplS.tpl,ta.value);tplRender();}}catch(e){}
+        fieldsOf(p).forEach(x=>{try{x.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}});
+        try{appToast('쓰던 내용을 불러왔어요');}catch(e){}
+      }
+    },450);
+  }
+  function changed(p){
+    const s=st.get(p);if(!s||s.clear)return;
+    const cur=snap(p);if(JSON.stringify(cur)===s.s0)return;
+    const all=load();Object.keys(all).forEach(k=>{if(all[k].day!==day())delete all[k];});
+    all[s.key]={day:day(),v:cur};save(all);
+  }
+  function closed(p){
+    const s=st.get(p);if(!s)return;
+    if(s.clear){const all=load();delete all[s.key];save(all);}
+    st.delete(p);
+  }
+  function watch(p){
+    if(!p||p.__lgDraft||SKIP.test(p.id||''))return;p.__lgDraft=1;
+    let was=!p.classList.contains('hide');
+    new MutationObserver(()=>{const now=!p.classList.contains('hide');if(now&&!was)opened(p);if(!now&&was)closed(p);was=now;}).observe(p,{attributes:true,attributeFilter:['class']});
+    p.addEventListener('input',()=>changed(p),true);p.addEventListener('change',()=>changed(p),true);
+    /* 태그 캡슐 · 빠른 버튼처럼 칸 값을 바꾸는 누름도 남김 */
+    p.addEventListener('click',e=>{
+      const b=e.target.closest&&e.target.closest('button');if(!b)return;
+      const t=(b.textContent||'').trim();
+      if(b.classList.contains('primary')||b.classList.contains('lifeSave')||/^(저장|취소|삭제|지우기|기록 지우기|닫기)$/.test(t)||/Cancel|Close|lifeClose|Delete/i.test(b.className+' '+(b.id||''))){const s=st.get(p);if(s)s.clear=true;return;}
+      setTimeout(()=>changed(p),60);
+    },true);
+  }
+  const all=()=>{document.querySelectorAll('.lifeModal[id],#routineInputSheet').forEach(watch);};
+  all();document.addEventListener('DOMContentLoaded',all);
 })();
