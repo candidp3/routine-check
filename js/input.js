@@ -1167,8 +1167,9 @@
       if(g){const prev=REPLAY;REPLAY=()=>f.apply(s,a);try{sheet(r.name,[{txt:`${g.start}~${g.end} · ${D(span(g.start,g.end))}`,edit:()=>f.apply(s,a)}],()=>{const L=loadLifeLogs(),k=activeDateKey;L[k]=(L[k]||[]).filter(x=>!(x&&x.routineId===id));saveLifeLogs(L);});}finally{REPLAY=prev;}return true;}}catch(e){console.warn(e);}
     return false;
   };
-  try{lgWrap('handleRoutineRowTap',9001000,f=>keep(function(ev,id){if(rangeRe(f,id,this,arguments))return;return f.apply(this,arguments);}));}catch(e){}
-  try{lgWrap('toggleLifeRoutine',9001000,f=>keep(function(id){if(rangeRe(f,id,this,arguments))return;return f.apply(this,arguments);}));}catch(e){}
+  /* lgWrap로 다시 감으면 위(다시 눌렀을 때 창)에서 바로 바꿔 둔 함수가 빠지므로, 지금 함수를 그대로 감쌈 */
+  try{const f=handleRoutineRowTap;handleRoutineRowTap=keep(function(ev,id){if(rangeRe(f,id,this,arguments))return;return f.apply(this,arguments);});}catch(e){}
+  try{const f=toggleLifeRoutine;toggleLifeRoutine=keep(function(id){if(rangeRe(f,id,this,arguments))return;return f.apply(this,arguments);});}catch(e){}
 })();
 
 /* ===== 1203-17 지금 시간대 캡슐: 시간 기록뿐 아니라 수치 · 단계 · 구간 기록도 이름 아래에 기록 값
