@@ -933,3 +933,43 @@
   document.addEventListener('focusin',()=>setTimeout(sync,0),true);
   window.lgRcSync=sync;
 })();
+
+/* ===== 1203 기록 종류 정리
+   - 누적 기록은 데일리케어에서만 새로 만듦 (일상 · 프리타임 · 퀵로그는 이미 누적인 항목만 그대로)
+   - 시작~끝 → '구간 기록', 일상 · 프리타임에서도 고를 수 있음
+   - 다른 메뉴에 같은 이름이 있으면 저장 전에 알려 줌 (기록이 따로 쌓이니까) ===== */
+(function(){
+  try{const r=RM_S.time.find(x=>x[0]==='range');if(r){r[1]='구간 기록';r[2]='시작과 끝 시각';}}catch(e){}
+  try{const al=rmAllowed;rmAllowed=function(cat,m,s){
+    const cur=RMS&&RMS.cat===cat&&RMS.m===m&&RMS.s===s;
+    if(m==='num'&&s==='add'&&cat!=='dc')return !!cur;
+    if(m==='time'&&s==='range')return true;
+    return al.apply(this,arguments);};}catch(e){}
+  const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+  function where(name,self){
+    const n=norm(name);if(!n)return '';
+    try{for(const r of loadLifeRoutines()){if(r.id!==self&&norm(r.name)===n)return r.block==='free'?'프리타임':'일상 루틴';}}catch(e){}
+    try{for(const d of loadOneOffDefinitions()){if(d.id!==self&&!String(d.id).startsWith('rl_')&&!d.hidden&&norm(d.name)===n)return '퀵로그';}}catch(e){}
+    try{for(const d of loadDailyCareDefinitions()){if(d.id!==self&&d.enabled!==false&&!d.oneOff&&norm(d.name)===n)return '데일리케어';}}catch(e){}
+    return '';
+  }
+  window.lgNameElsewhere=where;
+  function guard(fn,n,nameId,idId,oldName){
+    try{lgWrap(fn,n,function(save){return async function(){
+      const args=arguments,self=this;
+      try{
+        const name=(document.getElementById(nameId)?.value||'').trim(),id=document.getElementById(idId)?.value||'';
+        const before=id?oldName(id):'';
+        if(name&&norm(name)!==norm(before)){
+          const w=where(name,id);
+          const c=name.charCodeAt(name.length-1),j=c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'은':'는'):'은(는)';
+          if(w&&!await appConfirm(`'${name}'${j} ${w}에 이미 있어요.\n같은 이름으로 따로 만들면 기록도 따로 쌓여요. 그래도 저장할까요?`,{ok:'저장'}))return;
+        }
+      }catch(e){}
+      return save.apply(self,args);
+    };});}catch(e){}
+  }
+  guard('saveRoutineFromModal',9000800,'rName','rId',id=>{try{return (loadLifeRoutines().find(r=>r.id===id)||{}).name||'';}catch(e){return '';}});
+  guard('saveOneOffRecordEditor',9000800,'oneOffEditName','oneOffEditId',id=>{try{return (loadOneOffDefinitions().find(d=>d.id===id)||{}).name||'';}catch(e){return '';}});
+  guard('saveDailyCareItemEditor',9000800,'dailyCareEditName','dailyCareEditId',id=>{try{return (dailyCareDef(id)||{}).name||'';}catch(e){return '';}});
+})();

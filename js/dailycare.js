@@ -79,3 +79,49 @@
     showRoutineActionSheet(d.name||'',acts);
   };
 })();
+
+/* ===== 데일리케어 누적 항목: 직접 기록 창 (2026-12-03 시안 ④)
+   수치 기록 창과 같은 창 · 안내 줄에 '오늘 누적 1,200 / 2,000ml' · 입력칸 아래 빠른 버튼(누를 때마다 입력칸에 더함)
+   저장하면 오늘 누적에 더함 (−값도 됨). ··· 에 '직접 기록' ===== */
+(function(){
+  let addId=null;
+  const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
+  const isCum=id=>{try{const d=dcDefOf(id)||{};return d.type==='cumulative'||id==='protein'||id==='water';}catch(e){return false;}};
+  function steps(d){
+    const q=(Array.isArray(d.quickValues)?d.quickValues:[]).map(Number).filter(n=>n>0);
+    let st=[];try{st=lgQuickSteps(Number(d.target)||0,false);}catch(e){st=[1,5,10];}
+    return [...new Set([...q,...st])].sort((a,b)=>a-b).slice(0,4);
+  }
+  window.lgDcAddOpen=function(id){
+    if(!isCum(id))return;
+    const d=normalizeDailyCareDefinition(dcDefOf(id)||dailyCareDef(id)||{id});
+    addId=null;openCustomDailyCareNumericPopup(id);addId=id;
+    const u=d.unit||'',t=lgDcTotal(id,activeDateKey),tg=Number(d.target)||0;
+    const inp=document.getElementById('dailyCareNumericPopupInput'),hint=document.getElementById('dailyCareNumericPopupHint');
+    if(inp){inp.value='';inp.placeholder='';}
+    if(hint)hint.textContent=`오늘 누적 ${fmt(t)}${tg?' / '+fmt(tg):''}${u}`;
+    document.getElementById('dailyCareNumericDeleteBtn')?.classList.add('hide');
+    const m=document.getElementById('dailyCareNumericModal');m?.classList.add('lgDcAdd');
+    m?.querySelector('.lgAddQ')?.remove();
+    const row=document.createElement('div');row.className='lgAddQ';
+    steps(d).forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent='+'+fmt(n);
+      b.onclick=()=>{const cur=Number(String(inp.value||'').replace(',','.'))||0;inp.value=String(Math.round((cur+n)*100)/100);};row.appendChild(b);});
+    const anchor=inp&&(inp.closest('.dailyCarePopupRow,.lifeField')||inp.parentElement);
+    anchor?anchor.insertAdjacentElement('afterend',row):m?.querySelector('.lifeSheet,.dailyCarePopup')?.appendChild(row);
+  };
+  try{lgWrapAny('closeCustomDailyCareNumericPopup',function(f){return function(){addId=null;const m=document.getElementById('dailyCareNumericModal');m?.classList.remove('lgDcAdd');m?.querySelector('.lgAddQ')?.remove();return f.apply(this,arguments);};});}catch(e){}
+  try{lgWrapAny('saveCustomDailyCareNumericPopup',function(f){return function(){
+    if(!addId)return f.apply(this,arguments);
+    const id=addId,raw=String(document.getElementById('dailyCareNumericPopupInput')?.value??'').trim();if(!raw)return;
+    const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||!v)return;
+    adjustDailyCareForDate(activeDateKey,id,v);closeCustomDailyCareNumericPopup();
+    ['renderCustomDailyCare','renderDailyCareDashboard','render','renderLifeGuide'].forEach(n=>{try{if(typeof window[n]==='function')window[n]();}catch(e){}});
+  };});}catch(e){}
+  const mm=dcMoreMenu;
+  dcMoreMenu=function(id){
+    if(!isCum(id))return mm.apply(this,arguments);
+    const o=showRoutineActionSheet;
+    showRoutineActionSheet=function(title,acts){showRoutineActionSheet=o;try{acts.unshift({label:'직접 기록',kind:'primary',run:()=>lgDcAddOpen(id)});}catch(e){}return o.apply(this,arguments);};
+    try{return mm.apply(this,arguments);}finally{showRoutineActionSheet=o;}
+  };
+})();

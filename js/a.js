@@ -8248,7 +8248,7 @@ const SW_DEFS={
       swPickStep({title:'어떻게 기록할까요?',key:'type',items:()=>[
         {id:'cumulative',ic:'drop',name:'더해 가며 기록',desc:'버튼을 눌러 조금씩 더해요',ex:'커피 2잔, 물 1,200ml'},
         {id:'numeric',ic:'scale',name:'숫자 하나 기록',desc:'그날의 값을 한 번 적어요',ex:'체중 52.3kg, 걸음 8,000걸음'},
-        {id:'duration',ic:'bed',name:'시작~끝 시간',desc:'시작과 끝을 눌러 시간을 재요',ex:'낮잠 40분'}],
+        {id:'duration',ic:'bed',name:'구간 기록',desc:'시작과 끝을 눌러 시간을 재요',ex:'낮잠 40분'}],
         check:d=>{if(!d.type)d.type='cumulative';return true;}}),
       {render:d=>{const t=d.type||'cumulative';
         const body=t==='duration'

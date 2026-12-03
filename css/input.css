@@ -226,3 +226,11 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 .tplBox>.tplF{min-width:0}
 .tplBox>.tplF>.rcIn{max-width:100%;min-width:0}
 .tplBox>.tplF>.rcIn .rcChips{overflow-x:auto;scrollbar-width:none}
+/* 1203-12 다시: 캡슐 더 낮게 */
+:is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel) .tplChip,:is(#routineInputWrap,#oneOffLogModal) .rcChip,.tplBox>.tplF>.rcIn .rcChip{height:28px;min-height:28px;padding:0 10px!important;font-size:12.5px!important}
+.tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){min-height:28px}
+:is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel),.tplBox>.tplF>.rcIn .rcChips{gap:6px}
+/* 데일리케어 누적 직접 기록: 빠른 버튼 */
+#dailyCareNumericModal .lgAddQ{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+#dailyCareNumericModal .lgAddQ button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--rc-line2);background:var(--rc-card);color:var(--rc-tx);font:inherit;font-size:13px}
+#dailyCareNumericModal .lgAddQ button:active{background:var(--rc-gl)}
