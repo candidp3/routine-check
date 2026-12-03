@@ -881,7 +881,10 @@
     const ft=firstText();
     let q=(ft===null?String(o.input.value||''):ft).trim().toLowerCase();
     let ids=o.items.map((x,i)=>i); /* items 는 최근 순 */
-    if(q)ids=ids.filter(i=>{const t=String(o.textOf(o.items[i])||'').toLowerCase();return t.includes(q)&&t!==q;});
+    if(q){const rank=i=>{const t=String(o.textOf(o.items[i])||'').toLowerCase().trim();if(t===q||!t.includes(q))return -1;if(t.startsWith(q))return 0;
+        if(t.split(/[\s|·,/]+/).some(w=>w.startsWith(q)))return 1;return 2;};
+      /* 1204: 입력한 글자로 시작하는 기록이 맨 앞 → 낱말이 그 글자로 시작 → 중간에 들어 있음 (같은 단계 안에서는 최근 순) */
+      ids=ids.map(i=>({i,r:rank(i)})).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r||a.i-b.i).map(x=>x.i);}
     const shown=ids.slice(0,5);
     if(!shown.length){o.box.innerHTML='';return;}
     o.box.innerHTML=`<div class="rcHead">${q?'찾기':'이전 기록'}</div><div class="rcChips">`+
@@ -1085,9 +1088,9 @@
   const $=id=>document.getElementById(id);
   let BY=0,REPLAY=null;
   const by=fn=>{BY++;try{return fn();}finally{setTimeout(()=>{BY=Math.max(0,BY-1);},350);}};
-  window.lgReBypass=by;
+  window.lgReBypass=by;window.lgReSheet=(t,i,d,x)=>sheet(t,i,d,x);
   const PEN='<span class="rasSumTx"></span><span class="rasPen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span>';
-  function sheet(title,items,del){
+  function sheet(title,items,del,extras){
     const rp=REPLAY;
     showRoutineActionSheet(title,[{label:'닫기',run:()=>{}}],{summary:''});
     const card=document.querySelector('#routineActionSheet .routineActionCard'),box=$('routineActionButtons');if(!box)return;
@@ -1096,7 +1099,9 @@
     const mk=it=>{const b=document.createElement('button');b.type='button';b.className='rasSum rasSumBtn';b.innerHTML=PEN;b.querySelector('.rasSumTx').textContent=it.txt;b.setAttribute('aria-label','수정 · '+it.txt);
       b.onclick=()=>{closeRoutineActionSheet();try{lgReReveal();}catch(e){}by(()=>{if(rp&&items.length===1)rp();else it.edit();});try{noDel();}catch(e){}setTimeout(noDel,120);setTimeout(noDel,450);};return b;};
     if(items.length>1){const w=document.createElement('div');w.className='rasSums';items.forEach(it=>w.appendChild(mk(it)));box.appendChild(w);}else box.appendChild(mk(items[0]));
-    const r3=document.createElement('div');r3.className='rasL3';const d=document.createElement('button');d.type='button';d.className='rasTxt rasRed';d.textContent='기록 삭제';
+    const r3=document.createElement('div');r3.className='rasL3';
+    (extras||[]).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='rasTxt';b.textContent=x.label;b.onclick=()=>{closeRoutineActionSheet();x.run();};r3.appendChild(b);});
+    const d=document.createElement('button');d.type='button';d.className='rasTxt rasRed';d.textContent='기록 삭제';
     d.onclick=()=>{closeRoutineActionSheet();askDel(async()=>{await del();refresh();});};r3.appendChild(d);box.appendChild(r3);
     const r4=document.createElement('div');r4.className='rasL4';const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();r4.appendChild(c);box.appendChild(r4);
   }
@@ -1223,6 +1228,12 @@
       row.innerHTML=`<div class="edF"><label>단위</label></div><div class="edF"><label>목표 <span class="fieldHint">선택</span></label><input id="qlTarget" type="number" step="any" inputmode="decimal" placeholder="예: 50"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;
       uf.before(row);row.querySelector('.edF').appendChild(ui);ui.placeholder='kg';uf.style.display='none';
     }
+    /* 1204-2 시간(얼마나): 목표 시간 · 그래프 한 줄 */
+    if(uf&&!$('qlTimeRow')){
+      const tr=document.createElement('div');tr.id='qlTimeRow';tr.className='qlNumRow dailyCareFormWide qlOff';
+      tr.innerHTML=`<div class="edF"><label>목표 시간 <span class="fieldHint">분 · 선택</span></label><input id="qlTTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="20"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlTGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;
+      ($('qlNumRow')||uf).after(tr);
+    }
     /* 복제 */
     const act=m.querySelector('.lifeActions'),del=$('oneOffDeleteBtn');
     if(act&&!$('qlDupBtn')){const b=document.createElement('button');b.id='qlDupBtn';b.type='button';b.className='lifeDelete qlDup hide';b.textContent='복제';b.onclick=dup;(del?del.after(b):act.prepend(b));}
@@ -1230,9 +1241,17 @@
   function sync(){
     const m=$('oneOffRecordModal');if(!m)return;build();
     const id=$('oneOffEditId')?.value||'',t=$('oneOffEditType')?.value,row=$('qlNumRow');
+    const x=id?xAll()[id]||{}:{};
     let isNum=t==='numeric';try{if(typeof RMS!=='undefined'&&RMS&&RMS.cat==='ql')isNum=RMS.m==='num'&&RMS.s==='once';}catch(e){}
     if(row)row.classList.toggle('qlOff',!isNum);
-    const x=id?xAll()[id]||{}:{};
+    let isTime=false,isRange=false;try{if(typeof RMS!=='undefined'&&RMS&&RMS.cat==='ql'){isTime=RMS.m==='time'&&RMS.s==='dur';isRange=RMS.m==='time'&&RMS.s==='range';}}catch(e){}
+    const tr=$('qlTimeRow');if(tr)tr.classList.toggle('qlOff',!isTime);
+    const tt=$('qlTTarget');if(tt&&document.activeElement!==tt&&!tt.dataset.touched)tt.value=x.target||'';
+    const tg2=$('qlTGraph');if(tg2&&!tg2.dataset.touched)tg2.checked=x.graph!==false;
+    /* 구간: 목표 시간 옆 그래프 */
+    const slot=document.querySelector('#oneOffRecordModal #lgRgBox .lgRgGph');
+    if(slot&&isRange&&!slot.querySelector('#qlRGraph')){slot.innerHTML=`<div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlRGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;}
+    const rg=$('qlRGraph');if(rg&&!rg.dataset.touched)rg.checked=x.graph!==false;
     const tg=$('qlTarget');if(tg&&document.activeElement!==tg&&!tg.dataset.touched)tg.value=x.target||'';
     const g=$('qlGraph');if(g&&!g.dataset.touched)g.checked=x.graph!==false;
     $('qlDupBtn')?.classList.toggle('hide',!id);
@@ -1253,17 +1272,18 @@
   }
   document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#oneOffRecordModal'))setTimeout(()=>{try{sync();}catch(x){}},0);},true);
   document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#oneOffRecordModal'))setTimeout(()=>{try{sync();}catch(x){}},60);});
-  document.addEventListener('input',e=>{if(e.target&&(e.target.id==='qlTarget'||e.target.id==='qlGraph'))e.target.dataset.touched='1';},true);
-  document.addEventListener('change',e=>{if(e.target&&e.target.id==='qlGraph')e.target.dataset.touched='1';},true);
-  try{lgWrapAny('openOneOffRecordEditor',f=>function(){['qlTarget','qlGraph'].forEach(i=>{const e=$(i);if(e)delete e.dataset.touched;});const r=f.apply(this,arguments);setTimeout(sync,0);setTimeout(sync,120);setTimeout(sync,400);return r;});}catch(e){}
+  document.addEventListener('input',e=>{if(e.target&&/^(qlTarget|qlGraph|qlTTarget|qlTGraph|qlRGraph)$/.test(e.target.id))e.target.dataset.touched='1';},true);
+  document.addEventListener('change',e=>{if(e.target&&/^(qlGraph|qlTGraph|qlRGraph)$/.test(e.target.id))e.target.dataset.touched='1';},true);
+  try{lgWrapAny('openOneOffRecordEditor',f=>function(){['qlTarget','qlGraph','qlTTarget','qlTGraph','qlRGraph'].forEach(i=>{const e=$(i);if(e)delete e.dataset.touched;});const r=f.apply(this,arguments);setTimeout(sync,0);setTimeout(sync,120);setTimeout(sync,400);return r;});}catch(e){}
   try{lgWrapAny('updateOneOffEditorFields',f=>function(){const r=f.apply(this,arguments);try{sync();}catch(e){}return r;});}catch(e){}
   try{const rr=rmRender;rmRender=function(){const r=rr.apply(this,arguments);try{if(!$('oneOffRecordModal')?.classList.contains('hide'))sync();}catch(e){}return r;};}catch(e){}
   try{lgWrapAny('saveOneOffRecordEditor',f=>function(){
     const id=$('oneOffEditId')?.value||'',t=$('oneOffEditType')?.value,name=($('oneOffEditName')?.value||'').trim();
     const tg=Number($('qlTarget')?.value),g=$('qlGraph')?.checked!==false,before=new Set(loadOneOffDefinitions().map(d=>d.id));
+    const tt=Number($('qlTTarget')?.value),tgr=$('qlTGraph')?.checked!==false,rgr=$('qlRGraph')?.checked!==false;
     const r=f.apply(this,arguments);
-    const fin=()=>{try{if(t!=='numeric')return;let did=id;if(!did){const nd=loadOneOffDefinitions().filter(d=>!before.has(d.id)&&d.name===name);did=nd.length?nd[nd.length-1].id:'';}
-      if(did){xSet(did,{target:tg>0?tg:null,graph:g});try{syncOneOffNumericDefs();}catch(e){}try{renderRecordDashboard();}catch(e){}}}catch(e){}};
+    const fin=()=>{try{if(t!=='numeric'&&t!=='time'&&t!=='range')return;let did=id;if(!did){const nd=loadOneOffDefinitions().filter(d=>!before.has(d.id)&&d.name===name);did=nd.length?nd[nd.length-1].id:'';}
+      if(did){xSet(did,t==='time'?{target:tt>0?tt:null,graph:tgr}:t==='range'?{graph:rgr}:{target:tg>0?tg:null,graph:g});try{syncOneOffNumericDefs();}catch(e){}try{renderRecordDashboard();}catch(e){}}}catch(e){}};
     if(r&&typeof r.then==='function')return r.then(x=>{fin();return x;});fin();return r;
   });}catch(e){}
   /* 레코드: 목표 · 그래프 반영 */
@@ -1288,4 +1308,56 @@
   window.lgReReveal=function(){root.classList.add('lgReOpen');clearTimeout(t);
     [0,40,100,160].forEach(ms=>setTimeout(()=>{try{lgReNoDel();}catch(e){}},ms));
     t=setTimeout(()=>{try{lgReNoDel();}catch(e){}root.classList.remove('lgReOpen');},200);};
+})();
+
+/* ===== 1204-1 퀵로그 항목 추가: '다음' 아래에 '이름만으로 바로 추가' (일상 루틴 · 프리타임처럼, 체크 기록으로) ===== */
+(function(){
+  window.swQuick=function(){
+    if(!sw)return;const v=(document.getElementById('swName')?.value||'').trim();if(!v){document.getElementById('swName')?.focus();return;}
+    const def=SW_DEFS[sw.kind],d={...sw.d,name:v,type:'check'};if(!d.ic||!d.preset)d.ic=swIco(v,'pencil');
+    swClose();Promise.resolve(def.save(d)).catch(e=>console.warn(e));
+  };
+  try{const st=SW_DEFS.ql.steps;SW_DEFS.ql.steps=function(d){const a=st.apply(this,arguments);try{const s0=a[0],r=s0.render;s0.render=function(){const o=r.apply(this,arguments);
+    o.f=o.f.replace('<div class="obNote"><button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>','<div class="obNote"><button type="button" class="obLink" onclick="swQuick()">이름만으로 바로 추가</button> · <button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>');return o;};}catch(e){}return a;};}catch(e){}
+})();
+
+/* ===== 1204-6 · 7 · 8 퀵로그: 프리타임과 같게
+   - 메모(식사 기록으로 관리하는 메모 포함) 기록하면 상자 체크
+   - 다시 누를 때: 체크 = 바로 체크 풀림(창 없음) / 메모 = [기록 상자] · 추가 · 기록 삭제 · 닫기 / 시간 = [기록 상자] · 타이머 이어서 · 기록 삭제 · 닫기 ===== */
+(function(){
+  const k0=()=>lifeLogKey();
+  const snackIdx=(k,d)=>{const sb=(typeof snackBtn==='function'?snackBtn().name:'간식');return (loadSnackRecords()[k]||[]).map((r,i)=>({r,i})).filter(o=>o.r&&((o.r.label||sb)===d.name));};
+  /* 상자 체크 */
+  try{const qc=qlTodayCount;qlTodayCount=function(btn,k){const c=qc.apply(this,arguments);try{if(c&&c.n>0)return c;
+    const m=/openOneOffQuick\('([^']+)'\)/.exec(btn.getAttribute('onclick')||'');const d=m&&loadOneOffDefinitions().find(x=>x.id===m[1]);
+    if(d&&d.type==='meal'&&d.asMeal!==false){const n=snackIdx(k,d).length;if(n)return {n};}}catch(e){}return c;};}catch(e){}
+  const refresh=()=>{['renderOneOffQuick','renderOneOffTodayLogs','renderLifeGuide','renderCustomDailyCare'].forEach(n=>{try{window[n]();}catch(e){}});try{oneOffLogsRefresh();}catch(e){}};
+  const f=openOneOffQuick;
+  openOneOffQuick=function(id){
+    try{
+      const d=loadOneOffDefinitions().find(x=>x.id===id);if(!d)return f.apply(this,arguments);
+      const k=k0(),nm=String(d.name||'').replace(/⟪[a-z0-9_]+⟫\s*/g,'').trim();
+      /* 체크: 다시 누르면 바로 풀림 */
+      if(d.type==='check'){const ex=oneOffLogsOn(k,id);if(ex.length){const all=loadOneOffLogs();all[k]=(all[k]||[]).filter(x=>x&&x.defId!==id);if(!all[k].length)delete all[k];saveOneOffLogs(all);refresh();return;}}
+      /* 메모 */
+      if(d.type==='meal'){
+        if(d.asMeal!==false){const ent=snackIdx(k,d);if(ent.length){
+          lgReSheet(nm,ent.map(o=>({txt:(ent.length===1?'오늘 ':'')+(String(o.r.text||'').trim()||nm),edit:()=>openSnackRecord(k,o.i)})),async()=>{
+            for(const o of ent.slice().sort((a,b)=>b.i-a.i)){try{routineInputContext={mode:'snack',dateKey:k,index:o.i};await deleteSnackRecordFromSheet();}catch(e){}}refresh();},
+            [{label:'추가',run:()=>f.call(this,id)}]);return;}}
+        else{const ex=oneOffLogsOn(k,id);if(ex.length){
+          lgReSheet(nm,ex.map(o=>({txt:(ex.length===1?'오늘 ':'')+((()=>{try{return oneOffLogText(o.x,d);}catch(e){return String(o.x.memo||'');}})()||nm),edit:()=>openOneOffLog(id,o.i,k)})),()=>{const all=loadOneOffLogs();all[k]=(all[k]||[]).filter(x=>x&&x.defId!==id);if(!all[k].length)delete all[k];saveOneOffLogs(all);refresh();},
+            [{label:'추가',run:()=>openOneOffLog(id,null,k)}]);return;}}
+      }
+      /* 시간(얼마나) */
+      if(typeof qkOf==='function'&&qkOf(id)==='time'){
+        const t=qtGet(),v=Number(dailyCareNumericValue(k,id))||0;
+        if(v>0&&!(t&&t.id===id)){
+          lgReSheet(nm,[{txt:`오늘 ${formatDurationMin(v)}`,edit:()=>openCustomDailyCareNumericPopup(id)}],()=>dcClearNumeric(id),
+            t?[]:[{label:'타이머 이어서',run:()=>{qtSet({id,start:Date.now()});refresh();try{appToast(`${nm} 타이머를 시작했어요`);}catch(e){}}}]);return;}
+      }
+    }catch(e){console.warn(e);}
+    return f.apply(this,arguments);
+  };
+  try{renderOneOffQuick();}catch(e){}
 })();

@@ -193,3 +193,105 @@
     return `${tabs}<div class="rr-metric-chips">${list.map(d=>`<button class="rr-metric-chip ${rrMetric===d.id?'on':''}" onclick="rrSetMetric('${d.id}')">${escapeLife(d.name)}</button>`).join('')}</div>`;
   };
 })();
+
+/* ===== 1204-3 레코드 첫 그래프: 4가지 (주 · 월 · 년 모두)
+   달라진 수치(꺾은선: 몸무게 · 체지방률) / 쌓아온 수치(세로 막대: 물 · 단백질)
+   함께한 시간(세로 막대: 독서 · 운동 · 공부) / 시간의 흐름(가로 구간 막대: 수면 · 단식 · 근무)
+   년의 '건강 기록(BODY)' 카드는 첫 그래프로 들어와서 뺌 ===== */
+(function(){
+  const TABS=[['chg','달라진 수치'],['acc','쌓아온 수치'],['dur','함께한 시간'],['flow','시간의 흐름']];
+  let TAB=null;const SEL={};
+  const E=s=>escapeLife(String(s==null?'':s));
+  const km=()=>{try{return qkAll();}catch(e){return {};}};
+  const xq=()=>{try{return (window.lgQlExtra&&lgQlExtra())||{};}catch(e){return {};}};
+  const iso=d=>rrIso(d);
+  function kindOf(d){
+    const id=String(d.id||'');
+    if(id.startsWith('v:rt:')){if(d.type==='cumulative')return 'acc';const r=loadLifeRoutines().find(x=>'v:rt:'+x.id===id);return r&&r.range?'flow':'dur';}
+    if(id.startsWith('v:ql:')){const k=km()[d._dc];return k==='count'?'acc':k==='range'?'flow':'dur';}
+    if(d.type==='cumulative')return 'acc';
+    if(d.type==='duration')return (d.id==='sleep'||d.durationTrackStart||d.durationTrackEnd)?'flow':'dur';
+    return null;
+  }
+  function lists(){
+    const out={chg:[],acc:[],dur:[],flow:[]},x=xq();
+    try{out.chg=rrNumericDefs();}catch(e){}
+    try{rrTrackableMetricDefs().forEach(d=>{const k=kindOf(d);if(!k)return;if(d._dc&&x[d._dc]&&x[d._dc].graph===false)return;out[k].push(d);});}catch(e){}
+    return out;
+  }
+  window.rrG4Tab=t=>{TAB=t;renderRecordDashboard();};
+  window.rrG4Pick=id=>{if(TAB)SEL[TAB]=id;renderRecordDashboard();};
+  const hm=n=>{n=((Math.round(n)%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
+  const cm=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));return m?(Number(m[1])*60+Number(m[2]))%1440:null;};
+  function ivOf(d,k){
+    try{
+      if(d.id==='sleep'){const r=calendarDaySleepRecord(k);if(Number.isFinite(r.bed)&&Number.isFinite(r.dur)&&r.dur>0){const s=((r.bed%1440)+1440)%1440;return [s,(s+r.dur)%1440,r.dur];}return null;}
+      if(d._rt){const l=(loadLifeLogs()[k]||[]).find(x=>x&&x.routineId===d._rt);const m=/^(\d\d:\d\d)~(\d\d:\d\d)/.exec(l&&l.memo||'');if(m){const s=cm(m[1]),e=cm(m[2]);return [s,e,((e-s)%1440+1440)%1440];}return null;}
+      if(d._dc){const r=(qrAll()[d._dc]||{})[k];if(r&&r.start&&r.end){const s=cm(r.start),e=cm(r.end);return [s,e,((e-s)%1440+1440)%1440];}return null;}
+      const p=dailyCareStoredPoint(d,k),raw=p.raw&&typeof p.raw==='object'?p.raw:{};const s=cm(raw.start),e=cm(raw.end);
+      if(s!==null&&e!==null)return [s,e,((e-s)%1440+1440)%1440];
+    }catch(e){}
+    return null;
+  }
+  function flowRows(d,days,labels){
+    const ivs=days.map(x=>ivOf(d,iso(x)));
+    const all=ivs.filter(Boolean).map(v=>[v[0],v[1]]);
+    const gs=cm(d.durationStartGoal),ge=cm(d.durationEndGoal);if(gs!==null&&ge!==null)all.push([gs,ge]);
+    const w=(window.lgAutoTimeline&&lgAutoTimeline(all))||{start:'18:00',end:'12:00'};
+    const ws=cm(w.start);let span=((cm(w.end)-ws)%1440+1440)%1440||1440;
+    const rows=ivs.map((v,i)=>{
+      const lab=labels[i];
+      if(!v)return `<button type="button" class="rr-sleep-row" data-tip="${E(lab)} · 기록 없음" onclick="rrSelectDurationRow(this)"><span>${E(lab)}</span><div class="rr-timeline"></div><small class="rr-range"></small></button>`;
+      let s=((v[0]-ws)%1440+1440)%1440;const L=Math.max(0,Math.min(100,s/span*100)),W=Math.max(2,Math.min(100-L,v[2]/span*100));
+      return `<button type="button" class="rr-sleep-row" data-tip="${E(lab)} · ${E(rrFmtMin(v[2]))}" onclick="rrSelectDurationRow(this)"><span>${E(lab)}</span><div class="rr-timeline"><i style="left:${L}%;width:${W}%"></i></div><small class="rr-range">${hm(v[0])} – ${hm(v[1])}</small></button>`;
+    }).join('');
+    const mid=hm(ws+span/2);
+    return {html:`<div class="rrFlow${days.length>7?' rrFlowM':''}">${rows}<div class="rrFlowAx"><span>${w.start}</span><span>${mid}</span><span>${w.end}</span></div></div>`,mins:ivs.map(v=>v?v[2]:null)};
+  }
+  function card(period){
+    const L=lists();const has=t=>L[t].length>0;
+    if(!TAB||!has(TAB)){TAB=['acc','chg','dur','flow'].find(has)||null;}
+    if(!TAB)return '';
+    const defs=L[TAB];let def=defs.find(x=>x.id===SEL[TAB])||defs[0];SEL[TAB]=def.id;
+    const tabs=`<div class="rrGTabs rrG4" role="tablist">${TABS.filter(([k])=>has(k)).map(([k,l])=>`<button type="button" role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" onclick="rrG4Tab('${k}')">${l}</button>`).join('')}</div>`;
+    const chips=`<div class="rr-metric-chips">${defs.map(x=>`<button class="rr-metric-chip ${x.id===def.id?'on':''}" onclick="rrG4Pick('${E(x.id)}')">${E(x.name)}</button>`).join('')}</div>`;
+    let days,labels,head;
+    if(period==='week'){days=rrWeekDays(rrCursor);labels=days.map(d=>RR_WD[d.getDay()]);head='요일별 추이';}
+    else if(period==='month'){const y=rrCursor.getFullYear(),m=rrCursor.getMonth(),n=new Date(y,m+1,0).getDate();days=Array.from({length:n},(_,i)=>new Date(y,m,i+1));labels=days.map((_,i)=>String(i+1));head='일별 추이';}
+    else{const y=rrCursor.getFullYear(),t=rrTodayDate(),end=y===t.getFullYear()?t:new Date(y,11,31);days=rrDaysBetween(new Date(y,0,1),end);labels=Array.from({length:12},(_,i)=>String(i+1));head='월별 추이';}
+    const year=period==='year',months=year?Array.from({length:12},(_,m)=>days.filter(d=>d.getMonth()===m)):null;
+    const barLabs=period==='month'?labels.map((x,i)=>i===0||(i+1)%5===0?x:''):labels;
+    const fmt=v=>rrFmtMetricDef(def,v);
+    let body='',note='',avgTxt='';
+    if(TAB==='chg'){
+      const vals=year?months.map(ds=>rrLatestNumericInDays(def,ds)):days.map(d=>{const p=dailyCareStoredPoint(def,iso(d));return p.recorded&&Number.isFinite(Number(p.value))?Number(p.value):null;});
+      const tips=vals.map((v,i)=>`${year?labels[i]+'월':period==='week'?labels[i]:(rrCursor.getMonth()+1)+'/'+labels[i]} · ${v===null?'기록 없음':fmt(v)}`);
+      body=rrLine(vals,tips,barLabs);note='점을 눌러 수치를 확인하세요.';
+      const real=vals.filter(Number.isFinite);avgTxt=real.length?`최근 ${fmt(real[real.length-1])}`:'';
+    }else if(TAB==='flow'&&!year){
+      const r=flowRows(def,days,period==='week'?labels:days.map((d,i)=>`${i+1}`));body=r.html;note='막대를 눌러 시간을 확인하세요.';
+      const real=r.mins.filter(Number.isFinite);avgTxt=real.length?`평균 ${rrFmtMin(rrAvg(real))}`:'';
+    }else{
+      let vals;
+      if(TAB==='flow')vals=months.map(ds=>{const a=ds.map(d=>ivOf(def,iso(d))).filter(Boolean).map(v=>v[2]);return a.length?Math.round(rrAvg(a)):null;});
+      else if(year)vals=months.map(ds=>{const a=ds.map(d=>rrMetricValueForDate(def,iso(d))).filter(Number.isFinite);return a.length?Math.round(rrAvg(a)*10)/10:null;});
+      else vals=days.map(d=>rrMetricValueForDate(def,iso(d)));
+      let goal=rrMetricGoalDef(def);try{if(def._dc){const t=Number((xq()[def._dc]||{}).target);if(t>0)goal=t;}}catch(e){}
+      const max=Math.max(goal?goal*1.25:0,...vals.filter(Number.isFinite).map(Number),1);
+      const tips=vals.map((v,i)=>`${year?labels[i]+'월':period==='week'?labels[i]:(rrCursor.getMonth()+1)+'/'+labels[i]} · ${TAB==='flow'?(v===null?'기록 없음':rrFmtMin(v)):fmt(v)}`);
+      body=rrBars(vals,goal,max,tips,barLabs);note=TAB==='flow'?'월 평균 시간이에요. 막대를 눌러 확인하세요.':'막대를 눌러 수치를 확인하세요.';
+      avgTxt=`평균 ${TAB==='flow'?rrFmtMin(rrAvg(vals)):fmt(rrAvg(vals))}${goal?` · 목표 ${TAB==='flow'?rrFmtMin(goal):fmt(goal)}`:''}`;
+    }
+    return `<div class="rr-card rrG4Card"><h2>${head} <span class="rr-card-note rr-duration-note">${E(def.name)}${avgTxt?' '+E(avgTxt):''}</span></h2>${tabs}${chips}${body}<div class="rr-card-note">${note}</div></div>`;
+  }
+  function swap(period){
+    try{const out=document.getElementById('rrOut');if(!out)return;const first=out.querySelector(':scope>.rr-card');
+      if(period==='year')out.querySelectorAll(':scope>.rr-numeric-card').forEach(x=>x.remove());
+      const h=card(period);if(!h)return;
+      if(first&&!first.querySelector('.rr-empty'))first.outerHTML=h;else if(!first)out.insertAdjacentHTML('afterbegin',h);
+    }catch(e){console.warn(e);}
+  }
+  [['rrRenderWeek','week'],['rrRenderMonth','month'],['rrRenderYear','year']].forEach(([fn,p])=>{
+    const o=window[fn];if(typeof o!=='function')return;window[fn]=function(){const r=o.apply(this,arguments);swap(p);return r;};
+  });
+})();

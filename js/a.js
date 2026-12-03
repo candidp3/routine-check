@@ -11356,8 +11356,8 @@ function qkAdd(id,delta){
     const acts=[];
     if(t&&t.id!==id){const od=loadOneOffDefinitions().find(x=>x.id===t.id);acts.push({label:`${od?od.name:'다른 기록'} 재는 중 · 그대로 두기`,run:()=>{}});}
     else acts.push({label:'타이머 시작',kind:'primary',run:()=>{qtSet({id,start:Date.now()});renderOneOffQuick();try{appToast(`${d.name} 타이머를 시작했어요`);}catch(e){}}});
-    acts.push({label:'몇 분 했는지 적기',run:()=>openCustomDailyCareNumericPopup(id)});
-    showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}분`,acts);
+    acts.push({label:'시간 직접 입력',run:()=>openCustomDailyCareNumericPopup(id)});
+    showRoutineActionSheet(nm,acts); /* 1204-5 프리타임과 같게 */
   };
   /* 재는 중이면 버튼에 표시 */
   const rq=renderOneOffQuick;renderOneOffQuick=function(){

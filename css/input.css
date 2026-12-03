@@ -289,3 +289,20 @@ html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeShee
 #lgRgBox input{font-weight:400}
 #lgRgBox .lgRgGoal span{font-weight:400}
 #oneOffRecordModal #qlNumRow.qlOff{display:none!important}
+#oneOffRecordModal .qlNumRow{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto!important;gap:8px!important;align-items:end!important}
+#oneOffRecordModal #qlTimeRow{grid-template-columns:minmax(0,1fr) auto!important}
+#oneOffRecordModal .qlNumRow.qlOff{display:none!important}
+#oneOffRecordModal .qlNumRow .edF{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left}
+#oneOffRecordModal .qlNumRow .edF>label:first-child{display:block!important;white-space:nowrap;font-size:13px;font-weight:600;color:var(--rc-tx2);margin:0}
+#oneOffRecordModal .qlNumRow .edF>label:first-child .fieldHint{display:inline!important;margin-left:4px;font-size:11.5px;font-weight:400}
+#oneOffRecordModal .qlNumRow input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0}
+#oneOffRecordModal .edGBox{display:flex!important;flex-direction:row!important;align-items:center;gap:5px;height:46px;background:transparent!important;padding:0!important;margin:0!important;cursor:pointer}
+#oneOffRecordModal .edGBox input{width:20px!important;height:20px!important;accent-color:var(--rc-g);margin:0}
+#oneOffRecordModal .edGT{font-size:12.5px;color:var(--rc-tx2);white-space:nowrap}
+/* 1204-3 레코드 첫 그래프 4가지 */
+.rrG4{width:auto!important;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.rrG4 button{flex:none;padding:0 12px!important;white-space:nowrap}
+.rrFlowAx{display:flex;justify-content:space-between;font-size:11px;color:var(--rc-mu);margin:6px 0 0 28px;padding-right:96px}
+.rrFlowM .rr-sleep-row{min-height:0!important;height:17px!important;padding:0!important;font-size:11px}
+.rrFlowM .rr-sleep-row .rr-timeline{height:8px!important}
+.rrFlowM .rr-sleep-row small{font-size:10px}

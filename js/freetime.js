@@ -131,7 +131,7 @@
     const r=rt.apply(this,arguments);
     try{const root=document.getElementById('oneOffTodayLogs');if(root){
       const it=quickLogItems(lifeLogKey(),false);root.classList.add('ftPeek');
-      root.innerHTML=it.map(x=>{const raw=String(x.n||''),ic=(raw.match(/⟪[a-z0-9_]+⟫/)||[])[0]||'',nm=raw.replace(TOK,'').trim(),v=clean(x.t);
+      root.innerHTML=it.map(x=>{const raw=String(x.n||''),ic=(raw.match(/⟪[a-z0-9_]+⟫/)||[])[0]||'',nm=raw.replace(TOK,'').trim(),v0=clean(x.t),v=/^했어요$/.test(v0)?'':v0; /* 1204-4 체크는 이름만 (프리타임과 같게) */
         return `<button type="button" class="ftPk" onclick="${E(x.c||'')}">${ic?`<span class="lbPkIco pkIco">${E(ic)}</span>`:''}<span class="pkNm">${E(nm)}</span>${v?`<small class="pkTm">${E(v)}</small>`:''}</button>`;}).join('');
     }}catch(e){console.warn(e);}
     return r;
