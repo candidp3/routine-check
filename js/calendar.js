@@ -234,7 +234,7 @@ lgWrap('renderCalendarDetail',610709,function(det){return function(){
       const eds=[...root.querySelectorAll('[onclick*="calGoEdit("]')];
       eds.forEach(b=>{
         if(b.classList.contains('calEdIc'))return;
-        b.classList.add('calEdIc');b.setAttribute('aria-label','고치기');b.innerHTML=appIconSvg('pencil');
+        b.classList.add('calEdIc');b.setAttribute('aria-label','수정');b.innerHTML=appIconSvg('pencil');
         const row=b.parentElement;
         if(row&&!row.dataset.edRow){row.dataset.edRow='1';row.classList.add('calEdRow');row.addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;b.click();});}
       });

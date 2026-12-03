@@ -5,7 +5,7 @@
    번호 = 예전 덧붙인 순서. 새 단계는 맨 뒤 번호(예: 100)로 영역 파일에 추가. 단계 하나가 오류 나도 나머지는 실행. ===== */
 const LG_STEPS={};
 function lgStep(fn,n,step){const L=(LG_STEPS[fn]=LG_STEPS[fn]||[]);L.push({n,step});L.sort((a,b)=>a.n-b.n);}
-function lgRun(fn,self,args,r){const L=LG_STEPS[fn];if(!L)return;for(const s of L.slice()){try{s.step.apply(self,[r,...args]);}catch(e){console.warn('단계 오류',fn,s.n,e);}}}
+function lgRun(fn,self,args,r){const L=LG_STEPS[fn];if(!L)return;for(const s of L.slice()){try{s.step.apply(self,[r,...args]);}catch(e){/* 불러오는 도중(뒤 파일이 아직 없을 때) 그린 화면은 예전에도 이 단계가 없었음 → 조용히 넘어감 */if(!(document.readyState==='loading'&&e instanceof ReferenceError))console.warn('단계 오류',fn,s.n,e);}}}
 /* 감싸기 정리: lgBase('함수이름', 기본함수) · lgWrap('함수이름', 번호, function(앞함수){ return 새함수; })
    번호 순서대로 다시 감싸서 window[함수이름] 에 둠 (등록될 때마다 다시 만듦). 예전 '앞 것을 붙잡아 감싸기'와 같은 동작. */
 const LG_WRAPS={};

@@ -14,7 +14,7 @@ lgBase('renderLifeGuide',function(){
   const renderRow=(r,dragGroup)=>{
     const lead=`<button class="lifeCheck ${lifeDone(r.id)?'done':''}" onclick="event.stopPropagation();handleRoutineRowTap(null,'${r.id}')">${lifeDone(r.id)?'✓':''}</button>`;
     const drag=`<button type="button" class="todayDragHandle" aria-label="${escapeLife(r.name)} 순서 변경" title="누른 채 드래그" onpointerdown="startTodayRoutineDrag(event)" onpointermove="moveTodayRoutineDrag(event)" onpointerup="endTodayRoutineDrag(event)" onpointercancel="endTodayRoutineDrag(event)" onclick="event.preventDefault();event.stopPropagation()">☰</button>`;
-    const edit=`<button class="lifeMiniBtn uiActionSm routineEditDots" aria-label="${escapeLife(r.name)} 편집" onclick="event.stopPropagation();openRoutineModal('${r.id}')">···</button>`;
+    const edit=`<button class="lifeMiniBtn uiActionSm routineEditDots" aria-label="${escapeLife(r.name)} 메뉴" onclick="event.stopPropagation();(window.lgRoutineMenu||openRoutineModal)('${r.id}')">···</button>`;
     return `<div class="lifeRoutine${timerElapsedForRoutine(r.id)?' timing':''}" data-routine-id="${escapeLife(r.id)}" data-block="${escapeLife(r.block)}" data-drag-group="${escapeLife(dragGroup)}" onclick="handleRoutineRowTap(event,'${r.id}')">${lead}<div class="lifeRoutineMain"><div class="lifeRoutineName">${escapeLife(r.icon||'')} ${escapeLife(r.name)}</div>${lifeMetaHTML(r)}</div>${drag}${edit}</div>`;
   };
   let html='';

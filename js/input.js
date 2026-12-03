@@ -182,7 +182,7 @@
       wrap.innerHTML=`<div class="cmNow"><span>누적</span><b id="cmTot"></b><em id="cmGoal"></em></div>
         <div class="cmQuick">${q.map(n=>`<button type="button" data-n="${n}">${sg(n)}</button>`).join('')}</div>
         <div class="cmAdd"><input id="cmAddIn" class="routineInputField" type="number" inputmode="decimal" step="any" placeholder="직접 더하기"><span>${E(u)}</span><button type="button" id="cmAddBtn">더하기</button></div>
-        <div class="cmFix"><button type="button" id="cmFixBtn">합계 고치기</button><div class="routineInputUnitRow hide" id="cmFixRow"><input id="routineInputValue" class="routineInputField" type="number" inputmode="decimal" min="0" step="any" aria-label="합계"><span class="routineInputUnit">${E(u)}</span></div></div>`;
+        <div class="cmFix"><button type="button" id="cmFixBtn">합계 수정</button><div class="routineInputUnitRow hide" id="cmFixRow"><input id="routineInputValue" class="routineInputField" type="number" inputmode="decimal" min="0" step="any" aria-label="합계"><span class="routineInputUnit">${E(u)}</span></div></div>`;
       const inp=$('routineInputValue');
       const show=()=>{$('cmTot').textContent=fmt(tot);$('cmGoal').textContent=t?` / ${fmt(t)}${u}`:u;inp.value=tot?String(Math.round(tot*100)/100):'';};
       const add=n=>{tot=Math.max(0,Math.round((tot+n)*100)/100);show();};
@@ -304,7 +304,7 @@
     const link=document.createElement('div');link.className='cmFix ltDeco';
     const hasDel=[...sheet.querySelectorAll('.lifeActions button')].some(b=>/삭제|지우기/.test(b.textContent)&&!b.classList.contains('hide')&&b.offsetParent!==null);
     if(f.kind==='numeric'&&del&&!hasDel){link.innerHTML='<button type="button">기록 지우기</button>';link.firstChild.onclick=()=>{m.querySelector('.dailyCarePopupCancel,.lifeClose')?.click();del.run();};}
-    else if(f.kind==='mood'&&SH){link.innerHTML='<button type="button">기록 고치기 ›</button>';const s=SH;link.firstChild.onclick=()=>{m.querySelector('.dailyCarePopupCancel,.lifeClose')?.click();sr(s.title,s.actions,s.opts);};}
+    else if(f.kind==='mood'&&SH){link.innerHTML='<button type="button">기록 수정 ›</button>';const s=SH;link.firstChild.onclick=()=>{m.querySelector('.dailyCarePopupCancel,.lifeClose')?.click();sr(s.title,s.actions,s.opts);};}
     if(link.firstChild){if(act)act.before(link);else sheet.appendChild(link);}
     const mo=new MutationObserver(()=>{if(m.classList.contains('hide')){sheet.querySelectorAll('.ltDeco').forEach(x=>x.remove());mo.disconnect();}});mo.observe(m,{attributes:true,attributeFilter:['class']});
   }
@@ -595,7 +595,7 @@
     /* 일상루틴 메모 기록은 한 항목에 하루 하나: 추가 없음 (태그 기록과 같게). 프리타임은 추가 있음 (1202-14) */
     if(rt&&rt.type==='free'&&rt.block!=='free')[...adds].forEach(b=>{if(/추가/.test(b.textContent)){adds.splice(adds.indexOf(b),1);b.remove();}});
     adds.forEach(b=>{b.className='rasTxt';b.textContent=b.textContent.replace(/\s*›$/,'').replace(/^기록 추가$|^새 기록 추가$/,'추가').trim();r3.appendChild(b);});
-    dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
+    dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='기록 삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
     if(r3.children.length)box.appendChild(r3);
     const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();
     const r4=document.createElement('div');r4.className='rasL4';r4.appendChild(c);box.appendChild(r4);

@@ -59,7 +59,7 @@
     const others=lb?[...lb.querySelectorAll('button')]:[];if(lb)lb.remove();
     if(main){main.className='rasSum rasSumBtn';main.textContent='항목 편집';}
     const r3=document.createElement('div');r3.className='rasL3';
-    others.forEach(b=>{const del=b.classList.contains('rasDanger')||/삭제/.test(b.textContent);b.className='rasTxt'+(del?' rasRed':'');r3.appendChild(b);});
+    others.forEach(b=>{const del=b.classList.contains('rasDanger')||/삭제/.test(b.textContent);b.className='rasTxt'+(del?' rasRed':'');if(del)b.textContent='항목 삭제';r3.appendChild(b);});
     if(r3.children.length)box.appendChild(r3);
     const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();
     const r4=document.createElement('div');r4.className='rasL4';r4.appendChild(c);box.appendChild(r4);
@@ -67,6 +67,20 @@
   }
   const fm=ftItemMenu;
   ftItemMenu=function(id){const r=fm.apply(this,arguments);try{menuTidy();}catch(e){console.warn(e);}return r;};
+  /* 퀵로그 ··· 창도 같게 (1203-5) */
+  const qm=qlItemMenu;
+  qlItemMenu=function(id){const r=qm.apply(this,arguments);try{menuTidy();}catch(e){console.warn(e);}return r;};
+  /* 1203-4 일상 루틴 ··· : 바로 편집 창 대신 같은 창 먼저 [항목 편집] / 숨기기 · 항목 삭제 / 닫기
+     숨기기 = 설정 › 루틴 관리의 '숨김'(쉬는 루틴)으로 */
+  window.lgRoutineMenu=function(id){
+    const r=loadLifeRoutines().find(x=>x.id===id);if(!r)return openRoutineModal(id);
+    showRoutineActionSheet(r.name,[
+      {label:'항목 편집',kind:'primary',run:()=>openRoutineModal(id)},
+      {label:'숨기기',run:()=>{setRoutineEnabledFromManager(id,false);appToast(`${r.name}을(를) 숨겼어요 · 설정 › 루틴 관리 › 숨김에서 다시 보이기`);}},
+      {label:'항목 삭제',kind:'danger',run:()=>deleteRoutineFromManager(id)}
+    ]);
+    try{menuTidy();}catch(e){console.warn(e);}
+  };
 })();
 
 /* ===== 1202-12 최근 7일 (E안): 날짜마다 흰 카드 · 한 기록 한 줄 [색 점 | 이름 | 내용 | 장소 · 시간]
@@ -79,7 +93,8 @@
       const r=rs.find(x=>x.id===l.routineId);if(!r)return;
       let col='';try{col=ftDotHex(ftColorById(r.id))||'';}catch(e){}
       const tap=r.type==='check'?'':`tdsEditFree('${k}','${r.id}')`;
-      const v=r.type==='check'?'했어요':ftVal(r,l),ents=freeLogEntries(l),t=tplGet(r.id);
+      /* 숫자 · 단계(연결 기록)는 값만 (메모 칸에 값이 들어 있음) — '했어요' 없이 (1203-7) */
+      const v=r.lt?'':(r.type==='check'?'했어요':ftVal(r,l)),ents=freeLogEntries(l),t=tplGet(r.id);
       const isRead=r.id==='free_read'||r.name==='독서',books=isRead&&Array.isArray(rd[k])?rd[k].filter(x=>x&&Number(x.minutes)>0):[];
       if(books.length){let sum=0;books.forEach(b=>{sum+=Number(b.minutes)||0;out.push({col,n:r.name,L:[formatDurationMin(Number(b.minutes)||0),readingTitleOf(b.bookId)].filter(Boolean).join(' · '),R:'',tap});});
         const rest=(Number(l.duration)||0)-sum;if(r.type==='time'&&rest>0)out.push({col,n:r.name,L:formatDurationMin(rest),R:'',tap});}
@@ -135,4 +150,16 @@
     }catch(e){console.warn(e);}
     return r;
   };
+})();
+
+/* ===== 1203-8 수치(연결 기록) 지우면 바로: 상자 체크 해제 · 캡슐 · 최근 7일에서 빠짐 ===== */
+(function(){
+  const del=deleteCustomDailyCareNumericRecord;
+  const run=async function(){
+    const id=dailyCareNumericPopupId,k=activeDateKey;const r=await del.apply(this,arguments);
+    try{if(id&&String(id).startsWith('rl_')){ltSync([k]);renderLifeGuide();try{renderOneOffTodayLogs();}catch(e){}}}catch(e){console.warn(e);}
+    return r;
+  };
+  deleteCustomDailyCareNumericRecord=run;
+  const b=document.getElementById('dailyCareNumericDeleteBtn');if(b)b.onclick=run;
 })();

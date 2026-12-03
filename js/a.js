@@ -3393,7 +3393,7 @@ function openSnackRecord(dateKey=lifeLogKey(),index=null){
   const rows=loadSnackRecords()[dateKey]||[],old=index===null?null:rows[index];
   openRoutineInputSheet({
     mode:'snack',
-    title:index===null?snackBtn().name:snackBtn().name+' 수정',
+    title:index===null?snackBtn().name:snackBtn().name+' 기록 수정',
     hint:index===null?'먹은 간식을 간단히 적어주세요.':'내용과 시간을 수정할 수 있어요.',
     dateKey,index,
     value:old?.text||'',label:old?(old.label||''):(snackBtn().name!=='간식'?snackBtn().name:''),
@@ -3410,7 +3410,7 @@ function saveTodayNote(){
 }
 async function resetDayRecords(){
   const k=lifeLogKey();
-  if(!await appConfirm(`${k}\n\n이 날짜에 기록한 루틴, FREE TIME, DAILY CARE, 오늘 한 줄을 모두 초기화할까요?\n루틴 설정과 다른 날짜 기록은 그대로 유지됩니다.`))return;
+  if(!await appConfirm(`${k}\n\n이 날짜에 기록한 루틴, 프리타임, 데일리케어, 오늘 한 줄을 모두 초기화할까요?\n루틴 설정과 다른 날짜 기록은 그대로 유지됩니다.`))return;
 
   const allLogs=loadLifeLogs();
   delete allLogs[k];
@@ -6856,9 +6856,9 @@ renderInactiveRoutineManager=function(){
   if(n1)n1.textContent=`${cnt('daily')}개 사용 중`;if(n2)n2.textContent=`${cnt('free')}개 사용 중`;
   const hint=document.getElementById('routineKindHint');
   if(hint)hint.textContent=isFree
-    ?'TODAY의 FREE TIME에 모이는 활동이에요. 해야 할 일이 아니라, 시간을 들여 한 활동을 골라 시간이나 내용을 기록해요.'
+    ?'오늘 화면 프리타임에 모이는 활동이에요. 해야 할 일이 아니라, 시간을 들여 한 활동을 골라 시간이나 내용을 기록해요.'
     :'TODAY의 BREAKFAST · MORNING · LUNCH · AFTERNOON · EVENING에 시간대별로 나오는 체크리스트예요.';
-  const add=document.getElementById('routineKindAddBtn');if(add)add.textContent=isFree?'+ FREE TIME 항목 추가':'+ 일상 루틴 추가';
+  const add=document.getElementById('routineKindAddBtn');if(add)add.textContent=isFree?'+ 프리타임 항목 추가':'+ 일상 루틴 추가';
   document.getElementById('routineManagerActiveTab')?.classList.toggle('on',routineManagerMode==='active');
   document.getElementById('routineManagerInactiveTab')?.classList.toggle('on',routineManagerMode==='inactive');
   const root=document.getElementById('inactiveRoutineManagerList');if(!root)return;
@@ -6867,7 +6867,7 @@ renderInactiveRoutineManager=function(){
   const blocks=isFree?['free']:lifeBlockDefs().map(b=>b.id);
   const html=blocks.map(block=>{const items=rows.filter(r=>r.block===block).sort((a,b)=>(a.order||0)-(b.order||0));if(!items.length)return '';
     return `<div class="routineManagerGroup">${isFree?'':`<div class="routineManagerGroupTitle">${routineManagerBlockName(block)}</div>`}${items.map(r=>`<div class="routineManagerRow manageRow" role="button" tabindex="0" onclick="editRoutineFromManager('${r.id}')"><div class="routineManagerMain"><div class="routineManagerName">${escapeLife(r.icon||'')} ${escapeLife(r.name)}</div><div class="routineManagerMeta">${escapeLife(routineManagerRecurrenceText(r))}<span class="routineManagerType">${routineManagerTypeText(r)}</span></div></div><div class="routineManagerActions"><button class="oneOffVisBtn" onclick="event.stopPropagation();setRoutineEnabledFromManager('${r.id}',${wantEnabled?'false':'true'})">${wantEnabled?'숨기기':'다시 보이기'}</button><span class="manageChev" aria-hidden="true">›</span></div></div>`).join('')}</div>`;}).join('');
-  root.innerHTML=html||`<div class="routineManagerEmpty">${wantEnabled?'사용 중인':'숨긴'} ${isFree?'FREE TIME 항목':'일상 루틴'}이 아직 없어요.</div>`;
+  root.innerHTML=html||`<div class="routineManagerEmpty">${wantEnabled?'사용 중인':'숨긴'} ${isFree?'프리타임 항목':'일상 루틴'}이 아직 없어요.</div>`;
 };
 function addRoutineFromManager(){closeInactiveRoutineManager();openRoutineModal(null,routineManagerKind==='free'?'free':'morning');}
 (function(){
@@ -7136,7 +7136,7 @@ function syncRRBlocks(){try{RR_BLOCKS.length=0;lifeBlockDefs().forEach(b=>RR_BLO
 function lifeFillBlockSelect(cur){
   const sel=document.getElementById('rBlock');if(!sel)return;
   const keep=cur||sel.value;
-  sel.innerHTML=lifeBlockDefs().map(b=>`<option value="${b.id}">${escapeLife(b.name)} · ${escapeLife(b.sub)}</option>`).join('')+'<option value="free">FREE TIME · 취미·여유 시간에 고르는 활동</option>';
+  sel.innerHTML=lifeBlockDefs().map(b=>`<option value="${b.id}">${escapeLife(b.name)} · ${escapeLife(b.sub)}</option>`).join('')+'<option value="free">프리타임 · 여유 시간에 고르는 활동</option>';
   if(keep)sel.value=keep;if(sel._refresh)sel._refresh();
 }
 function openLifeBlockSettings(){
@@ -7209,7 +7209,7 @@ function openOneOffLog(defId,idx,dateKey){
   const k=dateKey||lifeLogKey(),kind=d.type==='mood'?'mood':d.type==='check'?'check':'memo';
   const cur=(idx!=null)?(loadOneOffLogs()[k]||[])[idx]:null;
   olCtx={defId,idx:idx==null?null:idx,k,kind,value:cur?cur.value:0};
-  document.getElementById('olTitle').textContent=`${[d.icon,d.name].filter(Boolean).join(' ')}${cur?' 수정':''}`;
+  document.getElementById('olTitle').textContent=`${[d.icon,d.name].filter(Boolean).join(' ')}${cur?' 기록 수정':''}`;
   document.getElementById('olMoodBox').hidden=kind!=='mood';
   const memo=document.getElementById('olMemo');memo.value=cur?cur.memo||'':'';
   document.getElementById('olMemoLab').textContent=kind==='memo'?'내용':'메모 (선택)';
@@ -8149,7 +8149,7 @@ function rwRender(){
   const st=rwSteps(),key=st[rw.step],body=document.getElementById('rwBody'),foot=document.getElementById('rwFoot');
   document.getElementById('rwBar').style.width=`${Math.round((rw.step+1)/st.length*100)}%`;
   let h='',f='';
-  const kind=rw.isFree?'FREE TIME':'루틴';
+  const kind=rw.isFree?'프리타임':'루틴';
   if(key==='name'){
     const list=rw.isFree?RW_FREE_PRESETS:RW_PRESETS;const have=new Set(loadLifeRoutines().map(r=>String(r.name).trim()));
     h=`<h1 class="obTitle">어떤 ${rw.isFree?'활동':'루틴'}을\n추가할까요?</h1><p class="obSub">${rw.isFree?'여유 있을 때 고르는 활동이에요.':'추천에서 고르거나 직접 써 주세요.'}</p>
@@ -9106,7 +9106,7 @@ function tdsGoDate(k){
 function tdsSubSync(){
   const sub=document.getElementById('tdsSub');if(!sub||!tdsOpenId)return;
   const k=lifeLogKey();
-  if(tdsBase&&k!==tdsBase)sub.innerHTML=`<b class="tdsEditing">${tdsDayLabel(k)} 기록 고치는 중</b> · <button type="button" class="tdsLink" onclick="tdsGoDate(tdsBase);setTimeout(()=>{try{tdsExtra(tdsOpenId)}catch(e){}},50)">돌아가기</button>`;
+  if(tdsBase&&k!==tdsBase)sub.innerHTML=`<b class="tdsEditing">${tdsDayLabel(k)} 기록 수정 중</b> · <button type="button" class="tdsLink" onclick="tdsGoDate(tdsBase);setTimeout(()=>{try{tdsExtra(tdsOpenId)}catch(e){}},50)">돌아가기</button>`;
   else sub.textContent=TDS_SUB[tdsOpenId]||'';
 }
 /* FREE TIME 캡슐: data 붙여서 누르면 그날 기록 열기 */
@@ -9186,7 +9186,7 @@ function calCompact(k){
     }
     if(sec==='note'){const txt=c.textContent;if(/기록 없음/.test(txt)&&!c.querySelector('img'))c.classList.add('calEmpty');}
     const h=c.querySelector(':scope>h4');
-    if(h&&sec&&sec!=='note'&&sec!=='project'&&!h.querySelector('.calEditGo'))h.insertAdjacentHTML('beforeend',`<button type="button" class="calEditGo" onclick="event.stopPropagation();calGoEdit('${k}','${sec}')">고치기 ›</button>`);
+    if(h&&sec&&sec!=='note'&&sec!=='project'&&!h.querySelector('.calEditGo'))h.insertAdjacentHTML('beforeend',`<button type="button" class="calEditGo" onclick="event.stopPropagation();calGoEdit('${k}','${sec}')">수정 ›</button>`);
   });
   const shown=[...sheet.children].filter(c=>!c.classList.contains('calEmpty')&&!c.classList.contains('periodCard')&&c.dataset.calsec!=='project');
   if(!shown.length&&k>getLocalDateKey(new Date())){ /* 미래 날짜: 빈 상자 대신 안내 (프로젝트는 달력 마름모로만) */
@@ -9412,7 +9412,7 @@ function tdsDateRender(){
     const r=ss.apply(this,arguments);
     try{tdsDateRender();
       const sub=document.getElementById('tdsSub'),k=lifeLogKey(),today=getLocalDateKey(new Date());
-      if(sub&&tdsOpenId&&tdsDateHas(tdsOpenId)&&k!==today&&(!tdsBase||tdsBase===today||k===tdsBase))sub.innerHTML=`<span class="tdsPast">지난 날 기록을 고치는 중</span> · <button type="button" class="tdsLink" onclick="tdsDatePick(getLocalDateKey(new Date()))">오늘로</button>`;
+      if(sub&&tdsOpenId&&tdsDateHas(tdsOpenId)&&k!==today&&(!tdsBase||tdsBase===today||k===tdsBase))sub.innerHTML=`<span class="tdsPast">지난 날 기록 수정 중</span> · <button type="button" class="tdsLink" onclick="tdsDatePick(getLocalDateKey(new Date()))">오늘로</button>`;
     }catch(e){}
     return r;
   };
@@ -10097,7 +10097,7 @@ function tdPastLabel(k){const d=parseDateKeyLocal(k);return `${d.getMonth()+1}�
       if(sum){
         if(/아직 기록이 없어요/.test(sum.textContent))sum.textContent='이 날은 아직 기록이 없어요';
         else sum.textContent=sum.textContent.replace(/^오늘 /,'이 날 ');
-        sum.insertAdjacentHTML('beforebegin',`<div class="thPastTag"><span>지난 날 기록을 고치는 중</span><button type="button" onclick="backToToday();lifeNavigate('today')">오늘로 ›</button></div>`);
+        sum.insertAdjacentHTML('beforebegin',`<div class="thPastTag"><span>지난 날 기록 수정 중</span><button type="button" onclick="backToToday();lifeNavigate('today')">오늘로 ›</button></div>`);
       }
       const all=el.querySelector('.thAllBtn');if(all)all.textContent='이 날 루틴 모두 보기 ›';
     }catch(e){console.warn(e);}
@@ -10283,7 +10283,7 @@ openRunningTimerActions=function(){
       const top=`<div class="stTop2"><button type="button" class="${dive?'':'on'}" onclick="stSetManualKind(stManual.kind==='dive'?(stManual.lastTrain||'co2'):stManual.kind)">훈련</button><button type="button" class="${dive?'on':''}" onclick="if(stManual.kind!=='dive')stManual.lastTrain=stManual.kind;stSetManualKind('dive')">다이빙</button></div>`;
       const sub=dive?'':`<div class="stSub2">${[['co2','CO2'],['o2','O2'],['custom','내 테이블'],['hold','숨참기']].map(x=>`<button type="button" class="${stManual.kind===x[0]?'on':''}" onclick="stSetManualKind('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
       const el=document.getElementById('stManualKinds');if(el){el.innerHTML=top+sub;el.classList.add('stKinds2');el.hidden=!!stManual.editing;}
-      const head=document.querySelector('#stManualModal .lifeSheetHead b');if(head)head.textContent=stManual.editing?`다이빙 기록 고치기 · ${String(stManual.editing.k).slice(5).replace('-','.')}`:'프리다이빙 기록 추가';
+      const head=document.querySelector('#stManualModal .lifeSheetHead b');if(head)head.textContent=stManual.editing?`다이빙 기록 수정 · ${String(stManual.editing.k).slice(5).replace('-','.')}`:'프리다이빙 기록 추가';
     }catch(e){}
     return r;
   };
@@ -10419,7 +10419,7 @@ async function lgMoveSnack(from,idx){
       const head=document.getElementById('staticSessionHead');if(head)head.textContent=head.textContent.replace(/^숨참기/,'프리다이빙');
       if(!s)return r;
       const row=document.createElement('div');row.className='lgMoveRow';
-      row.innerHTML=`<span>${lgMD(k)} 기록</span>${s.type==='dive'?'<button type="button" data-a="edit">고치기</button><i>·</i>':''}<button type="button" data-a="move">다른 날로 옮기기</button>`;
+      row.innerHTML=`<span>${lgMD(k)} 기록</span>${s.type==='dive'?'<button type="button" data-a="edit">수정</button><i>·</i>':''}<button type="button" data-a="move">다른 날로 옮기기</button>`;
       row.querySelector('[data-a="move"]').onclick=async()=>{
         const to=await lgPickDate('어느 날로 옮길까요?',k);if(!to||to===k)return;
         const all=stAllLogs(),src=all[k]||[],x=src[i];if(!x)return;
@@ -10434,7 +10434,7 @@ async function lgMoveSnack(from,idx){
         stManual={kind:'dive',disc:s.disc,last:s.disc,place:s.place||'',memo:s.memo||'',editing:{k,i}};
         const dd=diveDisc(s.disc);if(dd[2]==='time'){stManual.min=String(Math.floor(s.val/60));stManual.sec=String(s.val%60);}else stManual.m=String(s.val);
         stRenderManual();document.getElementById('stManualModal').classList.remove('hide');
-        const h=document.querySelector('#stManualModal .lifeSheetHead b');if(h)h.textContent=`다이빙 기록 고치기 · ${lgMD(k)}`;
+        const h=document.querySelector('#stManualModal .lifeSheetHead b');if(h)h.textContent=`다이빙 기록 수정 · ${lgMD(k)}`;
       };
       m.querySelector('.lifeActions')?.before(row);
     }catch(e){}
@@ -10735,7 +10735,7 @@ async function dcClearNumeric(id){
 function dcMoreMenu(id){
   const card=document.querySelector(`#viewToday .dailyCareItemCard[data-daily-care-id="${CSS.escape(id)}"]`);
   const d=dcDefOf(id),acts=[];
-  if(card&&card.classList.contains('dailyCareNumericCard'))acts.push({label:dcHasRecord(id,card)?'기록 고치기':'기록하기',kind:'primary',run:()=>{const b=card.querySelector('.dcNumAct button');b&&b.click();}});
+  if(card&&card.classList.contains('dailyCareNumericCard'))acts.push({label:dcHasRecord(id,card)?'기록 수정':'기록하기',kind:'primary',run:()=>{const b=card.querySelector('.dcNumAct button');b&&b.click();}});
   if(id==='sleep')acts.push({label:'직접 기록',kind:'primary',run:()=>manualSleep()});
   else if(d.type==='duration')acts.push({label:'직접 기록',kind:'primary',run:()=>openCustomDailyCareDurationModal(id)});
   if(card&&dcHasRecord(id,card)){
@@ -10762,7 +10762,7 @@ function dcDecorate(){
         }
         if(!card.querySelector('.dcNumAct')){
           const has=dcHasRecord(id,card);
-          card.insertAdjacentHTML('beforeend',`<div class="dailyCareActions dcNumAct"><button type="button" onclick="event.stopPropagation();${mood?`lgOpenMood('${id}')`:`openCustomDailyCareNumericPopup('${id}')`}">${has?'고치기':'기록'}</button></div>`);
+          card.insertAdjacentHTML('beforeend',`<div class="dailyCareActions dcNumAct"><button type="button" onclick="event.stopPropagation();${mood?`lgOpenMood('${id}')`:`openCustomDailyCareNumericPopup('${id}')`}">${has?'수정':'기록'}</button></div>`);
         }
         return;
       }
@@ -10964,14 +10964,14 @@ function dcToggleHidden(id){
 function ftItemMenu(id){
   const r=loadLifeRoutines().find(x=>x.id===id);if(!r)return;
   showRoutineActionSheet(r.name,[
-    {label:'항목 고치기',kind:'primary',run:()=>openRoutineModal(id)},
+    {label:'항목 편집',kind:'primary',run:()=>openRoutineModal(id)},
     {label:'숨기기',run:()=>{setRoutineEnabledFromManager(id,false);appToast(`${r.name}을(를) 숨겼어요 · 설정 › 루틴 관리 › 숨김에서 다시 보이기`);}},
     {label:'삭제',kind:'danger',run:()=>deleteRoutineFromManager(id)}
-  ],{summary:'FREE TIME 항목'});
+  ],{summary:'프리타임 항목'});
 }
 function qlItemMenu(defId){
   const snack=defId==='__snack',d=snack?snackBtn():loadOneOffDefinitions().find(x=>x.id===defId);if(!d)return;
-  const acts=[{label:'항목 고치기',kind:'primary',run:()=>openOneOffRecordEditor(defId)},
+  const acts=[{label:'항목 편집',kind:'primary',run:()=>openOneOffRecordEditor(defId)},
     {label:'숨기기',run:()=>{toggleOneOffHidden(defId);try{renderOneOffQuick();}catch(e){}appToast(`${d.name}을(를) 숨겼어요 · 설정 › QUICK LOG에서 다시 보이기`);}}];
   if(!snack)acts.push({label:'삭제',kind:'danger',run:async()=>{await deleteOneOffRecord(defId);try{renderOneOffQuick();}catch(e){}}});
   showRoutineActionSheet(d.name,acts,{summary:'QUICK LOG 항목'});
@@ -11342,7 +11342,7 @@ function qkAdd(id,delta){
     if(k==='count'){
       showRoutineActionSheet(`${nm} · 오늘 ${formatDailyCareNumber(today)}${d.unit||'회'}`,[
         {label:'+1',kind:'primary',run:()=>{const n=qkAdd(id,1);try{appToast(`${d.name} ${formatDailyCareNumber(n)}${d.unit||'회'}`);}catch(e){}}},
-        {label:'직접 고치기',run:()=>openCustomDailyCareNumericPopup(id)}]);
+        {label:'직접 수정',run:()=>openCustomDailyCareNumericPopup(id)}]);
       return;
     }
     const t=qtGet();
@@ -11991,7 +11991,7 @@ document.addEventListener('click',e=>{
     parkBooks(); /* 책 목록을 먼저 밖으로 (다시 그릴 때 지워지지 않게) */
     const list=ordered();
     if(!list.length){parkBooks();
-      v.innerHTML=`<div class="booksHead"><div><div class="booksTitle">HOBBY</div><div class="booksSub">취미별로 모아보기</div></div></div><div class="hbEmpty">FREE TIME에 활동을 추가하면 여기에 취미로 모여요.<button type="button" onclick="hbAdd()">+ 취미 추가</button></div>`;return;}
+      v.innerHTML=`<div class="booksHead"><div><div class="booksTitle">HOBBY</div><div class="booksSub">취미별로 모아보기</div></div></div><div class="hbEmpty">프리타임에 활동을 추가하면 여기에 취미로 모여요.<button type="button" onclick="hbAdd()">+ 취미 추가</button></div>`;return;}
     if(!S.sel||!list.some(h=>h.id===S.sel))S.sel=list[0].id;
     const h=list.find(x=>x.id===S.sel);
     let shown=S.more?list:list.slice(0,6);if(!shown.includes(h))shown=shown.slice(0,5).concat([h]);
@@ -12220,7 +12220,7 @@ document.addEventListener('click',e=>{
   /* RECORD의 FREE TIME 카드 → 취미 */
   
   lgOn('renderRecordDashboard',612790);
-  try{if(typeof MENU_COACH==='object'){MENU_COACH.hobby=[{sel:()=>document.querySelector('#viewHobby .hbChips')||document.getElementById('viewHobby'),t:'취미',p:'FREE TIME · QUICK LOG 기록을 취미별로 모아 봐요. ⋯ 에서 함께 모을 기록과 모아볼 기준을 고를 수 있어요.'}];}}catch(e){}
+  try{if(typeof MENU_COACH==='object'){MENU_COACH.hobby=[{sel:()=>document.querySelector('#viewHobby .hbChips')||document.getElementById('viewHobby'),t:'취미',p:'프리타임 · 퀵로그 기록을 취미별로 모아 봐요. ⋯ 에서 함께 모을 기록과 모아볼 기준을 고를 수 있어요.'}];}}catch(e){}
 })();
 
 /* 캘린더 검색: QUICK LOG (프리다이빙 세션 포함) · 데일리케어 메모도 찾기 */
@@ -12732,7 +12732,7 @@ document.addEventListener('click',e=>{
       <div class="mtSec" style="margin-top:4px">세부</div><div class="rmSubs mtSubs">${KINDS.map(([k,n,d])=>`<button type="button" class="rmS${!s.custom&&s.k===k?' on':''}" data-k="${k}"><span class="rmR"></span><span class="rmT"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
       <div class="mtSec">함께 적기</div><div class="mtTg">${WITH.map(([k,n])=>`<button type="button" class="${s[k]?'on':''}" data-w="${k}">${n}</button>`).join('')}</div>
       ${s.custom?'<div class="edHint">직접 만든 기록 틀이에요. 위에서 고르면 바뀌어요.</div>':''}
-      <button type="button" class="mtAdv">칸 직접 고치기 ›</button>
+      <button type="button" class="mtAdv">칸 직접 편집 ›</button>
       <div class="routineInputActions"><button type="button" class="mtNo">취소</button><button type="button" class="primary mtOk">저장</button></div></div>`;
       el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s.k=b.dataset.k;s.custom=false;draw();});
       el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{s[b.dataset.w]=!s[b.dataset.w];s.custom=false;draw();});

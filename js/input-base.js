@@ -30,7 +30,7 @@ lgWrap('openRoutineModal',607147,function(open){return function(id,block){
     try{
       const rt=id?loadLifeRoutines().find(x=>x.id===id):null;
       const free=rt?rt.block==='free':block==='free';
-      document.getElementById('routineModalTitle').textContent=(free?'FREE TIME 항목 ':'일상 루틴 ')+(rt?'수정':'추가');
+      document.getElementById('routineModalTitle').textContent=(free?'프리타임 항목 ':'일상 루틴 ')+(rt?'편집':'추가');
     }catch(e){}
     return r;
   };},true);
@@ -414,7 +414,7 @@ lgBase('tplRender',function(){
   const box=document.getElementById(TPL_TA)?.parentElement?.querySelector('.tplBox');if(!box||!tplS)return;
   const ta=document.getElementById(TPL_TA),rc=ta?.parentElement.querySelector('.rcBox');
   ta?.classList.toggle('tplHid',!tplS.free);rc?.classList.toggle('tplHid',!tplS.free);
-  if(tplS.free){box.innerHTML=`<div class="tplLinks"><button type="button" onclick="tplS.free=false;tplS.vals=tplParse(tplS.tpl,document.getElementById(TPL_TA).value);tplRender()">칸으로 쓰기</button><button type="button" onclick="tplEdit('${tplS.rid}')">틀 고치기</button></div>`;return;}
+  if(tplS.free){box.innerHTML=`<div class="tplLinks"><button type="button" onclick="tplS.free=false;tplS.vals=tplParse(tplS.tpl,document.getElementById(TPL_TA).value);tplRender()">칸으로 쓰기</button><button type="button" onclick="tplEdit('${tplS.rid}')">틀 편집</button></div>`;return;}
   const {tpl,vals,hist}=tplS,E=escapeLife;
   box.innerHTML=tpl.fields.map((f,i)=>{
     if(f.type==='bar')return '<div class="tplBar"></div>';
@@ -433,7 +433,7 @@ lgBase('tplRender',function(){
         <button type="button" class="tplChip tplPlus" onclick="tplTimeAdd(${i})">+ 시간${cur.length?' 더':''}</button></div>`;}
     return '';
   }).join('')+`<div class="tplPrevWrap"><span>저장될 모양</span><div id="tplPrev" class="tplPrev"></div></div>
-    <div class="tplLinks"><button type="button" onclick="tplS.free=true;tplSync();tplRender()">자유롭게 쓰기</button><button type="button" onclick="tplEdit('${tplS.rid}')">틀 고치기</button></div>`;
+    <div class="tplLinks"><button type="button" onclick="tplS.free=true;tplSync();tplRender()">자유롭게 쓰기</button><button type="button" onclick="tplEdit('${tplS.rid}')">틀 편집</button></div>`;
   tplSync();
 });
 /* 608674. 예전 js/a.js:8674 (그 자리의 lgOn 에서 켜짐) */
