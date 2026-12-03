@@ -1229,7 +1229,8 @@
   function sync(){
     const m=$('oneOffRecordModal');if(!m)return;build();
     const id=$('oneOffEditId')?.value||'',t=$('oneOffEditType')?.value,row=$('qlNumRow');
-    if(row)row.style.display=t==='numeric'?'':'none';
+    let isNum=t==='numeric';try{if(typeof RMS!=='undefined'&&RMS&&RMS.cat==='ql')isNum=RMS.m==='num'&&RMS.s==='once';}catch(e){}
+    if(row)row.classList.toggle('qlOff',!isNum);
     const x=id?xAll()[id]||{}:{};
     const tg=$('qlTarget');if(tg&&document.activeElement!==tg&&!tg.dataset.touched)tg.value=x.target||'';
     const g=$('qlGraph');if(g&&!g.dataset.touched)g.checked=x.graph!==false;
@@ -1249,6 +1250,8 @@
     try{appToast('복제했어요');}catch(e){}
     setTimeout(()=>{try{openOneOffRecordEditor(nid);}catch(e){}},200);
   }
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#oneOffRecordModal'))setTimeout(()=>{try{sync();}catch(x){}},0);},true);
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#oneOffRecordModal'))setTimeout(()=>{try{sync();}catch(x){}},60);});
   document.addEventListener('input',e=>{if(e.target&&(e.target.id==='qlTarget'||e.target.id==='qlGraph'))e.target.dataset.touched='1';},true);
   document.addEventListener('change',e=>{if(e.target&&e.target.id==='qlGraph')e.target.dataset.touched='1';},true);
   try{lgWrapAny('openOneOffRecordEditor',f=>function(){['qlTarget','qlGraph'].forEach(i=>{const e=$(i);if(e)delete e.dataset.touched;});const r=f.apply(this,arguments);setTimeout(sync,0);setTimeout(sync,120);setTimeout(sync,400);return r;});}catch(e){}

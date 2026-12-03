@@ -288,3 +288,4 @@ html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeShee
 #lgRgBox .lgRgGrid>label,#lgRgBox .lgRgRow1>label{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
 #lgRgBox input{font-weight:400}
 #lgRgBox .lgRgGoal span{font-weight:400}
+#oneOffRecordModal #qlNumRow.qlOff{display:none!important}
