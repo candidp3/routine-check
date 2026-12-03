@@ -212,3 +212,7 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 .tplBox>.tplPrevWrap{grid-column:1/-1;width:100%}
 /* 1203-13 태그 누르면 고치기 */
 .tplTag{cursor:text}
+/* 1203-12 추가: 입력칸 캡슐과 이전 기록 캡슐 높이 같게 */
+:is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel) .tplChip,:is(#routineInputWrap,#oneOffLogModal) .rcChip{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 12px!important;font-size:13px!important;line-height:1}
+:is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel){align-items:center}
+.tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){min-height:34px}
