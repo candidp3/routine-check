@@ -911,3 +911,25 @@
     setTimeout(()=>{const n=document.querySelector(`.tplAdd[oninput*="tplFilterChips(${i},"]`);if(n){n.value=v;n.focus();try{n.setSelectionRange(v.length,v.length);}catch(err){}try{tplFilterChips(i,v);}catch(err){}}},20);
   },true);
 })();
+
+/* ===== 1203-12 가: 첫 칸을 누르면 바로 아래에 이전 기록 캡슐 → 그 아래 줄에 칸 캡슐
+   아래쪽(취소 · 저장 위) 이전 기록 줄은 틀이 있을 때 숨김. 같은 내용을 첫 칸 안에 비춰 보여 줌 ===== */
+(function(){
+  function sync(){
+    try{
+      const o=(typeof rcState!=='undefined')?rcState:null;
+      document.querySelectorAll('.tplBox').forEach(box=>{
+        const wrap=box.parentElement,first=box.querySelector(':scope>.tplF');if(!first)return;
+        const on=wrap.classList.contains('lgTplOn'),src=wrap.querySelector(':scope>.rcBox');
+        let m=first.querySelector(':scope>.rcIn');
+        if(!on||!src||!src.innerHTML.trim()){if(m)m.remove();return;}
+        if(!m){m=document.createElement('div');m.className='rcIn';const opts=first.querySelector(':scope>.tplChips:not(.tplSel)');opts?first.insertBefore(m,opts):first.appendChild(m);}
+        if(m.innerHTML!==src.innerHTML)m.innerHTML=src.innerHTML;
+      });
+    }catch(e){}
+  }
+  try{lgWrap('rcRender',9000700,function(f){return function(){const r=f.apply(this,arguments);sync();return r;};});}catch(e){}
+  try{lgWrap('tplRender',9000700,function(f){return function(){const r=f.apply(this,arguments);setTimeout(sync,0);return r;};});}catch(e){}
+  document.addEventListener('focusin',()=>setTimeout(sync,0),true);
+  window.lgRcSync=sync;
+})();

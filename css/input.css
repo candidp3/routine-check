@@ -216,3 +216,13 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 :is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel) .tplChip,:is(#routineInputWrap,#oneOffLogModal) .rcChip{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 12px!important;font-size:13px!important;line-height:1}
 :is(#routineInputWrap,#oneOffLogModal) .tplF .tplChips:not(.tplSel){align-items:center}
 .tplBox>.tplF.lgOpen>.tplChips:not(.tplSel){min-height:34px}
+/* 1203-12 가: 이전 기록은 첫 칸 바로 아래 */
+.lgTplOn>.rcBox{display:none!important}
+.tplBox>.tplF>.rcIn{display:none;align-items:center;gap:8px;margin:6px 0 2px}
+.tplBox>.tplF.lgOpen>.rcIn{display:flex}
+.tplBox>.tplF>.rcIn .rcHead{flex:none;margin:0;font-size:12px}
+.tplBox>.tplF>.rcIn .rcChips{flex:1;min-width:0}
+.tplBox>.tplF>.rcIn .rcChip{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 12px!important;font-size:13px!important;line-height:1}
+.tplBox>.tplF{min-width:0}
+.tplBox>.tplF>.rcIn{max-width:100%;min-width:0}
+.tplBox>.tplF>.rcIn .rcChips{overflow-x:auto;scrollbar-width:none}
