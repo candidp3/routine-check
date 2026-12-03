@@ -281,3 +281,10 @@ html #dailyCareNumericModal .lifeSheet{max-height:calc(100% - 100px)}
 #oneOffRecordModal #qlNumRow .edGBox{display:flex!important;flex-direction:row!important;background:transparent!important;padding:0!important;margin:0!important}
 #oneOffRecordModal #qlNumRow .edGBox input{width:20px!important;height:20px!important;accent-color:var(--rc-g);margin:0}
 #oneOffRecordModal #qlNumRow .edGT{font-size:12.5px;color:var(--rc-tx2);white-space:nowrap}
+/* 1203-15 다시: 수정 창을 꾸밈이 끝난 뒤 한 번에 보여 줌 */
+html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeSheet,html.lgReOpen #routineInputSheet .routineInputCard{opacity:0!important;transition:none!important}
+:is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeSheet,#routineInputSheet .routineInputCard{transition:opacity .12s ease}
+/* 1203-18 다시: 구간 칸 제목 글꼴을 편집 창의 다른 칸 제목과 같게 */
+#lgRgBox .lgRgGrid>label,#lgRgBox .lgRgRow1>label{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
+#lgRgBox input{font-weight:400}
+#lgRgBox .lgRgGoal span{font-weight:400}

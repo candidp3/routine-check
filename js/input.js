@@ -1094,7 +1094,7 @@
     card?.querySelectorAll('.routineActionSummary,.rasSummary').forEach(x=>x.remove());
     box.innerHTML='';box.className='routineActionButtons rasU rasOne rasV2';card?.classList.add('rasUCard');
     const mk=it=>{const b=document.createElement('button');b.type='button';b.className='rasSum rasSumBtn';b.innerHTML=PEN;b.querySelector('.rasSumTx').textContent=it.txt;b.setAttribute('aria-label','수정 · '+it.txt);
-      b.onclick=()=>{closeRoutineActionSheet();by(()=>{if(rp&&items.length===1)rp();else it.edit();});setTimeout(noDel,120);setTimeout(noDel,450);};return b;};
+      b.onclick=()=>{closeRoutineActionSheet();try{lgReReveal();}catch(e){}by(()=>{if(rp&&items.length===1)rp();else it.edit();});try{noDel();}catch(e){}setTimeout(noDel,120);setTimeout(noDel,450);};return b;};
     if(items.length>1){const w=document.createElement('div');w.className='rasSums';items.forEach(it=>w.appendChild(mk(it)));box.appendChild(w);}else box.appendChild(mk(items[0]));
     const r3=document.createElement('div');r3.className='rasL3';const d=document.createElement('button');d.type='button';d.className='rasTxt rasRed';d.textContent='기록 삭제';
     d.onclick=()=>{closeRoutineActionSheet();askDel(async()=>{await del();refresh();});};r3.appendChild(d);box.appendChild(r3);
@@ -1265,4 +1265,23 @@
   /* 레코드: 목표 · 그래프 반영 */
   try{const L=loadDailyCareDefinitions;loadDailyCareDefinitions=function(){const a=L.apply(this,arguments);try{const x=xAll();return a.map(d=>d&&d.oneOff&&x[d.id]&&x[d.id].target?{...d,target:x[d.id].target}:d);}catch(e){return a;}};}catch(e){}
   try{const nd=rrNumericDefs;rrNumericDefs=function(){const a=nd.apply(this,arguments);try{const x=xAll();return a.filter(d=>!(x[d.id]&&x[d.id].graph===false));}catch(e){return a;}};}catch(e){}
+})();
+
+/* ===== 메뉴별 기록은 그 메뉴에만 (2026-12-03)
+   일상 루틴 · 프리타임에서 남긴 수치 · 단계 기록(숨은 퀵로그 항목 rl_…)은 퀵로그 캡슐 · 요약 · 최근 7일에서 뺌.
+   달력은 그대로(필요한 만큼 보임) ===== */
+(function(){
+  const own=x=>!/['"]rl_/.test(String(x&&x.c||''))&&!/^rl_/.test(String(x&&x.id||''));
+  try{const qi=quickLogItems;quickLogItems=function(k,cal){const a=qi.apply(this,arguments);if(cal)return a;try{
+    const hid=new Set(loadOneOffDefinitions().filter(d=>d.hidden||String(d.id).startsWith('rl_')).map(d=>qlName(d)));
+    return a.filter(x=>own(x)&&!(hid.has(x.n)&&!x.c));}catch(e){return a;}};}catch(e){}
+  try{renderOneOffTodayLogs();}catch(e){}
+})();
+
+/* ===== 1203-15 다시: 수정 창이 매끄럽게 열리게 — 꾸밈(삭제 버튼 숨김 · 빠른 버튼 등)이 끝날 때까지 잠깐 안 보이게 했다가 한 번에 ===== */
+(function(){
+  const root=document.documentElement;let t=0;
+  window.lgReReveal=function(){root.classList.add('lgReOpen');clearTimeout(t);
+    [0,40,100,160].forEach(ms=>setTimeout(()=>{try{lgReNoDel();}catch(e){}},ms));
+    t=setTimeout(()=>{try{lgReNoDel();}catch(e){}root.classList.remove('lgReOpen');},200);};
 })();
