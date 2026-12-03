@@ -234,3 +234,16 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 #dailyCareNumericModal .lgAddQ{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 #dailyCareNumericModal .lgAddQ button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--rc-line2);background:var(--rc-card);color:var(--rc-tx);font:inherit;font-size:13px}
 #dailyCareNumericModal .lgAddQ button:active{background:var(--rc-gl)}
+/* 구간 기록 편집 칸 (데일리케어 편집 창과 같은 모양) */
+#lgRgBox{margin:10px 0 4px}
+.lgRgEd .lgRgT{font-size:12.5px;font-weight:700;color:var(--rc-mu);margin:0 0 8px}
+.lgRgGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.lgRgGrid>label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--rc-mu);min-width:0}
+.lgRgGrid>label.lgRgW{grid-column:1/-1}
+.lgRgGrid input{box-sizing:border-box;width:100%;min-width:0;height:44px;border:0;border-radius:12px;background:var(--rc-soft);color:var(--rc-tx);padding:0 12px;font:inherit;font-size:15px}
+.lgRgGoal{display:flex;align-items:center;gap:8px}
+.lgRgGoal input{flex:1}
+.lgRgGoal span{flex:none;font-size:14px;color:var(--rc-tx2)}
+#routineInputWrap .rgGoalT{font-size:12.5px;color:var(--rc-mu);margin:6px 2px 0}
+#lgRgBox{grid-column:1/-1;text-align:left}
+.lgRgGrid>label,.lgRgEd .lgRgT{text-align:left;align-items:stretch}

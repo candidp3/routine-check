@@ -955,7 +955,8 @@
   }
   window.lgNameElsewhere=where;
   function guard(fn,n,nameId,idId,oldName){
-    try{lgWrap(fn,n,function(save){return async function(){
+    const W=(LG_WRAPS[fn]&&LG_WRAPS[fn].base)?(f=>lgWrap(fn,n,f)):(f=>lgWrapAny(fn,f));
+    try{W(function(save){return async function(){
       const args=arguments,self=this;
       try{
         const name=(document.getElementById(nameId)?.value||'').trim(),id=document.getElementById(idId)?.value||'';
@@ -972,4 +973,101 @@
   guard('saveRoutineFromModal',9000800,'rName','rId',id=>{try{return (loadLifeRoutines().find(r=>r.id===id)||{}).name||'';}catch(e){return '';}});
   guard('saveOneOffRecordEditor',9000800,'oneOffEditName','oneOffEditId',id=>{try{return (loadOneOffDefinitions().find(d=>d.id===id)||{}).name||'';}catch(e){return '';}});
   guard('saveDailyCareItemEditor',9000800,'dailyCareEditName','dailyCareEditId',id=>{try{return (dailyCareDef(id)||{}).name||'';}catch(e){return '';}});
+})();
+
+/* ===== 구간 기록 편집 칸: 데일리케어 편집 창과 같게 (2026-12-03)
+   일상 · 프리타임 · 퀵로그에서 '구간 기록'을 고르면: 시작 이름 · 종료 이름 · 목표 시작 시각 · 목표 종료 시각 · 목표 시간(이상) 시간+분
+   루틴은 루틴에(rsl · rel · rgs · rge · target 분), 퀵로그는 따로(qlRangeOpt_v1) 저장. 기록 창에 이름 · 목표가 보임 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>escapeLife(String(s==null?'':s));
+  const QO='qlRangeOpt_v1';
+  const qoAll=()=>{try{return JSON.parse(localStorage.getItem(QO)||'{}')||{};}catch(e){return {};}};
+  const qoSet=(id,v)=>{const a=qoAll();if(v)a[id]=v;else delete a[id];try{localStorage.setItem(QO,JSON.stringify(a));}catch(e){}};
+  function html(v){
+    v=v||{};const g=Number(v.goal)||0;
+    return `<div class="lgRgEd"><div class="lgRgT">기록할 시간 정보</div><div class="lgRgGrid">
+      <label>시작 이름<input id="lgRgSl" maxlength="10" placeholder="예: 취침" value="${E(v.sl||'')}"></label>
+      <label>종료 이름<input id="lgRgEl" maxlength="10" placeholder="예: 기상" value="${E(v.el||'')}"></label>
+      <label>목표 시작 시각<input id="lgRgGs" type="time" value="${E(v.gs||'')}"></label>
+      <label>목표 종료 시각<input id="lgRgGe" type="time" value="${E(v.ge||'')}"></label>
+      <label class="lgRgW">목표 시간 (이상)<div class="lgRgGoal"><input id="lgRgH" type="number" min="0" step="1" inputmode="numeric" placeholder="시간" value="${g>=60?Math.floor(g/60):''}"><span>시간</span><input id="lgRgM" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="분" value="${g%60?g%60:''}"><span>분</span></div></label>
+    </div></div>`;
+  }
+  function read(){
+    const t=id=>String($(id)?.value||'').trim();
+    const goal=(Math.max(0,Number(t('lgRgH'))||0)*60)+Math.max(0,Math.min(59,Number(t('lgRgM'))||0));
+    return {sl:t('lgRgSl'),el:t('lgRgEl'),gs:t('lgRgGs'),ge:t('lgRgGe'),goal};
+  }
+  function mount(after,v,show){
+    let b=$('lgRgBox');
+    if(!show){if(b)b.remove();return;}
+    if(!b){b=document.createElement('div');b.id='lgRgBox';b.innerHTML=html(v);after.insertAdjacentElement('afterend',b);}
+  }
+  /* --- 일상 · 프리타임 편집 창 --- */
+  function rtSync(){
+    try{
+      const sel=$('rType'),isR=sel&&sel.value==='range',to=$('rTimeOptions');if(!to)return;
+      const tg=$('rTarget'),tw=tg&&(tg.closest('.edF')||tg.parentElement);
+      if(tw&&tw!==to)tw.style.display=isR?'none':'';
+      const id=$('rId')?.value||'',r=id?loadLifeRoutines().find(x=>x.id===id):null;
+      const v=r&&r.range?{sl:r.rsl,el:r.rel,gs:r.rgs,ge:r.rge,goal:Number(r.target)||0}:{};
+      if(isR)to.classList.remove('hide');
+      mount(to,v,isR);
+    }catch(e){console.warn(e);}
+  }
+  try{lgWrapAny('toggleRoutineTypeFields',f=>function(){const r=f.apply(this,arguments);rtSync();return r;});}catch(e){}
+  try{lgWrap('openRoutineModal',9000950,function(f){return function(){$('lgRgBox')?.remove();const r=f.apply(this,arguments);setTimeout(rtSync,60);setTimeout(rtSync,400);return r;};});}catch(e){}
+  try{lgWrap('saveRoutineFromModal',9000950,function(f){return function(){
+    const sel=$('rType'),isR=sel&&sel.value==='range'&&$('lgRgBox'),v=isR?read():null;
+    const idEl=$('rId');if(isR&&idEl&&!idEl.value)idEl.value=`life_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+    const id=idEl?idEl.value:'';
+    if(isR&&$('rTarget'))$('rTarget').value=v.goal||'';
+    const r=f.apply(this,arguments);
+    const fin=()=>{try{if(!isR)return;const L=loadLifeRoutines(),i=L.findIndex(x=>x.id===id);if(i<0)return;
+      const n={...L[i],rsl:v.sl||undefined,rel:v.el||undefined,rgs:v.gs||undefined,rge:v.ge||undefined,target:v.goal||0};
+      Object.keys(n).forEach(k=>n[k]===undefined&&delete n[k]);L[i]=n;saveLifeRoutines(L);}catch(e){console.warn(e);}};
+    if(r&&typeof r.then==='function')return r.then(x=>{fin();return x;});
+    fin();return r;
+  };});}catch(e){}
+  /* --- 퀵로그 편집 창 --- */
+  function qlSync(){
+    try{
+      const t=$('oneOffEditType'),isR=t&&t.value==='range',anchor=$('oneOffUnitField')||$('oneOffTypeHint');if(!anchor)return;
+      const id=$('oneOffEditId')?.value||'';
+      mount(anchor,id?qoAll()[id]:{},isR);
+    }catch(e){console.warn(e);}
+  }
+  try{lgWrapAny('updateOneOffEditorFields',f=>function(){const r=f.apply(this,arguments);qlSync();return r;});}catch(e){}
+  try{lgWrapAny('openOneOffRecordEditor',f=>function(){$('lgRgBox')?.remove();const r=f.apply(this,arguments);setTimeout(qlSync,60);return r;});}catch(e){}
+  try{lgWrapAny('saveOneOffRecordEditor',function(f){return function(){
+    const t=$('oneOffEditType'),isR=t&&t.value==='range'&&$('lgRgBox'),v=isR?read():null;
+    const id=$('oneOffEditId')?.value||'',name=($('oneOffEditName')?.value||'').trim(),before=new Set(loadOneOffDefinitions().map(d=>d.id));
+    const r=f.apply(this,arguments);
+    const fin=()=>{try{if(!isR)return;let did=id;if(!did){const nd=loadOneOffDefinitions().filter(d=>!before.has(d.id)&&d.name===name);did=nd.length?nd[nd.length-1].id:'';}if(did)qoSet(did,v);}catch(e){}};
+    if(r&&typeof r.then==='function')return r.then(x=>{fin();return x;});
+    fin();return r;
+  };});}catch(e){}
+  /* --- 기록 창: 이름 · 목표 --- */
+  let pend=null;
+  try{lgWrapAny('openOneOffQuick',f=>function(id){try{pend=(typeof qkOf==='function'&&qkOf(id)==='range')?qoAll()[id]||null:null;}catch(e){pend=null;}try{return f.apply(this,arguments);}finally{pend=null;}});}catch(e){}
+  try{const ro=rmRangeOpen;rmRangeOpen=function(title,init,cb,opt){
+    opt=Object.assign({},opt||{});
+    try{
+      if(pend){if(!opt.sl&&pend.sl)opt.sl=pend.sl;if(!opt.el&&pend.el)opt.el=pend.el;if(!opt.goal&&pend.goal)opt.goal=pend.goal;opt.gs=pend.gs;opt.ge=pend.ge;}
+      else if(!opt.gs&&!opt.ge){const r=loadLifeRoutines().find(x=>x.range&&(opt.id?x.id===opt.id:x.name===title));if(r){opt.gs=r.rgs;opt.ge=r.rge;if(!opt.sl&&r.rsl)opt.sl=r.rsl;if(!opt.el&&r.rel)opt.el=r.rel;}}
+    }catch(e){}
+    return ro.call(this,title,init,cb,opt);
+  };}catch(e){}
+  try{lgWrap('openRoutineInputSheet',9000950,function(f){return function(ctx){
+    const o0=pend;const r=f.apply(this,arguments);
+    try{if(ctx&&ctx.mode==='range'){
+      let o=o0;
+      if(!o){const x=loadLifeRoutines().find(y=>y.range&&(ctx.id?y.id===ctx.id:y.name===ctx.title));if(x)o={sl:x.rsl,el:x.rel,gs:x.rgs,ge:x.rge};}
+      if(o&&(o.gs||o.ge))setTimeout(()=>{try{const row=document.querySelector('#routineInputWrap .rgRow');if(!row||row.parentElement.querySelector('.rgGoalT'))return;
+        const d=document.createElement('div');d.className='rgGoalT';
+        d.textContent='목표 '+[o.gs?`${o.sl||'시작'} ${o.gs}`:'',o.ge?`${o.el||'끝'} ${o.ge}`:''].filter(Boolean).join(' · ');row.insertAdjacentElement('afterend',d);}catch(e){}},0);
+    }}catch(e){}
+    return r;
+  };});}catch(e){}
 })();
