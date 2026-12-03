@@ -12674,7 +12674,7 @@ document.addEventListener('click',e=>{
    캘린더: 왼쪽 '메모 | 메모 with 누구랑', 오른쪽 '장소 | 시간' · 기록 틀 만들기 창도 같은 방식 */
 (function(){
   const $=id=>document.getElementById(id);
-  const KINDS=[['tag','태그 기록','여러 개 골라 담기'],['item','항목별 기록','항목을 고른 뒤 골라 담기'],['free','자유 기록','원하는 내용을 자유롭게']];
+  const KINDS=[['tag','태그 기록','여러 개 골라 담기'],['item','분류 기록','분류를 고른 뒤 태그를 골라 담기'],['free','자유 기록','원하는 내용을 자유롭게']];
   const WITH=[['when','언제'],['where','어디서'],['who','누구랑']];
   const isWhere=f=>f.type==='pick'&&/어디서|장소/.test(f.label||'');
   window.mtInfer=function(t){

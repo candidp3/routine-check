@@ -19,3 +19,10 @@
     window[fn]=function(){const r=o.apply(this,arguments);try{if(r&&typeof r.then==='function')r.then(()=>set(arguments));else set(arguments);}catch(e){}return r;};
   });
 })();
+
+/* ===== 1203-14 타이머: 앱에서 끄거나 취소하면 알림바 · 위젯도 바로 (기다리지 않음) ===== */
+(function(){
+  const now=()=>{try{window.lgTimerNotiSync&&lgTimerNotiSync(true);}catch(e){}try{const w=window.LogonlyWidget;if(w&&w.update&&!(typeof tdIsPast==='function'&&tdIsPast()))w.update(JSON.stringify(lgWidgetData()));}catch(e){}};
+  try{const sa=saveActivityTimer;saveActivityTimer=function(t){const r=sa.apply(this,arguments);if(!t)setTimeout(now,0);return r;};}catch(e){}
+  try{const st=stopActivityTimer;stopActivityTimer=function(){const r=st.apply(this,arguments);setTimeout(now,0);return r;};}catch(e){}
+})();

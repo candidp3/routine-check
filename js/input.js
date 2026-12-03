@@ -441,7 +441,7 @@
     const rows=fs.map((f,i)=>{
       if(f.type==='bar')return `<div class="te2Row te2Bar"><span>구분선 |</span>${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;
       if(tplEd.m&&isWho(f))return `<div class="te2Row te2Fix"><span class="te2Nm">누구랑</span><span class="te2Tag">늘 맨 끝</span><i></i><i></i><i></i></div>`;
-      if(tplEd.m&&!isX(f))return `<div class="te2Row te2Fix"><span class="te2Nm">${E(isItem&&f.label==='내용'?'태그':f.label)}</span><span class="te2Tag">기본</span>${mv(i,-1)}${mv(i,1)}<i></i></div>`;
+      if(tplEd.m&&!isX(f))return `<div class="te2Row te2Fix"><span class="te2Nm">${E(isItem&&f.label==='내용'?'태그':isItem&&f.label==='항목'?'분류':f.label)}</span><span class="te2Tag">기본</span>${mv(i,-1)}${mv(i,1)}<i></i></div>`;
       return `<div class="te2Row"><input value="${E(f.label||'')}" maxlength="12" placeholder="칸 이름" oninput="tplEd.fields[${i}].label=this.value.replace(/[|:]/g,'')">${typeSel(f,i)}${mv(i,-1)}${mv(i,1)}<button type="button" onclick="tplEd.fields.splice(${i},1);tplEdRender()" aria-label="빼기">×</button></div>`;}).join('');
     const mine=Object.keys(tplLoadAll()).filter(id=>id!==tplEd.rid&&tplGet(id)&&tplItemName(id));
     const others=tplOthers(tplEd.rid).filter(r=>r.id!==tplEd.rid);
@@ -848,4 +848,66 @@
   const ts=tplSync;tplSync=function(){const r=ts.apply(this,arguments);try{prev();}catch(e){}return r;};
   document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#routineInputSheet'))setTimeout(()=>{try{prev();}catch(x){}},0);},true);
   window.lgTplPreview=prev;
+})();
+
+
+/* ===== 1203-10 추가/편집 창: 반복에 '자유 활동' 없음, 시간대가 프리타임이면 반복 · 잠시 쉬기 칸 숨김 (2026-12-03) ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  function vis(){
+    const blk=$('rBlock')?.value,free=blk==='free';
+    const row=document.querySelector('#routineModal .edRecRow')||$('rRecurrence')?.closest('.lifeField');if(row)row.classList.toggle('edGone',free);
+    const pw=$('rPauseWrap');if(pw&&!(row&&row.contains(pw)))pw.classList.toggle('edGone',free);
+    const dw=$('rDaysWrap')||$('rDays')?.closest('.lifeField');if(dw&&free)dw.classList.add('edGone');
+    const s=$('rRecurrence');if(s&&!free){const fo=[...s.options].find(o=>o.value==='free');if(fo){s._free=s._free||fo;fo.remove();if(s.value==='free'){s.value='daily';}try{s._refresh&&s._refresh();}catch(e){}}}
+  }
+  try{lgWrap('openRoutineModal',9000500,o=>function(){const r=o.apply(this,arguments);setTimeout(vis,0);setTimeout(vis,150);return r;});}catch(e){}
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='rBlock')setTimeout(vis,20);},true);
+})();
+
+
+/* ===== 1203-12 이전 기록: 첫 칸에 쓰는 글자 기준 · 최근 순 (2026-12-03)
+   쓰는 중이면 그 글자가 들어간 이전 기록을 최근 순으로, 비어 있으면 최근 5개. (자주 쓴 순 · 시간대 기준 없앰) ===== */
+(function(){
+  function firstText(){
+    try{
+      if(typeof tplS==='undefined'||!tplS||tplS.free)return null;
+      const f=document.querySelector('#routineInputWrap .tplBox>.tplF, #oneOffLogModal .tplBox>.tplF');if(!f)return '';
+      const inp=f.querySelector('.tplAdd,input.tplIn,textarea');return String(inp&&inp.value||'').trim();
+    }catch(e){return '';}
+  }
+  rcRender=function(){
+    const o=rcState;if(!o||!o.box||!o.box.isConnected)return;
+    const ft=firstText();
+    let q=(ft===null?String(o.input.value||''):ft).trim().toLowerCase();
+    let ids=o.items.map((x,i)=>i); /* items 는 최근 순 */
+    if(q)ids=ids.filter(i=>{const t=String(o.textOf(o.items[i])||'').toLowerCase();return t.includes(q)&&t!==q;});
+    const shown=ids.slice(0,5);
+    if(!shown.length){o.box.innerHTML='';return;}
+    o.box.innerHTML=`<div class="rcHead">${q?'찾기':'이전 기록'}</div><div class="rcChips">`+
+      shown.map(i=>`<button type="button" class="rcChip" onclick="rcPick(${i})">${escapeLife(o.textOf(o.items[i]))}</button>`).join('')+
+      (o.more&&ids.length>shown.length?`<button type="button" class="rcChip rcMore" onclick="rcState.more()">더 보기</button>`:'')+`</div>`;
+  };
+  document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('.tplBox>.tplF'))setTimeout(()=>{try{rcRender();}catch(x){}},0);},true);
+})();
+/* 1203-12: 식사 이전 기록도 최근 순 (이 항목 기록 먼저, 다른 식사 기록은 그 뒤 · 둘 다 최근 순) */
+(function(){
+  try{getPreviousMealRecords=function(routineId,limit=1000){
+    const target=loadLifeRoutines().find(r=>r.id===routineId);if(!isMealFreeRoutine(target))return [];
+    const occ=rcMealOcc(routineId),mine=rcRecentOrder(occ.filter(x=>x.rid===routineId),rcMealKey),seen=new Set(mine.map(rcMealKey));
+    return mine.concat(rcRecentOrder(occ,rcMealKey).filter(x=>!seen.has(rcMealKey(x)))).slice(0,limit);
+  };}catch(e){}
+})();
+
+/* ===== 1203-13 태그를 한 번 누르면 그 글자가 입력칸으로 돌아와 고칠 수 있음 (×는 지우기) ===== */
+(function(){
+  document.addEventListener('pointerdown',e=>{const tg=e.target.closest&&e.target.closest('.tplTag');if(tg&&!e.target.closest('button'))e.preventDefault();},true);
+  document.addEventListener('click',e=>{
+    const tg=e.target.closest&&e.target.closest('.tplTag');if(!tg||e.target.closest('button'))return;
+    const x=tg.querySelector('button'),m=/tplMultiDel\((\d+),(\d+)\)/.exec(x&&x.getAttribute('onclick')||'');if(!m)return;
+    const i=Number(m[1]),k=Number(m[2]);let v='';try{v=String((tplS.vals[i]||[])[k]||'');}catch(err){return;}
+    try{lgTplFlush&&lgTplFlush();}catch(err){}
+    tplMultiDel(i,k);
+    setTimeout(()=>{const n=document.querySelector(`.tplAdd[oninput*="tplFilterChips(${i},"]`);if(n){n.value=v;n.focus();try{n.setSelectionRange(v.length,v.length);}catch(err){}try{tplFilterChips(i,v);}catch(err){}}},20);
+  },true);
 })();

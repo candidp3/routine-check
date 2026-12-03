@@ -210,3 +210,5 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 .tplPrev.pv2 .pvR{flex:none;white-space:nowrap}
 :is(#routineInputWrap,#oneOffLogModal) .tplPrevWrap .tplPrev.pv2 span{display:block;font-size:inherit;color:inherit;margin:0}
 .tplBox>.tplPrevWrap{grid-column:1/-1;width:100%}
+/* 1203-13 태그 누르면 고치기 */
+.tplTag{cursor:text}

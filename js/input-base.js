@@ -450,7 +450,7 @@ lgWrap('tplRender',612908,function(tr){return function(){const r=tr.apply(this,a
 /* 700094. 예전 js/input.js:94 (그 자리의 lgOn 에서 켜짐) */
 lgWrap('tplRender',700094,function(tr0){return function(){
     const r=tr0.apply(this,arguments);
-    try{if(tplS&&tplS.tpl&&tplS.tpl.m&&tplS.tpl.mk==='item')document.querySelectorAll('.tplBox .tplLab').forEach(l=>{if(l.textContent.trim()==='내용')l.textContent='태그';});}catch(e){}
+    try{if(tplS&&tplS.tpl&&tplS.tpl.m&&tplS.tpl.mk==='item')document.querySelectorAll('.tplBox .tplLab').forEach(l=>{const t=l.textContent.trim();if(t==='내용')l.textContent='태그';else if(t==='항목')l.textContent='분류';});}catch(e){}
     return r;
   };},true);
 /* 700425. 예전 js/input.js:425 (그 자리의 lgOn 에서 켜짐) */
