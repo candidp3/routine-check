@@ -247,3 +247,37 @@ html[data-tc="yellow"] #routineActionButtons.rasV2 .rasSumBtn{color:#3b2e00!impo
 #routineInputWrap .rgGoalT{font-size:12.5px;color:var(--rc-mu);margin:6px 2px 0}
 #lgRgBox{grid-column:1/-1;text-align:left}
 .lgRgGrid>label,.lgRgEd .lgRgT{text-align:left;align-items:stretch}
+/* 1203-16 수치 기록 창 · 수정 창: 가운데가 아니라 위쪽에 고정 → 키보드가 올라와도 창이 튀지 않음 */
+html #dailyCareNumericModal.lifeModal{align-items:flex-start!important;padding-top:calc(env(safe-area-inset-top,0px) + 92px)!important}
+html #dailyCareNumericModal .lifeSheet{max-height:calc(100% - 100px)}
+/* 1203-18 구간 편집: 1줄 목표 시간 + 그래프 / 2줄 시작 이름 · 시작 시각 / 3줄 종료 이름 · 종료 시각 */
+.lgRgGrid>.lgRgRow1{grid-column:1/-1;display:flex;align-items:flex-end;gap:12px}
+.lgRgRow1>label{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--rc-mu);min-width:0}
+.lgRgRow1 .lgRgGph:empty{display:none}
+.lgRgRow1 .lgRgGph{flex:none}
+.lgRgRow1 .lgRgGph .edF{margin:0}
+.lgRgRow1>label,.lgRgGrid>label{text-align:left!important;align-items:stretch!important}
+/* 1203-19 레코드 GRAPH 탭 */
+.rrGTabs{display:flex;gap:4px;padding:3px;margin:2px 0 10px;border-radius:999px;background:var(--rc-soft);width:max-content}
+.rrGTabs button{height:30px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--rc-mu);font:inherit;font-size:13px}
+.rrGTabs button.on{background:var(--rc-card);color:var(--rc-tx);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* 1203-20 퀵로그 편집 창 = 프리타임 편집 창 모양 */
+#oneOffRecordModal .lifeActions{display:flex!important;align-items:center;gap:8px}
+#oneOffRecordModal .lifeActions #oneOffDeleteBtn,#oneOffRecordModal .lifeActions #qlDupBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 6px!important;font-size:13.5px!important;height:42px}
+#oneOffRecordModal .lifeActions #oneOffDeleteBtn{color:#c4554d!important}
+#oneOffRecordModal .lifeActions #qlDupBtn{color:var(--rc-tx2)!important;margin-right:auto}
+#oneOffRecordModal .lifeActions #qlDupBtn.hide,#oneOffRecordModal .lifeActions #oneOffDeleteBtn.hide{display:none!important}
+#oneOffRecordModal .lifeActions #oneOffDeleteBtn.hide+#qlDupBtn.hide+button{margin-left:auto}
+#oneOffRecordModal .lifeActions>button:not(#oneOffDeleteBtn):not(#qlDupBtn):not(.lifeSave){flex:0 0 80px!important;width:auto!important;height:42px}
+#oneOffRecordModal .lifeActions>.lifeSave{flex:1 1 0!important;width:auto!important;min-width:0!important;height:42px}
+#qlNumRow{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+#qlNumRow .edF{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left}
+#qlNumRow .edF>label:first-child{font-size:12.5px;color:var(--rc-mu);text-align:left;margin:0}
+#qlNumRow input:not([type=checkbox]){width:100%;box-sizing:border-box;min-width:0}
+#qlNumRow .edG .edGBox{height:46px;display:flex!important;align-items:center;gap:5px;cursor:pointer}
+#oneOffRecordModal #qlNumRow{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto!important;gap:8px!important;align-items:end!important}
+#oneOffRecordModal #qlNumRow .edF>label:first-child{display:block!important;white-space:nowrap}
+#oneOffRecordModal #qlNumRow .edF>label:first-child .fieldHint{display:inline!important;margin-left:4px;font-size:11.5px}
+#oneOffRecordModal #qlNumRow .edGBox{display:flex!important;flex-direction:row!important;background:transparent!important;padding:0!important;margin:0!important}
+#oneOffRecordModal #qlNumRow .edGBox input{width:20px!important;height:20px!important;accent-color:var(--rc-g);margin:0}
+#oneOffRecordModal #qlNumRow .edGT{font-size:12.5px;color:var(--rc-tx2);white-space:nowrap}
