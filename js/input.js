@@ -1477,16 +1477,26 @@
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.icOpenBtn,.ipIcBtn,[data-ic-open]');if(!b)return;
     const f=PAIRS.map(p=>$(p[1])).find(i=>i&&i._icRow&&i._icRow.contains(b));target=f?f.id:'';
     setTimeout(deco,30);},true);
+  /* 1204-27 아이콘 선택 창: [아이콘 없애기 | 취소 | 저장] — 고른 아이콘은 '저장'을 눌러야 들어감 */
+  let pend=null;
   function deco(){
     const p=$('iconPickerPopup');if(!p||p.classList.contains('hide'))return;
     const i=$(target),act=p.querySelector('.routineInputActions');if(!act)return;
-    let x=act.querySelector('.lgIcNone');
-    if(!i||!i.value.trim()){x&&x.remove();return;}
-    if(!x){x=document.createElement('button');x.type='button';x.className='lgIcNone';x.textContent='아이콘 없애기';act.prepend(x);}
-    x.onclick=()=>{const t=$(target);if(t){t.value='';t.dataset.lgNone='1';t.dataset.lgAuto='';t.dispatchEvent(new Event('input',{bubbles:true}));}p.classList.add('hide');};
+    if(!i){act.classList.remove('lgIcAct');act.innerHTML='<button type="button" class="icPopClose">닫기</button>';return;}
+    const m=/⟪([a-z0-9_]+)⟫/.exec(i?i.value:'');pend=m?m[1]:'';
+    act.classList.add('lgIcAct');
+    act.innerHTML='<button type="button" class="lgIcNone">아이콘 없애기</button><button type="button" class="lgIcCancel">취소</button><button type="button" class="lgIcSave">저장</button>';
+    if(!p.__lgIc){p.__lgIc=1;
+      p.addEventListener('click',e=>{
+        const pb=e.target.closest('.icPickBtn');
+        if(pb&&act.classList.contains('lgIcAct')){e.stopPropagation();e.preventDefault();pend=pb.dataset.ic;p.querySelectorAll('.icPickBtn').forEach(x=>x.classList.toggle('on',x===pb));return;}
+        if(e.target.closest('.lgIcNone')){e.stopPropagation();pend='';p.querySelectorAll('.icPickBtn.on').forEach(x=>x.classList.remove('on'));return;}
+        if(e.target.closest('.lgIcCancel')){e.stopPropagation();p.classList.add('hide');return;}
+        if(e.target.closest('.lgIcSave')){e.stopPropagation();const t=$(target);
+          if(t){const nv=pend?`⟪${pend}⟫`:'';if(t.value!==nv){t.value=nv;t.dataset.lgAuto='';t.dataset.lgNone=nv?'':'1';t.dispatchEvent(new Event('input',{bubbles:true}));}}
+          p.classList.add('hide');return;}
+      },true);}
   }
-  /* 아이콘을 직접 고르면 자동 표시는 멈춤 */
-  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#iconPickerPopup .icPickBtn')){const t=$(target);if(t){t.dataset.lgAuto='';t.dataset.lgNone='';}}},true);
 })();
 
 /* ===== 1204-15 지운 항목은 지운 날에만 되살리기 (일상 루틴 · 프리타임 · 퀵로그 · 데일리케어 모두)
@@ -1534,4 +1544,48 @@
       const memo=!!(lab&&/^내용$/.test(lab.textContent.trim()));if(m&&m.classList.contains('lgMemoMode')!==memo)m.classList.toggle('lgMemoMode',memo);
       if(memo&&ta){ta.placeholder='';setTimeout(()=>{try{if(!m.classList.contains('hide')&&!ta.closest('.hide'))ta.focus();}catch(e){}},120);}}catch(e){}
     try{const t=document.getElementById('olTitle');if(t){const n=[...t.childNodes].find(x=>x.nodeType===3&&/ 기록 수정\s*$/.test(x.nodeValue));if(n)n.nodeValue=n.nodeValue.replace(/ 기록 수정\s*$/,'');}}catch(e){}return r;});}catch(e){}
+})();
+
+/* ===== 1204-24 레코드: 위 상자(주·월·년)가 아래 상자에 겹쳐 모서리가 깨지던 것 ===== */
+(function(){
+  function fix(){try{const h=document.querySelector('#viewAll_v2 .recordHero');if(!h||!h.offsetParent||window.scrollY>2)return;
+    h.style.marginTop='0px';const ps=h.style.position;h.style.position='static';const nat=h.getBoundingClientRect().top;h.style.position=ps;
+    const st=parseFloat(getComputedStyle(h).top)||0;const d=Math.max(0,Math.round((st-nat)*100)/100);h.style.marginTop=d+'px';}catch(e){}}
+  window.lgFixRecordHero=fix;
+  try{lgWrapAny('renderRecordDashboard',f=>function(){const r=f.apply(this,arguments);requestAnimationFrame(fix);return r;});}catch(e){}
+  window.addEventListener('resize',()=>requestAnimationFrame(fix));
+})();
+
+/* ===== 1204-28 달력: 일상 루틴 · 프리타임의 숫자 · 단계 기록은 퀵로그 상자에서 빼고,
+   달력 FREE TIME 상자 글은 프리타임 창 오늘 기록 캡슐과 같게 (20분 · 40 / 50kg · 좋음 · 항목 | 내용) ===== */
+(function(){
+  const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
+  const has=x=>x!==null&&x!==undefined&&x!==''&&isFinite(Number(x));
+  function sum(r,k,log){
+    if(!r)return '';
+    const lt=typeof ltOf==='function'?ltOf(r):'';
+    try{
+      if(lt==='numeric'){const v=dailyCareNumericValue(k,ltDefId(r.id));const tg=Number(r.target)>0?Number(r.target):0;return has(v)?fmt(v)+(tg?' / '+fmt(tg):'')+(r.ltUnit||''):'';}
+      if(lt==='mood'){const a=oneOffLogsOn(k,ltDefId(r.id));return a.length?(MOOD_LABELS[a[a.length-1].x.value]||''):'';}
+    }catch(e){}
+    let v='';
+    try{if(r.range){const m=/^(\d\d:\d\d)~(\d\d:\d\d)/.exec(log&&log.memo||'');if(m)v=`${m[1]}~${m[2]} · ${lgDurText(lgRangeSpan(m[1],m[2]))}`;}}catch(e){}
+    if(!v&&window.ftVal)v=ftVal(r,log)||'';
+    try{if(r.type==='time'&&rasIsReading(r)){const bk=rasBooksOf(k);if(bk)v=(v?v+' · ':'')+bk;}}catch(e){}
+    try{const ents=freeLogEntries(log);if(ents.length&&window.ftMemo){const s=ftMemo(r,ents[0]);v=v?v+' · '+s:s;}}catch(e){}
+    return v;
+  }
+  window.lgFreeSum=sum;
+  try{const b=buildCalendarDayRecord;buildCalendarDayRecord=function(k){
+    const d=b.apply(this,arguments);
+    try{if(d&&Array.isArray(d.free)){const logs=loadLifeLogs()[k]||[],rs=loadLifeRoutines();
+      d.free=d.free.map(f=>{const r=(f[3]&&rs.find(x=>x.id===f[3]))||rs.find(x=>x.block==='free'&&x.name===f[0]);if(!r)return f;
+        const log=logs.find(x=>x&&x.routineId===r.id);const ents=freeLogEntries(log);
+        let t;if(typeof f[4]==='number'&&f[4]>=0&&ents.length>1)t=window.ftMemo?ftMemo(r,ents[f[4]]):ents[f[4]];else t=sum(r,k,log);
+        const g=f.slice();g[2]=t||'';return g;});}}catch(e){console.warn(e);}
+    return d;};}catch(e){}
+  /* 퀵로그 상자: 루틴에서 쓴 숫자 · 단계(rl_)는 뺌 */
+  try{const q=quickLogItems;quickLogItems=function(k,cal){const a=q.apply(this,arguments);if(!cal||!Array.isArray(a))return a;
+    try{const rl=new Set(loadLifeRoutines().map(r=>r.name));const ql=new Set(loadOneOffDefinitions().filter(d=>!String(d.id).startsWith('rl_')&&!d.hidden).map(d=>qlName?qlName(d):d.name));
+      return a.filter(x=>{const c=String(x&&x.c||'');if(/'rl_/.test(c))return false;const n=x&&x.n;return !(n&&rl.has(n)&&!ql.has(n));});}catch(e){return a;}};}catch(e){}
 })();

@@ -277,22 +277,24 @@
   }
   const saveVis=v=>{try{localStorage.setItem(VK,JSON.stringify(v));}catch(e){}};
   window.rrG4Pick2=function(){
-    const L=lists(),v=vis();let P=CURP;
+    const L=lists(),v=JSON.parse(JSON.stringify(vis()));let P=CURP;const OPEN=new Set();
     document.getElementById('lgGPick')?.remove();
     const o=document.createElement('div');o.id='lgGPick';o.className='routineActionOverlay';
     const draw=()=>{const c=v[P],off=new Set(c.off),hide=new Set(c.hide);
-      const secs=TABS.filter(([k])=>L[k].length).map(([k,nm])=>`<div class="lgGpSec${off.has(k)?' off':''}"><label class="lgGpHd"><span><b>${E(nm)}</b><em>${E(DESC[k])}</em></span><input type="checkbox" data-tab="${k}" ${off.has(k)?'':'checked'}></label>
-        <div class="lgGpItems">${L[k].map(d=>`<label class="lgGpRow"><span>${E(d.name)}</span><input type="checkbox" data-id="${E(d.id)}" ${hide.has(d.id)?'':'checked'} ${off.has(k)?'disabled':''}></label>`).join('')}</div></div>`).join('');
-      o.innerHTML=`<div class="routineActionCard lgGpCard"><div class="routineActionTitle">그래프에 보일 것</div>
+      const secs=TABS.filter(([k])=>L[k].length).map(([k,nm])=>{const n=L[k].length,on=L[k].filter(d=>!hide.has(d.id)).length,op=OPEN.has(k);
+        return `<div class="lgGpSec${off.has(k)?' off':''}${op?' open':''}"><div class="lgGpHd"><button type="button" class="lgGpMore" data-more="${k}"><b>${E(nm)}</b><em>${E(DESC[k])}</em><i>${off.has(k)?'숨김':`${on}/${n}개 보임`} ${op?'⌃':'⌄'}</i></button><label class="lgGpSw"><input type="checkbox" data-tab="${k}" ${off.has(k)?'':'checked'}><span></span></label></div>
+        ${op?`<div class="lgGpItems">${L[k].map(d=>`<label class="lgGpRow"><span>${E(d.name)}</span><input type="checkbox" data-id="${E(d.id)}" ${hide.has(d.id)?'':'checked'} ${off.has(k)?'disabled':''}></label>`).join('')}</div>`:''}</div>`;}).join('');
+      o.innerHTML=`<div class="routineActionCard lgGpCard"><div class="routineActionTitle">보고 싶은 그래프만 골라요</div>
         <div class="lgGpSeg">${['week','month','year'].map(p=>`<button type="button" data-p="${p}" class="${p===P?'on':''}">${PN[p]}</button>`).join('')}</div>
         <div class="lgGpList">${secs||'<div class="lgGpEmpty">그래프로 볼 수 있는 기록이 아직 없어요.</div>'}</div>
-        <div class="routineInputActions"><button type="button" class="primary" data-x="1">닫기</button></div></div>`;
+        <div class="lifeActions lgGpAct"><button type="button" data-x="0">취소</button><button type="button" class="lifeSave" data-x="1">저장</button></div></div>`;
       o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{P=b.dataset.p;draw();});
-      o.querySelectorAll('input[data-tab]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].off);if(i.checked)t.delete(i.dataset.tab);else t.add(i.dataset.tab);v[P].off=[...t];saveVis(v);draw();});
-      o.querySelectorAll('input[data-id]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].hide);if(i.checked)t.delete(i.dataset.id);else t.add(i.dataset.id);v[P].hide=[...t];saveVis(v);});
-      o.querySelector('[data-x="1"]').onclick=done;};
-    const done=()=>{o.remove();renderRecordDashboard();};
-    o.addEventListener('click',e=>{if(e.target===o)done();});
+      o.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const k=b.dataset.more;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);draw();});
+      o.querySelectorAll('input[data-tab]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].off);if(i.checked)t.delete(i.dataset.tab);else t.add(i.dataset.tab);v[P].off=[...t];draw();});
+      o.querySelectorAll('input[data-id]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].hide);if(i.checked)t.delete(i.dataset.id);else t.add(i.dataset.id);v[P].hide=[...t];draw();});
+      o.querySelector('[data-x="0"]').onclick=()=>o.remove();
+      o.querySelector('[data-x="1"]').onclick=()=>{saveVis(v);o.remove();renderRecordDashboard();};};
+    o.addEventListener('click',e=>{if(e.target===o)o.remove();});
     draw();document.body.appendChild(o);
   };
   function card(period){
@@ -322,18 +324,19 @@
       const tips=vals.map((v,i)=>`${year?labels[i]+'월':period==='week'?labels[i]:(rrCursor.getMonth()+1)+'/'+labels[i]} · ${v===null?'기록 없음':fmt(v)}`);
       body=rrLine(vals,tips,barLabs);note='점을 눌러 수치를 확인하세요.';
       const real=vals.filter(Number.isFinite);avgTxt=real.length?`최근 ${fmt(real[real.length-1])}`:'';
-    }else if(TAB==='flow'&&!year){
-      const r=flowRows(def,days,period==='week'?labels:days.map((d,i)=>`${i+1}`));body=r.html;note='막대를 눌러 시간을 확인하세요.';
+    }else if(TAB==='flow'&&period==='week'){
+      const r=flowRows(def,days,labels);body=r.html;note='막대를 눌러 시간을 확인하세요.';
       const real=r.mins.filter(Number.isFinite);avgTxt=real.length?`평균 ${rrFmtMin(rrAvg(real))}`:'';
     }else{
       let vals;
-      if(TAB==='flow')vals=months.map(ds=>{const a=ds.map(d=>ivOf(def,iso(d))).filter(Boolean).map(v=>v[2]);return a.length?Math.round(rrAvg(a)):null;});
+      if(TAB==='flow'&&!year)vals=days.map(d=>{const v=ivOf(def,iso(d));return v?v[2]:null;});
+      else if(TAB==='flow')vals=months.map(ds=>{const a=ds.map(d=>ivOf(def,iso(d))).filter(Boolean).map(v=>v[2]);return a.length?Math.round(rrAvg(a)):null;});
       else if(year)vals=months.map(ds=>{const a=ds.map(d=>rrMetricValueForDate(def,iso(d))).filter(Number.isFinite);return a.length?Math.round(rrAvg(a)*10)/10:null;});
       else vals=days.map(d=>rrMetricValueForDate(def,iso(d)));
       let goal=rrMetricGoalDef(def);try{if(def._dc){const t=Number((xq()[def._dc]||{}).target);if(t>0)goal=t;}}catch(e){}
       const max=Math.max(goal?goal*1.25:0,...vals.filter(Number.isFinite).map(Number),1);
       const tips=vals.map((v,i)=>`${year?labels[i]+'월':period==='week'?labels[i]:(rrCursor.getMonth()+1)+'/'+labels[i]} · ${TAB==='flow'?(v===null?'기록 없음':rrFmtMin(v)):fmt(v)}`);
-      body=rrBars(vals,goal,max,tips,barLabs);note=TAB==='flow'?'월 평균 시간이에요. 막대를 눌러 확인하세요.':'막대를 눌러 수치를 확인하세요.';
+      body=rrBars(vals,goal,max,tips,barLabs);note=TAB==='flow'?(year?'월 평균 시간이에요. 막대를 눌러 확인하세요.':'막대를 눌러 시간을 확인하세요.'):'막대를 눌러 수치를 확인하세요.';
       avgTxt=`평균 ${TAB==='flow'?rrFmtMin(rrAvg(vals)):fmt(rrAvg(vals))}${goal?` · 목표 ${TAB==='flow'?rrFmtMin(goal):fmt(goal)}`:''}`;
     }
     return `<div class="rr-card rrG4Card"><h2>${head} <span class="rr-card-note rr-duration-note">${E(def.name)}${avgTxt?' '+E(avgTxt):''}</span>${pick}</h2>${tabs}${chips}${body}<div class="rr-card-note">${note}</div></div>`;
