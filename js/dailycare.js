@@ -115,7 +115,7 @@
     const id=addId,raw=String(document.getElementById('dailyCareNumericPopupInput')?.value??'').trim();if(!raw)return;
     const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||!v)return;
     adjustDailyCareForDate(activeDateKey,id,v);closeCustomDailyCareNumericPopup();
-    ['renderCustomDailyCare','renderDailyCareDashboard','render','renderLifeGuide'].forEach(n=>{try{if(typeof window[n]==='function')window[n]();}catch(e){}});
+    ['update','renderCustomDailyCare','renderDailyCareDashboard','render','renderLifeGuide'].forEach(n=>{try{if(typeof window[n]==='function')window[n]();}catch(e){}});
   };});}catch(e){}
   const mm=dcMoreMenu;
   dcMoreMenu=function(id){
@@ -213,9 +213,23 @@
     if(d.type==='duration')return (d.id==='sleep'||d.durationTrackStart||d.durationTrackEnd)?'flow':'dur';
     return null;
   }
+  /* 지운 항목: 기록이 하나도 없으면 그래프에서 뺌 (기록이 있으면 지난 기록 보기용으로 남김) */
+  function gone(d){
+    const id=String(d.id||'');
+    try{
+      if(id.startsWith('rl_'))return !loadLifeRoutines().some(r=>'rl_'+r.id===id);
+      if(d.oneOff)return !loadOneOffDefinitions().some(o=>o.id===id);
+    }catch(e){}
+    return false;
+  }
+  window.lgDefHasRec=function(id){
+    try{const V=getDailyCareValues()||{};for(const k in V){const v=V[k]&&V[k][id];if(v!==undefined&&v!==null&&v!=='')return true;}}catch(e){}
+    try{const L=loadOneOffLogs()||{};for(const k in L){if((L[k]||[]).some(x=>x&&x.defId===id))return true;}}catch(e){}
+    return false;
+  };
   function lists(){
     const out={chg:[],acc:[],dur:[],flow:[]},x=xq();
-    try{out.chg=rrNumericDefs();}catch(e){}
+    try{out.chg=rrNumericDefs().filter(d=>!(gone(d)&&!lgDefHasRec(d.id)));}catch(e){}
     try{rrTrackableMetricDefs().forEach(d=>{const k=kindOf(d);if(!k)return;if(d._dc&&x[d._dc]&&x[d._dc].graph===false)return;out[k].push(d);});}catch(e){}
     return out;
   }
@@ -294,4 +308,36 @@
   [['rrRenderWeek','week'],['rrRenderMonth','month'],['rrRenderYear','year']].forEach(([fn,p])=>{
     const o=window[fn];if(typeof o!=='function')return;window[fn]=function(){const r=o.apply(this,arguments);swap(p);return r;};
   });
+})();
+
+/* ===== 1204: 일상 루틴 · 프리타임 항목을 지우면, 기록이 없는 숨은 수치 · 단계 항목(rl_…)도 같이 정리 ===== */
+(function(){
+  const sv=saveLifeRoutines;
+  saveLifeRoutines=function(list){
+    const r=sv.apply(this,arguments);
+    try{const ids=new Set((list||[]).map(x=>'rl_'+x.id));const D=loadOneOffDefinitions();
+      const drop=D.filter(d=>String(d.id).startsWith('rl_')&&!ids.has(d.id)&&!lgDefHasRec(d.id)).map(d=>d.id);
+      if(drop.length){saveOneOffDefinitions(D.filter(d=>!drop.includes(d.id)));try{syncOneOffNumericDefs();}catch(e){}}}catch(e){}
+    return r;
+  };
+})();
+
+/* ===== 1204: 달력 > QUICK LOG — 숫자 기록도 눌러서 수정 · 삭제 (MEALS처럼) ===== */
+(function(){
+  window.lgCalNum=function(id,k){
+    const d=(loadOneOffDefinitions().find(x=>x.id===id))||{};const nm=String(d.name||'').replace(/⟪[a-z0-9_]+⟫\s*/g,'').trim()||'기록';
+    const v=dailyCareNumericValue(k,id);let unit=d.unit||'';if(String(id).startsWith('rl_')){const r=loadLifeRoutines().find(x=>'rl_'+x.id===id);if(r)unit=r.ltUnit||unit;}
+    const re=()=>{try{ltSync([k]);}catch(e){}try{renderCalendarDetail(k);}catch(e){}try{renderLifeCalendar();}catch(e){}try{renderRecordDashboard();}catch(e){}};
+    lgReSheet(nm,[{txt:`${formatDailyCareNumber(v)}${unit}`,edit:()=>{
+      const prev=activeDateKey;activeDateKey=k;openCustomDailyCareNumericPopup(id);
+      const m=document.getElementById('dailyCareNumericModal');if(!m){activeDateKey=prev;return;}
+      const ob=new MutationObserver(()=>{if(m.classList.contains('hide')){ob.disconnect();activeDateKey=prev;re();}});ob.observe(m,{attributes:true,attributeFilter:['class']});
+    }}],()=>{const all=getDailyCareValues();if(all[k]){delete all[k][id];if(!Object.keys(all[k]).length)delete all[k];localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));}re();});
+  };
+  const qi=quickLogItems;
+  quickLogItems=function(k,cal){
+    const a=qi.apply(this,arguments);if(!cal)return a;
+    try{const defs=loadOneOffDefinitions().filter(d=>d.type==='numeric');
+      return a.map(x=>{if(x.c)return x;const d=defs.find(dd=>qlName(dd)===x.n);return d?{...x,c:`lgCalNum('${d.id}','${k}')`}:x;});}catch(e){return a;}
+  };
 })();

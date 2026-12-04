@@ -3393,7 +3393,7 @@ function openSnackRecord(dateKey=lifeLogKey(),index=null){
   const rows=loadSnackRecords()[dateKey]||[],old=index===null?null:rows[index];
   openRoutineInputSheet({
     mode:'snack',
-    title:index===null?snackBtn().name:snackBtn().name+' 기록 수정',
+    title:(old&&old.label)||snackBtn().name, /* 1204: 수정 창 제목은 그 항목 이름 (프리타임처럼) */
     hint:index===null?'먹은 간식을 간단히 적어주세요.':'내용과 시간을 수정할 수 있어요.',
     dateKey,index,
     value:old?.text||'',label:old?(old.label||''):(snackBtn().name!=='간식'?snackBtn().name:''),
@@ -7328,8 +7328,8 @@ function restoreSnackButton(){try{localStorage.removeItem('snackButtonDeleted_v1
     r.apply(this,arguments);
     const root=document.getElementById('oneOffSettingsList');if(!root)return;
     const row=root.querySelector('.oneOffSettingRow');
-    if(snackDeleted()){row?.remove();root.insertAdjacentHTML('beforeend','<button type="button" class="lifeMiniBtn dcRestore" onclick="restoreSnackButton()">+ 삭제한 간식 항목 다시 추가</button>');}
-    else if(row){row.querySelector('.oneOffVisBtn')?.insertAdjacentHTML('afterend','<button class="uiDangerText" onclick="event.stopPropagation();deleteSnackButton()">삭제</button>');}
+    /* 1204: 간식은 이제 일반 퀵로그 항목(1203-11) → 예전 '간식 버튼' 줄은 빼고, '삭제한 간식 항목 다시 추가' 버튼은 두지 않음 */
+    if(row&&/기본 항목/.test(row.textContent))row.remove();
   };
 })();
 
@@ -8360,7 +8360,7 @@ function rcRender(){
   if(q)ids=o.items.map((x,i)=>i).filter(i=>{const t=o.textOf(o.items[i]).toLowerCase();return t.includes(q)&&t!==q;});
   const shown=ids.slice(0,4);
   if(!shown.length&&q){o.box.innerHTML='';return;}
-  o.box.innerHTML=`<div class="rcHead">${q?'찾기':'이전 기록'}</div><div class="rcChips">`+
+  o.box.innerHTML=`<div class="rcHead">이전 기록</div><div class="rcChips">`+
     shown.map(i=>`<button type="button" class="rcChip" onclick="rcPick(${i})">${escapeLife(o.textOf(o.items[i]))}</button>`).join('')+
     (o.more&&o.items.length>shown.length?`<button type="button" class="rcChip rcMore" onclick="rcState.more()">더 보기</button>`:'')+`</div>`;
 }
@@ -12624,7 +12624,7 @@ document.addEventListener('click',e=>{
 (function(){
   const $=id=>document.getElementById(id);
   function tidy(){
-    document.querySelectorAll('#routineModal .edG .edGBox').forEach(b=>{if(!b.querySelector('.edGT')){const s=document.createElement('span');s.className='edGT';s.textContent='기록 화면';b.appendChild(s);}});
+    document.querySelectorAll('#routineModal .edG .edGBox').forEach(b=>{if(!b.querySelector('.edGT')){const s=document.createElement('span');s.className='edGT';s.textContent='보이기';b.appendChild(s);}});
     ['rLtUnitWrap','rCountOptions','rTimeOptions'].forEach(id=>$(id)?.querySelectorAll(':scope>.edHint').forEach(h=>h.remove()));
     const pw=$('rPauseWrap'),lb=pw&&pw.querySelector(':scope>label');if(lb&&!lb.__v4){lb.__v4=1;lb.innerHTML='잠시 쉬기 <span class="fieldHint">이 날까지</span>';}
     const ml=$('rIsMeal')?.closest('label');if(ml&&ml.lastChild&&ml.lastChild.nodeType===3)ml.lastChild.textContent='식사 기록에 넣기';

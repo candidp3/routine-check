@@ -887,7 +887,7 @@
       ids=ids.map(i=>({i,r:rank(i)})).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r||a.i-b.i).map(x=>x.i);}
     const shown=ids.slice(0,5);
     if(!shown.length){o.box.innerHTML='';return;}
-    o.box.innerHTML=`<div class="rcHead">${q?'찾기':'이전 기록'}</div><div class="rcChips">`+
+    o.box.innerHTML=`<div class="rcHead">이전 기록</div><div class="rcChips">`+
       shown.map(i=>`<button type="button" class="rcChip" onclick="rcPick(${i})">${escapeLife(o.textOf(o.items[i]))}</button>`).join('')+
       (o.more&&ids.length>shown.length?`<button type="button" class="rcChip rcMore" onclick="rcState.more()">더 보기</button>`:'')+`</div>`;
   };
@@ -931,7 +931,8 @@
       });
     }catch(e){}
   }
-  try{lgWrap('rcRender',9000700,function(f){return function(){const r=f.apply(this,arguments);sync();return r;};});}catch(e){}
+  /* rcRender는 lgBase가 없어 lgWrap이 안 걸림 → 지금 함수를 그대로 감쌈 (1204: 이전 기록이 입력한 글자로 걸러지지 않던 원인) */
+  try{const f=rcRender;rcRender=function(){const r=f.apply(this,arguments);sync();return r;};}catch(e){}
   try{lgWrap('tplRender',9000700,function(f){return function(){const r=f.apply(this,arguments);setTimeout(sync,0);return r;};});}catch(e){}
   document.addEventListener('focusin',()=>setTimeout(sync,0),true);
   window.lgRcSync=sync;
@@ -1107,10 +1108,19 @@
   }
   function refresh(){try{ltSync([lifeLogKey()]);}catch(e){}['renderCustomDailyCare','renderDailyCareDashboard','renderOneOffQuick','renderOneOffTodayLogs','renderLifeGuide','render'].forEach(n=>{try{if(typeof window[n]==='function')window[n]();}catch(e){}});}
   /* 수정 창에서 삭제 버튼 숨김 */
+  /* 앞 팝업에 '기록 삭제'가 있으면 수정 창의 삭제 버튼은 숨김 (창이 닫히면 다시 원래대로) */
   function noDel(){
-    ['dailyCareNumericDeleteBtn','oneOffLogDeleteBtn','olDeleteBtn','rgDel'].forEach(id=>{const b=$(id);if(b)b.classList.add('hide');});
-    document.querySelectorAll('#oneOffLogModal .lifeActions button,#dailyCareNumericModal .lifeActions button,#dailyCareNumericModal .cmFix button,#routineInputWrap .cmFix button').forEach(b=>{if(/^(삭제|기록 삭제|기록 지우기)$/.test(b.textContent.trim()))b.classList.add('hide');});
+    ['dailyCareNumericDeleteBtn','oneOffLogDeleteBtn','olDeleteBtn','rgDel'].forEach(id=>{const b=$(id);if(b)b.classList.add('lgNoDel');});
+    document.querySelectorAll('#oneOffLogModal .lifeActions button,#dailyCareNumericModal .lifeActions button,#dailyCareNumericModal .cmFix button,#routineInputWrap .cmFix button,#routineInputSheet .routineInputActions button,#routineInputWrap .rasDel,#routineInputSheet .lifeDelete').forEach(b=>{if(/^(삭제|기록 삭제|기록 지우기)$/.test(b.textContent.trim()))b.classList.add('lgNoDel');});
   }
+  const clearNoDel=m=>m.querySelectorAll('.lgNoDel').forEach(b=>b.classList.remove('lgNoDel'));
+  function watch(){['routineInputSheet','oneOffLogModal','dailyCareNumericModal'].forEach(id=>{const m=$(id);if(!m||m.__lgND)return;m.__lgND=1;
+    new MutationObserver(()=>{if(m.classList.contains('hide'))clearNoDel(m);}).observe(m,{attributes:true,attributeFilter:['class']});});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  /* 일상 루틴 · 프리타임 팝업(기록 상자 → 수정 창)도 같게 */
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#routineActionButtons .rasSumBtn');if(!b)return;
+    const hasDel=[...document.querySelectorAll('#routineActionButtons button')].some(x=>x.textContent.trim()==='기록 삭제');if(!hasDel)return;
+    try{lgReReveal();}catch(x){}[0,60,140,300].forEach(ms=>setTimeout(noDel,ms));},true);
   window.lgReNoDel=noDel;
   const keep=(fn)=>function(){const a=arguments,s=this,prev=REPLAY;REPLAY=()=>fn.apply(s,a);try{return fn.apply(s,a);}finally{REPLAY=prev;}};
   const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
@@ -1225,13 +1235,13 @@
     const uf=$('oneOffUnitField'),ui=$('oneOffEditUnit');
     if(uf&&ui&&!$('qlNumRow')){
       const row=document.createElement('div');row.id='qlNumRow';row.className='qlNumRow dailyCareFormWide';
-      row.innerHTML=`<div class="edF"><label>단위</label></div><div class="edF"><label>목표 <span class="fieldHint">선택</span></label><input id="qlTarget" type="number" step="any" inputmode="decimal" placeholder="예: 50"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;
+      row.innerHTML=`<div class="edF"><label>단위</label></div><div class="edF"><label>목표 <span class="fieldHint">선택</span></label><input id="qlTarget" type="number" step="any" inputmode="decimal" placeholder="예: 50"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlGraph" type="checkbox" style="width:auto"><span class="edGT">보이기</span></label></div>`;
       uf.before(row);row.querySelector('.edF').appendChild(ui);ui.placeholder='kg';uf.style.display='none';
     }
     /* 1204-2 시간(얼마나): 목표 시간 · 그래프 한 줄 */
     if(uf&&!$('qlTimeRow')){
       const tr=document.createElement('div');tr.id='qlTimeRow';tr.className='qlNumRow dailyCareFormWide qlOff';
-      tr.innerHTML=`<div class="edF"><label>목표 시간 <span class="fieldHint">분 · 선택</span></label><input id="qlTTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="20"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlTGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;
+      tr.innerHTML=`<div class="edF"><label>목표 시간 <span class="fieldHint">분 · 선택</span></label><input id="qlTTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="20"></div><div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlTGraph" type="checkbox" style="width:auto"><span class="edGT">보이기</span></label></div>`;
       ($('qlNumRow')||uf).after(tr);
     }
     /* 복제 */
@@ -1250,7 +1260,7 @@
     const tg2=$('qlTGraph');if(tg2&&!tg2.dataset.touched)tg2.checked=x.graph!==false;
     /* 구간: 목표 시간 옆 그래프 */
     const slot=document.querySelector('#oneOffRecordModal #lgRgBox .lgRgGph');
-    if(slot&&isRange&&!slot.querySelector('#qlRGraph')){slot.innerHTML=`<div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlRGraph" type="checkbox" style="width:auto"><span class="edGT">기록 화면</span></label></div>`;}
+    if(slot&&isRange&&!slot.querySelector('#qlRGraph')){slot.innerHTML=`<div class="edF edG"><label>그래프</label><label class="edGBox"><input id="qlRGraph" type="checkbox" style="width:auto"><span class="edGT">보이기</span></label></div>`;}
     const rg=$('qlRGraph');if(rg&&!rg.dataset.touched)rg.checked=x.graph!==false;
     const tg=$('qlTarget');if(tg&&document.activeElement!==tg&&!tg.dataset.touched)tg.value=x.target||'';
     const g=$('qlGraph');if(g&&!g.dataset.touched)g.checked=x.graph!==false;

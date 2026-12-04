@@ -306,3 +306,10 @@ html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeShee
 .rrFlowM .rr-sleep-row{min-height:0!important;height:17px!important;padding:0!important;font-size:11px}
 .rrFlowM .rr-sleep-row .rr-timeline{height:8px!important}
 .rrFlowM .rr-sleep-row small{font-size:10px}
+/* 1204: 구간 기록 첫 줄 간격 · 줄 맞춤을 '시간 기록'과 같게 */
+#lgRgBox{margin:2px 0 4px!important}
+#lgRgBox .lgRgRow1{align-items:flex-start!important}
+.lgNoDel{display:none!important}
+/* 1204: GRAPH 탭 양쪽 맞춤 */
+.rrGTabs.rrG4{display:flex!important;width:100%!important;box-sizing:border-box}
+.rrGTabs.rrG4 button{flex:1 1 0!important;min-width:0;padding:0 4px!important;font-size:12.5px}

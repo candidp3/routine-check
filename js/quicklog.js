@@ -36,7 +36,7 @@
     const keys=new Set([...Object.keys(before),...Object.keys(after)]);
     keys.forEach(k=>{const ids=new Set([...Object.keys(before[k]||{}),...Object.keys(after[k]||{})]);
       ids.forEach(id=>{const d=Math.round((((after[k]||{})[id]||0)-((before[k]||{})[id]||0))*100)/100;if(d)adjustDailyCareForDate(k,id,d);});});
-    try{renderCustomDailyCare();}catch(e){}try{renderDailyCareDashboard();}catch(e){}try{renderLifeGuide();}catch(e){}
+    try{update();}catch(e){}try{renderCustomDailyCare();}catch(e){}try{renderDailyCareDashboard();}catch(e){}try{renderLifeGuide();}catch(e){} /* 1204: 단백질 · 물 상자(update)도 바로 다시 그림 */
   }
   /* 기록 창: 칸 넣기 */
   try{lgWrap('openRoutineInputSheet',9000600,o=>function(ctx){
