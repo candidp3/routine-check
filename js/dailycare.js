@@ -257,38 +257,58 @@
       const lab=labels[i];
       if(!v)return `<button type="button" class="rr-sleep-row" data-tip="${E(lab)} · 기록 없음" onclick="rrSelectDurationRow(this)"><span>${E(lab)}</span><div class="rr-timeline"></div><small class="rr-range"></small></button>`;
       let s=((v[0]-ws)%1440+1440)%1440;const L=Math.max(0,Math.min(100,s/span*100)),W=Math.max(2,Math.min(100-L,v[2]/span*100));
-      return `<button type="button" class="rr-sleep-row" data-tip="${E(lab)} · ${E(rrFmtMin(v[2]))}" onclick="rrSelectDurationRow(this)"><span>${E(lab)}</span><div class="rr-timeline"><i style="left:${L}%;width:${W}%"></i></div><small class="rr-range">${hm(v[0])} – ${hm(v[1])}</small></button>`;
+      return `<button type="button" class="rr-sleep-row" data-tip="${E(lab)} · ${E(rrFmtMin(v[2]))}" onclick="rrSelectDurationRow(this)"><span>${E(lab)}</span><div class="rr-timeline"><i style="left:${L}%;width:${W}%"></i></div><small class="rr-range">${(()=>{try{return `<i>${rrTm(hm(v[0]))}</i><i>–</i><i>${rrTm(hm(v[1]))}</i>`;}catch(e){return hm(v[0])+' – '+hm(v[1]);}})()}</small></button>`;
     }).join('');
     const mid=hm(ws+span/2);
     return {html:`<div class="rrFlow${days.length>7?' rrFlowM':''}">${rows}<div class="rrFlowAx"><span>${w.start}</span><span>${mid}</span><span>${w.end}</span></div></div>`,mins:ivs.map(v=>v?v[2]:null)};
   }
-  /* 1204: 그래프에 보일 항목 고르기 ('보이기 ›') — 처음엔 모두 보임 */
-  const HK='lgGraphHide_v1';
-  const hid=()=>{try{return new Set(JSON.parse(localStorage.getItem(HK)||'[]'));}catch(e){return new Set();}};
-  const setHid=s=>{try{localStorage.setItem(HK,JSON.stringify([...s]));}catch(e){}};
-  try{if(!localStorage.getItem('lgGraphHideMig_v1')){const s=hid(),x=xq();Object.keys(x).forEach(id=>{if(x[id]&&x[id].graph===false){s.add(id);s.add('v:ql:'+id);}});setHid(s);localStorage.setItem('lgGraphHideMig_v1','1');}}catch(e){}
+  /* 1204: 그래프 '보이기' — 카드 오른쪽 위 버튼. 주 · 월 · 년마다 보일 탭과 항목을 따로 고름 (처음엔 모두 보임) */
+  const DESC={chg:'몸무게처럼 잴 때마다 달라지는 값',acc:'물처럼 하루 동안 더해 가는 양',dur:'독서처럼 들인 시간',flow:'수면처럼 시작~끝 시각'};
+  const PN={week:'주',month:'월',year:'년'};
+  const VK='lgGraphVis_v2';
+  let CURP='week';
+  function vis(){
+    let v=null;try{v=JSON.parse(localStorage.getItem(VK)||'null');}catch(e){}
+    if(!v||typeof v!=='object'){let old=[];try{old=JSON.parse(localStorage.getItem('lgGraphHide_v1')||'[]');}catch(e){}
+      try{const x=xq();Object.keys(x).forEach(id=>{if(x[id]&&x[id].graph===false)old.push(id,'v:ql:'+id);});}catch(e){}
+      v={};['week','month','year'].forEach(p=>v[p]={off:[],hide:[...new Set(old)]});}
+    ['week','month','year'].forEach(p=>{v[p]=v[p]||{};v[p].off=v[p].off||[];v[p].hide=v[p].hide||[];});
+    return v;
+  }
+  const saveVis=v=>{try{localStorage.setItem(VK,JSON.stringify(v));}catch(e){}};
   window.rrG4Pick2=function(){
-    const L=lists(),defs=L[TAB]||[],s=hid();
+    const L=lists(),v=vis();let P=CURP;
     document.getElementById('lgGPick')?.remove();
     const o=document.createElement('div');o.id='lgGPick';o.className='routineActionOverlay';
-    const nm=(TABS.find(t=>t[0]===TAB)||['',''])[1];
-    o.innerHTML=`<div class="routineActionCard"><div class="routineActionTitle">${E(nm)} · 그래프에 보일 항목</div><div class="lgGpList">${defs.map(d=>`<label class="lgGpRow"><span>${E(d.name)}</span><input type="checkbox" data-id="${E(d.id)}" ${s.has(d.id)?'':'checked'}></label>`).join('')}</div><div class="routineInputActions"><button type="button" class="primary" data-x="1">닫기</button></div></div>`;
+    const draw=()=>{const c=v[P],off=new Set(c.off),hide=new Set(c.hide);
+      const secs=TABS.filter(([k])=>L[k].length).map(([k,nm])=>`<div class="lgGpSec${off.has(k)?' off':''}"><label class="lgGpHd"><span><b>${E(nm)}</b><em>${E(DESC[k])}</em></span><input type="checkbox" data-tab="${k}" ${off.has(k)?'':'checked'}></label>
+        <div class="lgGpItems">${L[k].map(d=>`<label class="lgGpRow"><span>${E(d.name)}</span><input type="checkbox" data-id="${E(d.id)}" ${hide.has(d.id)?'':'checked'} ${off.has(k)?'disabled':''}></label>`).join('')}</div></div>`).join('');
+      o.innerHTML=`<div class="routineActionCard lgGpCard"><div class="routineActionTitle">그래프에 보일 것</div>
+        <div class="lgGpSeg">${['week','month','year'].map(p=>`<button type="button" data-p="${p}" class="${p===P?'on':''}">${PN[p]}</button>`).join('')}</div>
+        <div class="lgGpList">${secs||'<div class="lgGpEmpty">그래프로 볼 수 있는 기록이 아직 없어요.</div>'}</div>
+        <div class="routineInputActions"><button type="button" class="primary" data-x="1">닫기</button></div></div>`;
+      o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{P=b.dataset.p;draw();});
+      o.querySelectorAll('input[data-tab]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].off);if(i.checked)t.delete(i.dataset.tab);else t.add(i.dataset.tab);v[P].off=[...t];saveVis(v);draw();});
+      o.querySelectorAll('input[data-id]').forEach(i=>i.onchange=()=>{const t=new Set(v[P].hide);if(i.checked)t.delete(i.dataset.id);else t.add(i.dataset.id);v[P].hide=[...t];saveVis(v);});
+      o.querySelector('[data-x="1"]').onclick=done;};
     const done=()=>{o.remove();renderRecordDashboard();};
     o.addEventListener('click',e=>{if(e.target===o)done();});
-    o.querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{const t=hid();if(c.checked)t.delete(c.dataset.id);else t.add(c.dataset.id);setHid(t);});
-    o.querySelector('[data-x="1"]').onclick=done;document.body.appendChild(o);
+    draw();document.body.appendChild(o);
   };
   function card(period){
-    const L0=lists(),H=hid(),L={};Object.keys(L0).forEach(k=>L[k]=L0[k].filter(d=>!H.has(d.id)));
-    const ALL=L0;const has=t=>ALL[t].length>0;
+    CURP=period;
+    const L0=lists(),c=vis()[period],off=new Set(c.off),H=new Set(c.hide),L={};
+    Object.keys(L0).forEach(k=>L[k]=off.has(k)?[]:L0[k].filter(d=>!H.has(d.id)));
+    const has=t=>L[t].length>0;
+    const head0=period==='week'?'요일별 추이':period==='month'?'일별 추이':'월별 추이';
+    const pick=`<button type="button" class="rrGPickBtn" onclick="rrG4Pick2()">보이기</button>`;
     if(!TAB||!has(TAB)){TAB=['acc','chg','dur','flow'].find(has)||null;}
-    if(!TAB)return '';
+    if(!TAB){if(!Object.values(L0).some(a=>a.length))return '';
+      return `<div class="rr-card rrG4Card rrG4None"><h2>${head0}${pick}</h2><div class="rr-card-note">보일 그래프가 없어요. 오른쪽 위 '보이기'에서 고를 수 있어요.</div></div>`;}
     const defs=L[TAB];let def=defs.find(x=>x.id===SEL[TAB])||defs[0];
-    const pick=`<button class="rr-metric-chip rrGPickBtn" onclick="rrG4Pick2()">보이기 ›</button>`;
-    if(!def){return `<div class="rr-card rrG4Card"><h2>${period==='week'?'요일별 추이':period==='month'?'일별 추이':'월별 추이'}</h2><div class="rrGTabs rrG4" role="tablist">${TABS.filter(([k])=>has(k)).map(([k,l])=>`<button type="button" class="${TAB===k?'on':''}" onclick="rrG4Tab('${k}')">${l}</button>`).join('')}</div><div class="rr-metric-chips">${pick}</div><div class="rr-card-note">그래프에 보일 항목을 '보이기'에서 골라 주세요.</div></div>`;}
     SEL[TAB]=def.id;
     const tabs=`<div class="rrGTabs rrG4" role="tablist">${TABS.filter(([k])=>has(k)).map(([k,l])=>`<button type="button" role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" onclick="rrG4Tab('${k}')">${l}</button>`).join('')}</div>`;
-    const chips=`<div class="rr-metric-chips">${defs.map(x=>`<button class="rr-metric-chip ${x.id===def.id?'on':''}" onclick="rrG4Pick('${E(x.id)}')">${E(x.name)}</button>`).join('')}${pick}</div>`;
+    const chips=defs.length>1?`<div class="rr-metric-chips">${defs.map(x=>`<button class="rr-metric-chip ${x.id===def.id?'on':''}" onclick="rrG4Pick('${E(x.id)}')">${E(x.name)}</button>`).join('')}</div>`:'';
     let days,labels,head;
     if(period==='week'){days=rrWeekDays(rrCursor);labels=days.map(d=>RR_WD[d.getDay()]);head='요일별 추이';}
     else if(period==='month'){const y=rrCursor.getFullYear(),m=rrCursor.getMonth(),n=new Date(y,m+1,0).getDate();days=Array.from({length:n},(_,i)=>new Date(y,m,i+1));labels=days.map((_,i)=>String(i+1));head='일별 추이';}
@@ -316,7 +336,7 @@
       body=rrBars(vals,goal,max,tips,barLabs);note=TAB==='flow'?'월 평균 시간이에요. 막대를 눌러 확인하세요.':'막대를 눌러 수치를 확인하세요.';
       avgTxt=`평균 ${TAB==='flow'?rrFmtMin(rrAvg(vals)):fmt(rrAvg(vals))}${goal?` · 목표 ${TAB==='flow'?rrFmtMin(goal):fmt(goal)}`:''}`;
     }
-    return `<div class="rr-card rrG4Card"><h2>${head} <span class="rr-card-note rr-duration-note">${E(def.name)}${avgTxt?' '+E(avgTxt):''}</span></h2>${tabs}${chips}${body}<div class="rr-card-note">${note}</div></div>`;
+    return `<div class="rr-card rrG4Card"><h2>${head} <span class="rr-card-note rr-duration-note">${E(def.name)}${avgTxt?' '+E(avgTxt):''}</span>${pick}</h2>${tabs}${chips}${body}<div class="rr-card-note">${note}</div></div>`;
   }
   function swap(period){
     try{const out=document.getElementById('rrOut');if(!out)return;const first=out.querySelector(':scope>.rr-card');

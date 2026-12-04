@@ -1144,7 +1144,7 @@
   });}catch(e){}
   /* 퀵로그 수치: 예전 '더하기 · 고치기' 팝업 대신 위 팝업으로 */
   try{lgWrapAny('openOneOffQuick',f=>function(id){
-    try{const d=loadOneOffDefinitions().find(x=>x.id===id);if(d&&d.type==='numeric'){const v=dailyCareNumericValue(activeDateKey,id);if(v!==null&&v!==undefined&&v!==''&&isFinite(Number(v))&&!BY)return openCustomDailyCareNumericPopup(id);}}catch(e){}
+    try{const d=loadOneOffDefinitions().find(x=>x.id===id);if(d&&d.type==='numeric'&&!(typeof qkOf==='function'&&['range','time'].includes(qkOf(id)))){const v=dailyCareNumericValue(activeDateKey,id);if(v!==null&&v!==undefined&&v!==''&&isFinite(Number(v))&&!BY)return openCustomDailyCareNumericPopup(id);}}catch(e){}
     return f.apply(this,arguments);
   });}catch(e){}
   /* 단계 (일상 · 프리타임 · 퀵로그): 오늘 기록이 있으면 팝업 */
@@ -1354,11 +1354,11 @@
       /* 메모 */
       if(d.type==='meal'){
         if(d.asMeal!==false){const ent=snackIdx(k,d);if(ent.length){
-          lgReSheet(nm,ent.map(o=>({txt:(ent.length===1?'오늘 ':'')+(String(o.r.text||'').trim()||nm),edit:()=>openSnackRecord(k,o.i)})),async()=>{
+          lgReSheet(nm,ent.map(o=>({txt:(String(o.r.text||'').trim()||nm),edit:()=>openSnackRecord(k,o.i)})),async()=>{
             for(const o of ent.slice().sort((a,b)=>b.i-a.i)){try{routineInputContext={mode:'snack',dateKey:k,index:o.i};await deleteSnackRecordFromSheet();}catch(e){}}refresh();},
             [{label:'추가',run:()=>f.call(this,id)}]);return;}}
         else{const ex=oneOffLogsOn(k,id);if(ex.length){
-          lgReSheet(nm,ex.map(o=>({txt:(ex.length===1?'오늘 ':'')+((()=>{try{return oneOffLogText(o.x,d);}catch(e){return String(o.x.memo||'');}})()||nm),edit:()=>openOneOffLog(id,o.i,k)})),()=>{const all=loadOneOffLogs();all[k]=(all[k]||[]).filter(x=>x&&x.defId!==id);if(!all[k].length)delete all[k];saveOneOffLogs(all);refresh();},
+          lgReSheet(nm,ex.map(o=>({txt:((()=>{try{return oneOffLogText(o.x,d);}catch(e){return String(o.x.memo||'');}})()||nm),edit:()=>openOneOffLog(id,o.i,k)})),()=>{const all=loadOneOffLogs();all[k]=(all[k]||[]).filter(x=>x&&x.defId!==id);if(!all[k].length)delete all[k];saveOneOffLogs(all);refresh();},
             [{label:'추가',run:()=>openOneOffLog(id,null,k)}]);return;}}
       }
       /* 시간(얼마나) */
@@ -1380,16 +1380,28 @@
   const IDS=['routineInputSheet','oneOffLogModal','dailyCareNumericModal','routineActionSheet'];
   const TITLE={routineInputSheet:'routineInputTitle',oneOffLogModal:'olTitle',dailyCareNumericModal:'dailyCareNumericModalTitle',routineActionSheet:'routineActionTitle'};
   let CUR=null;
-  const setQl=id=>{try{const d=loadOneOffDefinitions().find(x=>x.id===id);CUR=d&&d.icon&&/⟪[a-z0-9_]+⟫/.test(d.icon)?{icon:(d.icon.match(/⟪[a-z0-9_]+⟫/)||[])[0],at:Date.now()}:null;}catch(e){CUR=null;}};
+  const TYPE_IC={check:'⟪checkc⟫',time:'⟪clock⟫',range:'⟪clock⟫',count:'⟪n1⟫',numeric:'⟪scale⟫',mood:'⟪smile⟫',free:'⟪pencil⟫',memo:'⟪pencil⟫',static:'⟪divemask⟫'};
+  const tok=s=>{const m=/⟪[a-z0-9_]+⟫/.exec(String(s||''));return m?m[0]:'';};
+  function qlType(d){if(!d)return 'check';if(d.type==='mood')return 'mood';if(d.type==='meal'||d.type==='memo')return 'memo';if(d.type==='check')return 'check';
+    let k='';try{k=(qkAll()||{})[d.id]||'';}catch(e){}return k==='time'?'time':k==='range'?'range':k==='count'?'count':'numeric';}
+  function rtType(r){if(!r)return 'check';if(r.lt==='numeric')return 'numeric';if(r.lt==='mood')return 'mood';if(r.type==='time')return r.range?'range':'time';return r.type||'check';}
+  const setQl=id=>{try{const d=loadOneOffDefinitions().find(x=>x.id===id);CUR=d?{kind:'ql',id,name:d.name,icon:tok(d.icon)||TYPE_IC[qlType(d)],own:!!tok(d.icon),at:Date.now()}:null;}catch(e){CUR=null;}};
+  const setRt=id=>{try{const r=loadLifeRoutines().find(x=>x.id===id);CUR=r?{kind:'rt',id,name:r.name,icon:tok(r.icon)||(String(r.icon||'').trim()?'':TYPE_IC[rtType(r)]),own:!!String(r.icon||'').trim(),at:Date.now()}:null;}catch(e){CUR=null;}};
   const setQlByName=nm=>{try{const d=loadOneOffDefinitions().find(x=>x.name===nm);if(d)setQl(d.id);}catch(e){}};
   window.lgQlIcon=setQl;
+  window.__lgIcDbg=()=>CUR;
   function apply(el){
-    if(!CUR||Date.now()-CUR.at>5000)return;
-    const ic=el.querySelector('.ipIc');if(ic&&!ic.textContent.includes(CUR.icon)&&!(ic.dataset.lgIc===CUR.icon&&ic.querySelector('svg'))){ic.textContent=CUR.icon;ic.dataset.lgIc=CUR.icon;ic.classList.remove('hide');}
-    const t=document.getElementById(TITLE[el.id]);if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3)n.nodeValue=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'');}
+    if(!CUR||Date.now()-CUR.at>8000)return;
+    const t=document.getElementById(TITLE[el.id]);
+    if(t&&CUR.name&&!(t.textContent||'').includes(CUR.name))return;
+    if(CUR.kind==='rt'&&CUR.own)return; /* 내가 고른 루틴 아이콘은 원래대로 */
+    const I=CUR.icon;if(!I)return;
+    const ic=el.querySelector('.ipIc');if(ic&&!(ic.dataset.lgIc===I&&ic.querySelector('svg'))&&!ic.textContent.includes(I)){ic.textContent=I;ic.dataset.lgIc=I;ic.classList.remove('hide');}
+    if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3)n.nodeValue=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'');}
   }
   function watch(){IDS.forEach(id=>{const m=document.getElementById(id);if(!m||m.__lgIc)return;m.__lgIc=1;
-    new MutationObserver(()=>{if(!m.classList.contains('hide'))[20,80,200].forEach(ms=>setTimeout(()=>apply(m),ms));}).observe(m,{attributes:true,attributeFilter:['class']});});}
+    new MutationObserver(()=>{if(!m.classList.contains('hide'))[20,80,200,420,700].forEach(ms=>setTimeout(()=>apply(m),ms));}).observe(m,{attributes:true,attributeFilter:['class']});
+    let q=0;new MutationObserver(()=>{if(q||m.classList.contains('hide'))return;q=1;requestAnimationFrame(()=>{q=0;try{apply(m);}catch(e){}});}).observe(m,{childList:true,subtree:true});});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   /* 어떤 퀵로그 항목을 여는지 */
   try{const f=openOneOffQuick;openOneOffQuick=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
@@ -1398,7 +1410,8 @@
   try{const f=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(id){if(loadOneOffDefinitions().some(d=>d.id===id&&!String(id).startsWith('rl_')))setQl(id);return f.apply(this,arguments);};}catch(e){}
   try{const f=lgCalNum;lgCalNum=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
   /* 일상 루틴 · 프리타임 · 데일리케어를 열면 퀵로그 아이콘은 쓰지 않음 */
-  ['handleRoutineRowTap','toggleLifeRoutine','openRoutineModal','openDailyCareItemEditor'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;window[n]=function(){CUR=null;return f.apply(this,arguments);};}catch(e){}});
+  ['handleRoutineRowTap','toggleLifeRoutine','openRoutineModal','openDailyCareItemEditor'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;window[n]=function(a,b){CUR=null;try{if(n==='handleRoutineRowTap')setRt(b);else if(n==='toggleLifeRoutine')setRt(a);}catch(e){}return f.apply(this,arguments);};}catch(e){}});
+  try{const f=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(id){try{if(String(id).startsWith('rl_')&&!(CUR&&CUR.kind==='rt'&&'rl_'+CUR.id===id))setRt(String(id).slice(3));}catch(e){}return f.apply(this,arguments);};}catch(e){}
 })();
 
 /* ===== 1204 수치 기록 수정 창 (일상 · 프리타임 · 퀵로그 모두): 빠른 입력 4개 + '날짜 기록 · 다른 날로 옮기기' ===== */
@@ -1414,8 +1427,22 @@
     const sheet=m.querySelector('.lifeSheet')||m,inp=document.getElementById('dailyCareNumericPopupInput');
     let unit=d.unit||'',target=Number(d.target)||0;
     if(String(id).startsWith('rl_')){const r=loadLifeRoutines().find(x=>'rl_'+x.id===id);if(r){unit=r.ltUnit||unit;target=Number(r.target)||target;}}
+    const isQl=!String(id).startsWith('rl_')&&loadOneOffDefinitions().some(x=>x.id===id);
+    let qk='';try{qk=isQl&&typeof qkOf==='function'?qkOf(id)||'':'';}catch(e){}
+    if(isQl){try{const x=(window.lgQlExtra&&lgQlExtra())||{};const t=Number((x[id]||{}).target);if(t>0)target=t;}catch(e){}}
+    {const w=isQl&&qk==='time';if(m.classList.contains('lgTimeSheet')!==w)m.classList.toggle('lgTimeSheet',w);}
     if(sheet.querySelector('.rasQuick.ltDeco'))sheet.querySelectorAll('.lgNumQ').forEach(x=>x.remove());
-    if(has&&inp&&window.lgQuickFill&&!String(id).startsWith('rl_')&&!sheet.querySelector('.rasQuick')){const q=document.createElement('div');q.className='rasQuick lgNumQ';(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp).after(q);lgQuickFill(q,inp,lgQuickSteps(target||Number(v)||0,false),unit);}
+    if(has&&inp&&window.lgQuickFill&&!String(id).startsWith('rl_')&&!sheet.querySelector('.rasQuick')){const q=document.createElement('div');q.className='rasQuick lgNumQ';(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp).after(q);
+      if(qk==='time')lgQuickFill(q,inp,lgQuickSteps(target||0,true),'분');else lgQuickFill(q,inp,lgQuickSteps(target||Number(v)||0,false),unit);}
+    /* 퀵로그 수치: 일상 루틴처럼 '기록 30 / 50kg' · '목표 50kg' */
+    if(isQl&&qk!=='time'){
+      const E=x=>escapeLife(String(x==null?'':x));
+      sheet.querySelectorAll('.lgNumNow,.lgNumGoal').forEach(x=>x.remove());
+      const head=sheet.querySelector('.ipHd,.lifeSheetHead');
+      if(has){const h=`<div class="cmNow lgNumNow"><span>기록</span><b>${E(fmt(v))}</b><em>${target?` / ${E(fmt(target))}${E(unit)}`:E(unit)}</em></div>`;if(head)head.insertAdjacentHTML('afterend',h);else sheet.insertAdjacentHTML('afterbegin',h);}
+      const hint=sheet.querySelector('.dailyCareNumericPopupHint');
+      if(target&&!(hint&&hint.offsetParent&&/목표/.test(hint.textContent))){const g=document.createElement('div');g.className='dailyCareNumericPopupHint lgNumGoal';g.textContent=`목표 ${fmt(target)}${unit}`;const w=inp&&(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp);if(w)w.before(g);}
+    }
     sheet.querySelector('.lgMoveRow.lgNumMv')?.remove();
     if(has){const row=document.createElement('div');row.className='lgMoveRow lgNumMv';row.innerHTML=`<span>${lgMD(k)} 기록</span><button type="button">다른 날로 옮기기</button>`;
       row.querySelector('button').onclick=async()=>{
@@ -1428,6 +1455,83 @@
       const act=sheet.querySelector('.lifeActions');act?act.before(row):sheet.appendChild(row);}
   }
   const m0=()=>document.getElementById('dailyCareNumericModal');
-  function watch(){const m=m0();if(!m||m.__lgNum)return;m.__lgNum=1;new MutationObserver(()=>{if(!m.classList.contains('hide'))[60,160,320].forEach(ms=>setTimeout(deco,ms));else m.querySelectorAll('.lgNumQ,.lgNumMv').forEach(x=>x.remove());}).observe(m,{attributes:true,attributeFilter:['class']});}
+  function watch(){const m=m0();if(!m||m.__lgNum)return;m.__lgNum=1;new MutationObserver(()=>{if(!m.classList.contains('hide'))[60,160,320].forEach(ms=>setTimeout(deco,ms));else{m.querySelectorAll('.lgNumQ,.lgNumMv,.lgNumNow,.lgNumGoal').forEach(x=>x.remove());if(m.classList.contains('lgTimeSheet'))m.classList.remove('lgTimeSheet');}}).observe(m,{attributes:true,attributeFilter:['class']});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+
+/* ===== 1204 아이콘: '자세히' 편집 창에서 새로 만들 때도 이름으로 아이콘 자동 · 아이콘 선택 창에 '아이콘 없애기' ===== */
+(function(){
+  const PAIRS=[['rName','rIcon','openRoutineModal'],['oneOffEditName','oneOffEditIcon','openOneOffRecordEditor'],['dailyCareEditName','dailyCareEditIcon','openDailyCareItemEditor']];
+  const $=id=>document.getElementById(id);
+  PAIRS.forEach(([nm,ic,fn])=>{
+    try{lgWrapAny(fn,f=>function(id){const r=f.apply(this,arguments);try{const i=$(ic);if(i){i.dataset.lgNew=id?'':'1';i.dataset.lgAuto='';i.dataset.lgNone='';}}catch(e){}return r;});}catch(e){}
+    document.addEventListener('input',e=>{
+      if(!e.target||e.target.id!==nm)return;const i=$(ic);if(!i||i.dataset.lgNew!=='1'||i.dataset.lgNone==='1')return;
+      if(i.value.trim()&&i.dataset.lgAuto!=='1')return;
+      const v=e.target.value.trim();let g='';try{g=v?swIco(v,'__no'):'';}catch(x){}
+      const nv=g&&g!=='__no'?`⟪${g}⟫`:'';if(i.value!==nv){i.value=nv;i.dataset.lgAuto=nv?'1':'';i.dispatchEvent(new Event('input',{bubbles:true}));}
+    },true);
+  });
+  /* 아이콘 선택 창: 지금 아이콘이 있으면 '아이콘 없애기' */
+  let target='';
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.icOpenBtn,.ipIcBtn,[data-ic-open]');if(!b)return;
+    const f=PAIRS.map(p=>$(p[1])).find(i=>i&&i._icRow&&i._icRow.contains(b));target=f?f.id:'';
+    setTimeout(deco,30);},true);
+  function deco(){
+    const p=$('iconPickerPopup');if(!p||p.classList.contains('hide'))return;
+    const i=$(target),act=p.querySelector('.routineInputActions');if(!act)return;
+    let x=act.querySelector('.lgIcNone');
+    if(!i||!i.value.trim()){x&&x.remove();return;}
+    if(!x){x=document.createElement('button');x.type='button';x.className='lgIcNone';x.textContent='아이콘 없애기';act.prepend(x);}
+    x.onclick=()=>{const t=$(target);if(t){t.value='';t.dataset.lgNone='1';t.dataset.lgAuto='';t.dispatchEvent(new Event('input',{bubbles:true}));}p.classList.add('hide');};
+  }
+  /* 아이콘을 직접 고르면 자동 표시는 멈춤 */
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#iconPickerPopup .icPickBtn')){const t=$(target);if(t){t.dataset.lgAuto='';t.dataset.lgNone='';}}},true);
+})();
+
+/* ===== 1204-15 지운 항목은 지운 날에만 되살리기 (일상 루틴 · 프리타임 · 퀵로그 · 데일리케어 모두)
+   기본 항목도 일반 항목처럼: '삭제한 ○○ 다시 추가' 버튼은 없앰 ===== */
+(function(){
+  const K='lgTrash_v1',today=()=>getLocalDateKey(new Date());
+  const load=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}const t=today();return (Array.isArray(a)?a:[]).filter(x=>x&&x.date===t);};
+  const save=a=>{try{localStorage.setItem(K,JSON.stringify(a));}catch(e){}};
+  let quiet=0;
+  function put(menu,def){if(quiet||!def||!def.id||String(def.id).startsWith('rl_')||def.hidden)return;const a=load().filter(x=>!(x.menu===menu&&x.id===def.id));a.push({menu,id:def.id,name:def.name||'',date:today(),def:JSON.parse(JSON.stringify(def))});save(a);}
+  /* 지우는 순간을 저장 함수에서 알아챔 (한 개 · 여러 개 · 편집 창 어디서 지워도) */
+  try{const f=saveLifeRoutines;saveLifeRoutines=function(list){try{if(!quiet){const now=new Set((list||[]).map(x=>x&&x.id));loadLifeRoutines().forEach(r=>{if(r&&!now.has(r.id))put('rt',r);});}}catch(e){}return f.apply(this,arguments);};}catch(e){}
+  try{const f=saveOneOffDefinitions;saveOneOffDefinitions=function(list){try{if(!quiet){const now=new Set((list||[]).map(x=>x&&x.id));loadOneOffDefinitions().forEach(d=>{if(d&&!now.has(d.id))put('ql',d);});}}catch(e){}return f.apply(this,arguments);};}catch(e){}
+  try{const f=saveDailyCareDeletedIds;saveDailyCareDeletedIds=function(ids){try{if(!quiet){const old=loadDailyCareDeletedIds();[...ids].forEach(id=>{if(!old.has(id)){const d=dailyCareDef(id);if(d&&!d.oneOff&&!String(id).startsWith('rl_'))put('dc',d);}});}}catch(e){}return f.apply(this,arguments);};}catch(e){}
+  function restore(menu,id){
+    const a=load(),x=a.find(t=>t.menu===menu&&t.id===id);if(!x)return;
+    quiet++;
+    try{
+      if(menu==='rt'){const L=loadLifeRoutines();if(!L.some(r=>r.id===id)){L.push(x.def);saveLifeRoutines(L);}try{if(x.def.lt&&typeof ltEnsureDef==='function')ltEnsureDef(x.def);}catch(e){}}
+      else if(menu==='ql'){const D=loadOneOffDefinitions();if(!D.some(d=>d.id===id)){D.push(x.def);saveOneOffDefinitions(D);}try{syncOneOffNumericDefs();}catch(e){}}
+      else if(menu==='dc'){const s=loadDailyCareDeletedIds();s.delete(id);localStorage.setItem(DAILY_CARE_DELETED_IDS_KEY,JSON.stringify([...s]));
+        if(!['protein','water','sleep'].includes(id)){const D=loadDailyCareDefinitions();if(!D.some(d=>d.id===id)){D.push({...x.def,enabled:x.def.enabled!==false});saveDailyCareDefinitions(D);}}}
+    }finally{quiet--;}
+    save(a.filter(t=>t!==x));
+    ['renderLifeGuide','renderInactiveRoutineManager','renderOneOffSettings','renderOneOffQuick','renderDailyCareSettings','update','renderCalendarSearchControls'].forEach(n=>{try{window[n]&&window[n]();}catch(e){}});
+    try{appToast(`${x.name||'항목'} 되살렸어요`);}catch(e){}
+  }
+  window.lgTrashRestore=restore;
+  function list(root,menu,filter){
+    if(!root)return;root.querySelectorAll('.lgTrash').forEach(x=>x.remove());root.querySelectorAll('.dcRestore').forEach(x=>x.remove());
+    const a=load().filter(x=>x.menu===menu&&(!filter||filter(x.def)));if(!a.length)return;
+    const E=s=>escapeLife(String(s||''));
+    root.insertAdjacentHTML('beforeend',`<div class="lgTrash"><div class="lgTrashHd">오늘 지운 항목 <span>오늘이 지나면 완전히 지워져요</span></div>${a.map(x=>`<div class="lgTrashRow"><span>${E(x.name)}</span><button type="button" onclick="lgTrashRestore('${menu}','${E(x.id)}')">되살리기</button></div>`).join('')}</div>`);
+  }
+  const isFreeMgr=()=>/프리타임/.test(document.getElementById('routineKindAddBtn')?.textContent||'');
+  [['renderInactiveRoutineManager','inactiveRoutineManagerList','rt',d=>isFreeMgr()?d.block==='free':d.block!=='free'],['renderOneOffSettings','oneOffSettingsList','ql',null],['renderDailyCareSettings','dailyCareSettingsList','dc',null]].forEach(([fn,root,menu,flt])=>{
+    try{lgWrapAny(fn,f=>function(){const r=f.apply(this,arguments);try{list(document.getElementById(root),menu,flt);}catch(e){}return r;});}catch(e){}
+  });
+})();
+
+/* ===== 1204 기록 창 맞추기 (일상 루틴 기준) ===== */
+(function(){
+  /* 단계 기록 수정 창 제목: '기록 수정' 빼고 이름만 · 메모 창은 일상 루틴 메모 창처럼 ('내용' 글씨 · 안내 글씨 없이, 가운데) */
+  try{lgWrapAny('openOneOffLog',f=>function(){const r=f.apply(this,arguments);try{const m=document.getElementById('oneOffLogModal'),lab=document.getElementById('olMemoLab'),ta=document.getElementById('olMemo');
+      const memo=!!(lab&&/^내용$/.test(lab.textContent.trim()));if(m&&m.classList.contains('lgMemoMode')!==memo)m.classList.toggle('lgMemoMode',memo);
+      if(memo&&ta){ta.placeholder='';setTimeout(()=>{try{if(!m.classList.contains('hide')&&!ta.closest('.hide'))ta.focus();}catch(e){}},120);}}catch(e){}
+    try{const t=document.getElementById('olTitle');if(t){const n=[...t.childNodes].find(x=>x.nodeType===3&&/ 기록 수정\s*$/.test(x.nodeValue));if(n)n.nodeValue=n.nodeValue.replace(/ 기록 수정\s*$/,'');}}catch(e){}return r;});}catch(e){}
 })();

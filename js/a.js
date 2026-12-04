@@ -11348,9 +11348,10 @@ function qkAdd(id,delta){
     const t=qtGet();
     if(t&&t.id===id){
       const min=Math.max(1,Math.round((Date.now()-t.start)/60000));
-      showRoutineActionSheet(`${nm} · ${min}분째 재는 중`,[
-        {label:`종료하고 ${min}분 기록`,kind:'primary',run:()=>{qtSet(null);const n=qkAdd(id,min);try{appToast(`${d.name} 오늘 ${formatDailyCareNumber(n)}분`);}catch(e){}}},
-        {label:'타이머 취소',run:()=>{qtSet(null);renderOneOffQuick();}}]);
+      /* 1204: 일상 루틴 타이머 창과 같게 */
+      showRoutineActionSheet(nm,[
+        {label:'종료하고 기록',kind:'primary',run:()=>{const m2=Math.max(1,Math.round((Date.now()-t.start)/60000));qtSet(null);const n=qkAdd(id,m2);try{appToast(`${d.name} 오늘 ${formatDailyCareNumber(n)}분`);}catch(e){}}},
+        {label:'타이머 취소',kind:'danger',run:()=>{qtSet(null);renderOneOffQuick();}}],{summary:'타이머가 돌아가는 중이에요'});
       return;
     }
     const acts=[];

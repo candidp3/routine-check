@@ -322,10 +322,48 @@ html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeShee
 #lgRgBox .lgRgGph{display:none!important}
 #rNumGraphRow{display:none!important}
 /* 레코드 '보이기' */
-.rrGPickBtn{background:transparent!important;border-style:dashed!important;color:var(--rc-mu)!important}
 .lgGpList{display:flex;flex-direction:column;gap:2px;margin:6px 0 12px;max-height:50vh;overflow:auto}
 .lgGpRow{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--rc-line);font-size:15px}
 .lgGpRow input{width:22px;height:22px;accent-color:var(--rc-g)}
 /* 1204-13: 구간 기록 첫 줄 간격을 시간 기록과 같게 */
-#routineModal #lgRgBox{margin-top:12px!important}
-#routineModal #lgRgBox .lgRgRow1>label{gap:0!important}
+#routineModal #lgRgBox{margin-top:6px!important}
+#routineModal #lgRgBox .lgRgRow1>label{gap:5px!important}
+/* 1204-19 메모: 그래프 칸 없앤 수치 줄도 양쪽 맞춤 (모든 메뉴) */
+.edRow3:has(>.edG){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.edRow73:has(>.edG){grid-template-columns:minmax(0,1fr)!important}
+/* 1204 그래프 '보이기': 카드 오른쪽 위 */
+.rrG4Card{position:relative}
+.rrG4Card>h2{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.rrG4Card>h2 .rr-duration-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrG4Card .rrGPickBtn{margin-left:auto;flex:none;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--rc-line);background:var(--rc-card);color:var(--rc-mu);font-size:12px;font-weight:600}
+.rrG4None>h2{margin-bottom:4px}
+.lgGpCard{max-height:86vh;display:flex;flex-direction:column}
+.lgGpSeg{display:flex;gap:4px;background:var(--rc-soft,#f1f4f2);border-radius:12px;padding:3px;margin:4px 0 8px}
+.lgGpSeg button{flex:1;height:32px;border:0;border-radius:9px;background:transparent;color:var(--rc-mu);font-weight:600;font-size:14px}
+.lgGpSeg button.on{background:var(--rc-card);color:var(--rc-tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lgGpCard .lgGpList{max-height:none;flex:1;min-height:0}
+.lgGpSec{border-bottom:1px solid var(--rc-line);padding:6px 0}
+.lgGpSec:last-child{border-bottom:0}
+.lgGpHd{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;gap:10px}
+.lgGpHd span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lgGpHd b{font-size:15px;color:var(--rc-tx)}
+.lgGpHd em{font-style:normal;font-size:12px;color:var(--rc-mu)}
+.lgGpHd input,.lgGpRow input{width:22px;height:22px;accent-color:var(--rc-g);flex:none}
+.lgGpItems .lgGpRow{padding:9px 4px 9px 16px;border-bottom:0;font-size:14px}
+.lgGpSec.off .lgGpItems{opacity:.4}
+.lgGpEmpty{padding:16px 4px;color:var(--rc-mu);font-size:14px}
+.lgGpCard .routineInputActions button{flex:1}
+/* 1204-15 오늘 지운 항목 */
+.dcRestore{display:none!important}
+.lgTrash{margin-top:14px;border-top:1px dashed var(--rc-line);padding-top:10px}
+.lgTrashHd{font-size:13px;font-weight:700;color:var(--rc-tx2);margin-bottom:4px}
+.lgTrashHd span{font-weight:400;color:var(--rc-mu);font-size:12px;margin-left:6px}
+.lgTrashRow{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;font-size:14px;color:var(--rc-mu)}
+.lgTrashRow button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--rc-line);background:var(--rc-card);color:var(--rc-g);font-weight:600;font-size:13px}
+/* 1204: 퀵로그 시간 직접 입력 창은 일상 루틴 시간 창처럼 가운데 */
+html #dailyCareNumericModal.lifeModal.lgTimeSheet{align-items:center!important;padding:16px!important}
+#dailyCareNumericModal .lgNumGoal{display:block!important}
+/* 1204: 퀵로그 메모 기록 창 = 일상 루틴 메모 창 */
+#oneOffLogModal.lgMemoMode #olMemoLab{display:none!important}
+#oneOffLogModal.lgMemoMode #olMemo{height:58px!important;min-height:58px!important;padding:8px 12px!important}
+html #oneOffLogModal.lifeModal.lgMemoMode{align-items:center!important;padding:16px!important}
