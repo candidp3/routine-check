@@ -12470,7 +12470,7 @@ document.addEventListener('click',e=>{
    · '시간 얼마나'의 직접 입력에서 시작~끝으로도 적기 · 기록 방식 고르기에서 '시작~끝'은 '얼마나' 안으로 */
 (function(){
   const WD=['일','월','화','수','목','금','토'];
-  const TYPE_IC={check:'⟪checkc⟫',time:'⟪clock⟫',range:'⟪clock⟫',count:'⟪n1⟫',numeric:'⟪scale⟫',mood:'⟪smile⟫',free:'⟪pencil⟫',static:'⟪divemask⟫'};
+  /* 1204-31: 아이콘이 없으면 기록 방식과 상관없이 하트 */ const TYPE_IC={check:'⟪heart⟫',time:'⟪heart⟫',range:'⟪heart⟫',count:'⟪heart⟫',numeric:'⟪heart⟫',mood:'⟪heart⟫',free:'⟪heart⟫',static:'⟪heart⟫'};
   const GENERIC=/^(오늘의? 기록|직접 수치를 입력해 주세요\.?|값을 입력해 주세요\.?)$/;
   function fix(el){
     if(!el)return;

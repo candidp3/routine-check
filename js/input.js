@@ -1380,7 +1380,7 @@
   const IDS=['routineInputSheet','oneOffLogModal','dailyCareNumericModal','routineActionSheet'];
   const TITLE={routineInputSheet:'routineInputTitle',oneOffLogModal:'olTitle',dailyCareNumericModal:'dailyCareNumericModalTitle',routineActionSheet:'routineActionTitle'};
   let CUR=null;
-  const TYPE_IC={check:'⟪checkc⟫',time:'⟪clock⟫',range:'⟪clock⟫',count:'⟪n1⟫',numeric:'⟪scale⟫',mood:'⟪smile⟫',free:'⟪pencil⟫',memo:'⟪pencil⟫',static:'⟪divemask⟫'};
+  const TYPE_IC=new Proxy({},{get:()=>'⟪heart⟫'}); /* 1204-31: 아이콘 없으면 하트 */
   const tok=s=>{const m=/⟪[a-z0-9_]+⟫/.exec(String(s||''));return m?m[0]:'';};
   function qlType(d){if(!d)return 'check';if(d.type==='mood')return 'mood';if(d.type==='meal'||d.type==='memo')return 'memo';if(d.type==='check')return 'check';
     let k='';try{k=(qkAll()||{})[d.id]||'';}catch(e){}return k==='time'?'time':k==='range'?'range':k==='count'?'count':'numeric';}
@@ -1389,6 +1389,9 @@
   const setRt=id=>{try{const r=loadLifeRoutines().find(x=>x.id===id);CUR=r?{kind:'rt',id,name:r.name,icon:tok(r.icon)||(String(r.icon||'').trim()?'':TYPE_IC[rtType(r)]),own:!!String(r.icon||'').trim(),at:Date.now()}:null;}catch(e){CUR=null;}};
   const setQlByName=nm=>{try{const d=loadOneOffDefinitions().find(x=>x.name===nm);if(d)setQl(d.id);}catch(e){}};
   window.lgQlIcon=setQl;
+  /* 1204-31 데일리케어도: 아이콘 있으면 그 아이콘, 없으면 하트 */
+  const setDc=id=>{try{const d=dailyCareDef(id)||(loadDailyCareDefinitions()||[]).find(x=>x.id===id);if(!d){CUR=null;return;}const raw=String(d.icon||'').trim();CUR={kind:'dc',id,name:d.name,icon:tok(raw)||raw||'⟪heart⟫',own:false,at:Date.now()};}catch(e){CUR=null;}};
+  window.lgIcDc=setDc;
   window.__lgIcDbg=()=>CUR;
   function apply(el){
     if(!CUR||Date.now()-CUR.at>8000)return;
@@ -1411,7 +1414,7 @@
   try{const f=lgCalNum;lgCalNum=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
   /* 일상 루틴 · 프리타임 · 데일리케어를 열면 퀵로그 아이콘은 쓰지 않음 */
   ['handleRoutineRowTap','toggleLifeRoutine','openRoutineModal','openDailyCareItemEditor'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;window[n]=function(a,b){CUR=null;try{if(n==='handleRoutineRowTap')setRt(b);else if(n==='toggleLifeRoutine')setRt(a);}catch(e){}return f.apply(this,arguments);};}catch(e){}});
-  try{const f=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(id){try{if(String(id).startsWith('rl_')&&!(CUR&&CUR.kind==='rt'&&'rl_'+CUR.id===id))setRt(String(id).slice(3));}catch(e){}return f.apply(this,arguments);};}catch(e){}
+  try{const f=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(id){try{if(String(id).startsWith('rl_')){if(!(CUR&&CUR.kind==='rt'&&'rl_'+CUR.id===id))setRt(String(id).slice(3));}else if(!loadOneOffDefinitions().some(x=>x.id===id))setDc(id);}catch(e){}return f.apply(this,arguments);};}catch(e){}
 })();
 
 /* ===== 1204 수치 기록 수정 창 (일상 · 프리타임 · 퀵로그 모두): 빠른 입력 4개 + '날짜 기록 · 다른 날로 옮기기' ===== */
@@ -1435,7 +1438,8 @@
     if(has&&inp&&window.lgQuickFill&&!String(id).startsWith('rl_')&&!sheet.querySelector('.rasQuick')){const q=document.createElement('div');q.className='rasQuick lgNumQ';(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp).after(q);
       if(qk==='time')lgQuickFill(q,inp,lgQuickSteps(target||0,true),'분');else lgQuickFill(q,inp,lgQuickSteps(target||Number(v)||0,false),unit);}
     /* 퀵로그 수치: 일상 루틴처럼 '기록 30 / 50kg' · '목표 50kg' */
-    if(isQl&&qk!=='time'){
+    const isDcN=!isQl&&!String(id).startsWith('rl_');
+    if((isQl&&qk!=='time')||isDcN){
       const E=x=>escapeLife(String(x==null?'':x));
       sheet.querySelectorAll('.lgNumNow,.lgNumGoal').forEach(x=>x.remove());
       const head=sheet.querySelector('.ipHd,.lifeSheetHead');
