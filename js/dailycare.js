@@ -230,7 +230,7 @@
   function lists(){
     const out={chg:[],acc:[],dur:[],flow:[]},x=xq();
     try{out.chg=rrNumericDefs().filter(d=>!(gone(d)&&!lgDefHasRec(d.id)));}catch(e){}
-    try{rrTrackableMetricDefs().forEach(d=>{const k=kindOf(d);if(!k)return;if(d._dc&&x[d._dc]&&x[d._dc].graph===false)return;out[k].push(d);});}catch(e){}
+    try{rrTrackableMetricDefs().forEach(d=>{const k=kindOf(d);if(!k)return;out[k].push(d);});}catch(e){}
     return out;
   }
   window.rrG4Tab=t=>{TAB=t;renderRecordDashboard();};
@@ -262,13 +262,33 @@
     const mid=hm(ws+span/2);
     return {html:`<div class="rrFlow${days.length>7?' rrFlowM':''}">${rows}<div class="rrFlowAx"><span>${w.start}</span><span>${mid}</span><span>${w.end}</span></div></div>`,mins:ivs.map(v=>v?v[2]:null)};
   }
+  /* 1204: 그래프에 보일 항목 고르기 ('보이기 ›') — 처음엔 모두 보임 */
+  const HK='lgGraphHide_v1';
+  const hid=()=>{try{return new Set(JSON.parse(localStorage.getItem(HK)||'[]'));}catch(e){return new Set();}};
+  const setHid=s=>{try{localStorage.setItem(HK,JSON.stringify([...s]));}catch(e){}};
+  try{if(!localStorage.getItem('lgGraphHideMig_v1')){const s=hid(),x=xq();Object.keys(x).forEach(id=>{if(x[id]&&x[id].graph===false){s.add(id);s.add('v:ql:'+id);}});setHid(s);localStorage.setItem('lgGraphHideMig_v1','1');}}catch(e){}
+  window.rrG4Pick2=function(){
+    const L=lists(),defs=L[TAB]||[],s=hid();
+    document.getElementById('lgGPick')?.remove();
+    const o=document.createElement('div');o.id='lgGPick';o.className='routineActionOverlay';
+    const nm=(TABS.find(t=>t[0]===TAB)||['',''])[1];
+    o.innerHTML=`<div class="routineActionCard"><div class="routineActionTitle">${E(nm)} · 그래프에 보일 항목</div><div class="lgGpList">${defs.map(d=>`<label class="lgGpRow"><span>${E(d.name)}</span><input type="checkbox" data-id="${E(d.id)}" ${s.has(d.id)?'':'checked'}></label>`).join('')}</div><div class="routineInputActions"><button type="button" class="primary" data-x="1">닫기</button></div></div>`;
+    const done=()=>{o.remove();renderRecordDashboard();};
+    o.addEventListener('click',e=>{if(e.target===o)done();});
+    o.querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{const t=hid();if(c.checked)t.delete(c.dataset.id);else t.add(c.dataset.id);setHid(t);});
+    o.querySelector('[data-x="1"]').onclick=done;document.body.appendChild(o);
+  };
   function card(period){
-    const L=lists();const has=t=>L[t].length>0;
+    const L0=lists(),H=hid(),L={};Object.keys(L0).forEach(k=>L[k]=L0[k].filter(d=>!H.has(d.id)));
+    const ALL=L0;const has=t=>ALL[t].length>0;
     if(!TAB||!has(TAB)){TAB=['acc','chg','dur','flow'].find(has)||null;}
     if(!TAB)return '';
-    const defs=L[TAB];let def=defs.find(x=>x.id===SEL[TAB])||defs[0];SEL[TAB]=def.id;
+    const defs=L[TAB];let def=defs.find(x=>x.id===SEL[TAB])||defs[0];
+    const pick=`<button class="rr-metric-chip rrGPickBtn" onclick="rrG4Pick2()">보이기 ›</button>`;
+    if(!def){return `<div class="rr-card rrG4Card"><h2>${period==='week'?'요일별 추이':period==='month'?'일별 추이':'월별 추이'}</h2><div class="rrGTabs rrG4" role="tablist">${TABS.filter(([k])=>has(k)).map(([k,l])=>`<button type="button" class="${TAB===k?'on':''}" onclick="rrG4Tab('${k}')">${l}</button>`).join('')}</div><div class="rr-metric-chips">${pick}</div><div class="rr-card-note">그래프에 보일 항목을 '보이기'에서 골라 주세요.</div></div>`;}
+    SEL[TAB]=def.id;
     const tabs=`<div class="rrGTabs rrG4" role="tablist">${TABS.filter(([k])=>has(k)).map(([k,l])=>`<button type="button" role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" onclick="rrG4Tab('${k}')">${l}</button>`).join('')}</div>`;
-    const chips=`<div class="rr-metric-chips">${defs.map(x=>`<button class="rr-metric-chip ${x.id===def.id?'on':''}" onclick="rrG4Pick('${E(x.id)}')">${E(x.name)}</button>`).join('')}</div>`;
+    const chips=`<div class="rr-metric-chips">${defs.map(x=>`<button class="rr-metric-chip ${x.id===def.id?'on':''}" onclick="rrG4Pick('${E(x.id)}')">${E(x.name)}</button>`).join('')}${pick}</div>`;
     let days,labels,head;
     if(period==='week'){days=rrWeekDays(rrCursor);labels=days.map(d=>RR_WD[d.getDay()]);head='요일별 추이';}
     else if(period==='month'){const y=rrCursor.getFullYear(),m=rrCursor.getMonth(),n=new Date(y,m+1,0).getDate();days=Array.from({length:n},(_,i)=>new Date(y,m,i+1));labels=days.map((_,i)=>String(i+1));head='일별 추이';}

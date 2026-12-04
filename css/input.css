@@ -313,3 +313,19 @@ html.lgReOpen :is(#dailyCareNumericModal,#oneOffLogModal,#lgMoodSheet) .lifeShee
 /* 1204: GRAPH 탭 양쪽 맞춤 */
 .rrGTabs.rrG4{display:flex!important;width:100%!important;box-sizing:border-box}
 .rrGTabs.rrG4 button{flex:1 1 0!important;min-width:0;padding:0 4px!important;font-size:12.5px}
+/* 1204: 편집 창의 그래프(보이기) 체크박스 없앰 → 남은 칸은 양쪽 맞춤 */
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .edG{display:none!important}
+#routineModal .edRow73{display:flex!important;gap:8px}
+#routineModal .edRow73>.edF:not(.edG){flex:1 1 0;min-width:0}
+#oneOffRecordModal #qlNumRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#oneOffRecordModal #qlTimeRow{grid-template-columns:minmax(0,1fr)!important}
+#lgRgBox .lgRgGph{display:none!important}
+#rNumGraphRow{display:none!important}
+/* 레코드 '보이기' */
+.rrGPickBtn{background:transparent!important;border-style:dashed!important;color:var(--rc-mu)!important}
+.lgGpList{display:flex;flex-direction:column;gap:2px;margin:6px 0 12px;max-height:50vh;overflow:auto}
+.lgGpRow{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--rc-line);font-size:15px}
+.lgGpRow input{width:22px;height:22px;accent-color:var(--rc-g)}
+/* 1204-13: 구간 기록 첫 줄 간격을 시간 기록과 같게 */
+#routineModal #lgRgBox{margin-top:12px!important}
+#routineModal #lgRgBox .lgRgRow1>label{gap:0!important}

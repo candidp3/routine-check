@@ -11856,7 +11856,8 @@ document.addEventListener('click',e=>{
       const r=R.find(x=>x.id===log.routineId);
       if(h.books&&r&&isRead(r)&&Array.isArray(RL[k])&&RL[k].length)return; /* 책 기록과 겹치는 날은 책 기록으로 */
       const ents=freeLogEntries(log),dur=Number(log.duration)||0;
-      if(ents.length)ents.forEach((t,i)=>out.push({k,rid:log.routineId,src:r?r.name:'',text:t,dur:i?0:dur}));
+      const T=(()=>{try{const t=tplGet(log.routineId);return t&&t.m?t:null;}catch(e){return null;}})(),fmt=t=>{try{if(T){const f=mtFormat(T,t);return [f.left,f.right].filter(Boolean).join(' | ')||t;}}catch(e){}return t;}; /* 1204: 분류 기록도 표시 형식으로 */
+      if(ents.length)ents.forEach((t,i)=>out.push({k,rid:log.routineId,src:r?r.name:'',text:fmt(t),dur:i?0:dur}));
       else out.push({k,rid:log.routineId,src:r?r.name:'',text:dur?formatDurationMin(dur):'했어요',dur});
     });});
     const ql=new Set(h.ql||[]);

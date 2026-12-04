@@ -876,6 +876,8 @@
       const inp=f.querySelector('.tplAdd,input.tplIn,textarea');return String(inp&&inp.value||'').trim();
     }catch(e){return '';}
   }
+  /* 1204: 캡슐 글자는 기록 표시 형식 그대로 (분류 기록: '네이버 | 감히 바라옵건데') */
+  window.rcDisp=function(t){try{const T=typeof tplS!=='undefined'&&tplS&&tplS.tpl;if(T&&T.m&&typeof mtFormat==='function'){const f=mtFormat(T,String(t||''));const s=[f.left,f.right].filter(Boolean).join(' | ');if(s)return s;}}catch(e){}return String(t||'');};
   rcRender=function(){
     const o=rcState;if(!o||!o.box||!o.box.isConnected)return;
     const ft=firstText();
@@ -888,7 +890,7 @@
     const shown=ids.slice(0,5);
     if(!shown.length){o.box.innerHTML='';return;}
     o.box.innerHTML=`<div class="rcHead">이전 기록</div><div class="rcChips">`+
-      shown.map(i=>`<button type="button" class="rcChip" onclick="rcPick(${i})">${escapeLife(o.textOf(o.items[i]))}</button>`).join('')+
+      shown.map(i=>`<button type="button" class="rcChip" onclick="rcPick(${i})">${escapeLife(rcDisp(o.textOf(o.items[i])))}</button>`).join('')+
       (o.more&&ids.length>shown.length?`<button type="button" class="rcChip rcMore" onclick="rcState.more()">더 보기</button>`:'')+`</div>`;
   };
   document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('.tplBox>.tplF'))setTimeout(()=>{try{rcRender();}catch(x){}},0);},true);
@@ -934,7 +936,7 @@
   /* rcRender는 lgBase가 없어 lgWrap이 안 걸림 → 지금 함수를 그대로 감쌈 (1204: 이전 기록이 입력한 글자로 걸러지지 않던 원인) */
   try{const f=rcRender;rcRender=function(){const r=f.apply(this,arguments);sync();return r;};}catch(e){}
   try{lgWrap('tplRender',9000700,function(f){return function(){const r=f.apply(this,arguments);setTimeout(sync,0);return r;};});}catch(e){}
-  document.addEventListener('focusin',()=>setTimeout(sync,0),true);
+  document.addEventListener('focusin',()=>setTimeout(()=>{try{if(typeof rcState!=='undefined'&&rcState&&rcState.box&&rcState.box.isConnected)rcRender();}catch(e){}sync();},0),true); /* 1204: 처음 그린 이전 기록도 같은 규칙(순서 · 표시 형식)으로 다시 그림 */
   window.lgRcSync=sync;
 })();
 
@@ -1298,7 +1300,7 @@
   });}catch(e){}
   /* 레코드: 목표 · 그래프 반영 */
   try{const L=loadDailyCareDefinitions;loadDailyCareDefinitions=function(){const a=L.apply(this,arguments);try{const x=xAll();return a.map(d=>d&&d.oneOff&&x[d.id]&&x[d.id].target?{...d,target:x[d.id].target}:d);}catch(e){return a;}};}catch(e){}
-  try{const nd=rrNumericDefs;rrNumericDefs=function(){const a=nd.apply(this,arguments);try{const x=xAll();return a.filter(d=>!(x[d.id]&&x[d.id].graph===false));}catch(e){return a;}};}catch(e){}
+  /* 1204: 그래프에 보일지는 레코드 화면의 '보이기'에서 고름 (편집 창 체크박스 없앰) */
 })();
 
 /* ===== 메뉴별 기록은 그 메뉴에만 (2026-12-03)
@@ -1370,4 +1372,62 @@
     return f.apply(this,arguments);
   };
   try{renderOneOffQuick();}catch(e){}
+})();
+
+/* ===== 1204 퀵로그 창 아이콘: 기록 창 · 기록 수정 버튼 창 · 기록 수정 창의 초록 원 안에 내가 고른 아이콘
+   (제목 옆에 따로 붙던 아이콘은 뺌) ===== */
+(function(){
+  const IDS=['routineInputSheet','oneOffLogModal','dailyCareNumericModal','routineActionSheet'];
+  const TITLE={routineInputSheet:'routineInputTitle',oneOffLogModal:'olTitle',dailyCareNumericModal:'dailyCareNumericModalTitle',routineActionSheet:'routineActionTitle'};
+  let CUR=null;
+  const setQl=id=>{try{const d=loadOneOffDefinitions().find(x=>x.id===id);CUR=d&&d.icon&&/⟪[a-z0-9_]+⟫/.test(d.icon)?{icon:(d.icon.match(/⟪[a-z0-9_]+⟫/)||[])[0],at:Date.now()}:null;}catch(e){CUR=null;}};
+  const setQlByName=nm=>{try{const d=loadOneOffDefinitions().find(x=>x.name===nm);if(d)setQl(d.id);}catch(e){}};
+  window.lgQlIcon=setQl;
+  function apply(el){
+    if(!CUR||Date.now()-CUR.at>5000)return;
+    const ic=el.querySelector('.ipIc');if(ic&&!ic.textContent.includes(CUR.icon)&&!(ic.dataset.lgIc===CUR.icon&&ic.querySelector('svg'))){ic.textContent=CUR.icon;ic.dataset.lgIc=CUR.icon;ic.classList.remove('hide');}
+    const t=document.getElementById(TITLE[el.id]);if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3)n.nodeValue=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'');}
+  }
+  function watch(){IDS.forEach(id=>{const m=document.getElementById(id);if(!m||m.__lgIc)return;m.__lgIc=1;
+    new MutationObserver(()=>{if(!m.classList.contains('hide'))[20,80,200].forEach(ms=>setTimeout(()=>apply(m),ms));}).observe(m,{attributes:true,attributeFilter:['class']});});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  /* 어떤 퀵로그 항목을 여는지 */
+  try{const f=openOneOffQuick;openOneOffQuick=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
+  try{const f=openOneOffLog;openOneOffLog=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
+  try{const f=openSnackRecord;openSnackRecord=function(k,i){try{const r=(loadSnackRecords()[k]||[])[i];setQlByName((r&&r.label)||snackBtn().name);}catch(e){}return f.apply(this,arguments);};}catch(e){}
+  try{const f=openCustomDailyCareNumericPopup;openCustomDailyCareNumericPopup=function(id){if(loadOneOffDefinitions().some(d=>d.id===id&&!String(id).startsWith('rl_')))setQl(id);return f.apply(this,arguments);};}catch(e){}
+  try{const f=lgCalNum;lgCalNum=function(id){setQl(id);return f.apply(this,arguments);};}catch(e){}
+  /* 일상 루틴 · 프리타임 · 데일리케어를 열면 퀵로그 아이콘은 쓰지 않음 */
+  ['handleRoutineRowTap','toggleLifeRoutine','openRoutineModal','openDailyCareItemEditor'].forEach(n=>{try{const f=window[n];if(typeof f!=='function')return;window[n]=function(){CUR=null;return f.apply(this,arguments);};}catch(e){}});
+})();
+
+/* ===== 1204 수치 기록 수정 창 (일상 · 프리타임 · 퀵로그 모두): 빠른 입력 4개 + '날짜 기록 · 다른 날로 옮기기' ===== */
+(function(){
+  const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
+  function deco(){
+    const m=document.getElementById('dailyCareNumericModal');if(!m||m.classList.contains('hide')||m.classList.contains('lgDcAdd'))return;
+    let id='';try{id=dailyCareNumericPopupId||'';}catch(e){}
+    if(!id){try{id=m.dataset.id||'';}catch(e){}}
+    const d=id&&loadDailyCareDefinitions().find(x=>x.id===id);if(!d||d.type!=='numeric'||(typeof lgIsMood==='function'&&lgIsMood(d)))return;
+    const k=activeDateKey,v=dailyCareNumericValue(k,id);
+    const has=v!==null&&v!==undefined&&v!==''&&isFinite(Number(v));
+    const sheet=m.querySelector('.lifeSheet')||m,inp=document.getElementById('dailyCareNumericPopupInput');
+    let unit=d.unit||'',target=Number(d.target)||0;
+    if(String(id).startsWith('rl_')){const r=loadLifeRoutines().find(x=>'rl_'+x.id===id);if(r){unit=r.ltUnit||unit;target=Number(r.target)||target;}}
+    if(sheet.querySelector('.rasQuick.ltDeco'))sheet.querySelectorAll('.lgNumQ').forEach(x=>x.remove());
+    if(has&&inp&&window.lgQuickFill&&!String(id).startsWith('rl_')&&!sheet.querySelector('.rasQuick')){const q=document.createElement('div');q.className='rasQuick lgNumQ';(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp).after(q);lgQuickFill(q,inp,lgQuickSteps(target||Number(v)||0,false),unit);}
+    sheet.querySelector('.lgMoveRow.lgNumMv')?.remove();
+    if(has){const row=document.createElement('div');row.className='lgMoveRow lgNumMv';row.innerHTML=`<span>${lgMD(k)} 기록</span><button type="button">다른 날로 옮기기</button>`;
+      row.querySelector('button').onclick=async()=>{
+        const to=await lgPickDate('어느 날로 옮길까요?',k);if(!to||to===k)return;
+        const all=getDailyCareValues(),src=all[k]||{},val=src[id];if(val===undefined)return;
+        if(all[to]&&all[to][id]!==undefined&&!await appConfirm(`${lgMD(to)}에 이미 기록이 있어요. 바꿀까요?`,{ok:'바꾸기'}))return;
+        delete src[id];if(!Object.keys(src).length)delete all[k];(all[to]=all[to]||{})[id]=val;localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));
+        try{ltSync([k,to]);}catch(e){}closeCustomDailyCareNumericPopup();lgAfterMove();appToast(`${lgMD(to)}로 옮겼어요`);
+      };
+      const act=sheet.querySelector('.lifeActions');act?act.before(row):sheet.appendChild(row);}
+  }
+  const m0=()=>document.getElementById('dailyCareNumericModal');
+  function watch(){const m=m0();if(!m||m.__lgNum)return;m.__lgNum=1;new MutationObserver(()=>{if(!m.classList.contains('hide'))[60,160,320].forEach(ms=>setTimeout(deco,ms));else m.querySelectorAll('.lgNumQ,.lgNumMv').forEach(x=>x.remove());}).observe(m,{attributes:true,attributeFilter:['class']});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 })();
