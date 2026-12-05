@@ -801,7 +801,6 @@ function saveOneOffRecordEditor(){
   const asMeal=document.getElementById('oneOffAsMeal')?.checked!==false;
   const icon=document.getElementById('oneOffEditIcon')?.value.trim()||'';
   const unit=type==='numeric'?(document.getElementById('oneOffEditUnit')?.value.trim()||''):'';
-  if(type==='numeric'&&!unit)return appAlert('숫자형 기록의 단위를 입력해 주세요.');
 
   const defs=loadOneOffDefinitions();
   const existing=id?defs.find(x=>x.id===id):null;
@@ -8114,7 +8113,7 @@ const RW_ICON_WORDS=[ /* 1204-32: 이름 → 아이콘 (구체적인 말부터 �
   [/음악|노래|피아노|기타|악기|우쿨렐레/,'music'],[/그림|드로잉|미술|스케치|색칠/,'palette'],[/사진/,'camera'],[/영상|유튜브|브이로그/,'video'],[/영화|드라마|넷플릭스/,'cinema'],[/보드게임/,'dice'],[/게임/,'gamepad'],[/뜨개|코바늘/,'yarn'],
   [/꽃|화분|식물/,'flower'],[/나무|숲/,'tree'],[/텃밭|정원|원예/,'leaf'],[/청소|정리|빨래|설거지/,'sparkle'],[/집안일|^집/,'home'],[/여행|비행/,'plane'],[/놀이공원/,'ferris'],
   [/전화|연락|통화/,'phone'],[/체중|몸무게|인바디/,'scale'],[/감사|마음/,'heart'],[/기분|감정|웃/,'smile'],[/두통|통증|아픔/,'alert'],[/타이머/,'timer'],[/일정|약속|달력/,'calendar']];
-function rwGuessIcon(name){const n=String(name||'');for(const [re,ic] of RW_ICON_WORDS)if(re.test(n)&&APP_ICON_MAP[ic])return ic;return 'star';}
+function rwGuessIcon(name){const n=String(name||'');for(const [re,ic] of RW_ICON_WORDS)if(re.test(n)&&APP_ICON_MAP[ic])return ic;return 'heart';} /* 1206-3: 맞는 아이콘이 없으면 하트 */
 const RW_TYPES=[
   {id:'check',ic:'star',name:'체크',desc:'했는지만 톡 표시',ex:'영양제 ✓'},
   {id:'time',ic:'timer',name:'시간',desc:'몇 분 했는지 기록 (타이머 가능)',ex:'스트레칭 12분'},
@@ -8210,9 +8209,9 @@ const SW_ORIG={dc:openDailyCareItemEditor,ql:openOneOffRecordEditor,pj:openProje
 const SW_BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 let sw=null;
 function swEsc(v){return escapeLife(String(v??''));}
-function swIco(name,fallback){const g=rwGuessIcon(name);if(g!=='star')return g;const n=String(name||'');
+function swIco(name,fallback){const g=rwGuessIcon(name);if(g!=='heart')return g;const n=String(name||'');
   if(/체중|몸무게/.test(n))return 'scale';if(/걸음/.test(n))return 'shoe';if(/술|음주|맥주|와인/.test(n))return 'cup';if(/간식|과자/.test(n))return 'cookie';if(/기분|감정/.test(n))return 'smile';if(/두통|아픔|통증/.test(n))return 'alert';
-  return fallback||'star';}
+  return 'heart';}
 function swOpen(kind,init){
   sw={kind,step:0,d:Object.assign({},init||{})};
   let el=document.getElementById('swRoot');
@@ -8269,7 +8268,7 @@ const SW_DEFS={
             ${t==='cumulative'?`<div class="obGroup">한 번 누를 때 더할 양</div>${swInline('','step','1',swEsc(d.unit||''))}`:''}`;
         return {h:`<h1 class="obTitle">조금만 정해 볼까요?</h1><p class="obSub">${swEsc(d.name)} · 나중에 언제든 바꿀 수 있어요.</p>${body}`,
           f:`<button type="button" class="obBtn" onclick="swNext()">추가하기</button><div class="obNote"><button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>`};},
-       check:d=>{if((d.type||'cumulative')!=='duration'&&!String(d.unit||'').trim()){appAlert('단위를 적어 주세요. (예: 잔, kg)');return false;}return true;}}
+       check:d=>true} /* 1206-4: 데일리케어 단위도 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openDailyCareItemEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
       set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${d.ic||swIco(d.name,'sparkle')}⟫`);
@@ -8294,7 +8293,7 @@ const SW_DEFS={
         {id:'mood',ic:'smile',name:'상태',desc:'1~5단계로 고르고 메모도 남겨요',ex:'두통 3단계'},
         {id:'count',ic:'pulse',name:'횟수',desc:'누를 때마다 +1',ex:'물 마시기 3회'},
         {id:'time',ic:'timer',name:'시간',desc:'타이머로 재거나 몇 분 했는지 적어요',ex:'산책 25분'}],
-        check:d=>{if(!d.type)d.type='check';if(d.type==='numeric'&&!String(d.unit||'').trim()){appAlert('단위를 적어 주세요. (예: kg)');return false;}return true;}})
+        check:d=>{if(!d.type)d.type='check';return true;}}) /* 1206-2: 퀵로그 수치 단위는 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openOneOffRecordEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
       set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${d.ic||swIco(d.name,'pencil')}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
@@ -12481,14 +12480,14 @@ document.addEventListener('click',e=>{
    · '시간 얼마나'의 직접 입력에서 시작~끝으로도 적기 · 기록 방식 고르기에서 '시작~끝'은 '얼마나' 안으로 */
 (function(){
   const WD=['일','월','화','수','목','금','토'];
-  /* 1204-31: 아이콘이 없으면 기록 방식과 상관없이 하트 */ const TYPE_IC={check:'⟪heart⟫',time:'⟪heart⟫',range:'⟪heart⟫',count:'⟪heart⟫',numeric:'⟪heart⟫',mood:'⟪heart⟫',free:'⟪heart⟫',static:'⟪heart⟫'};
+  /* 1206-3: 아이콘을 없앤 항목은 빈 원 */ const TYPE_IC={};
   const GENERIC=/^(오늘의? 기록|직접 수치를 입력해 주세요\.?|값을 입력해 주세요\.?)$/;
   function fix(el){
     if(!el)return;
     const ic=el.querySelector('.ipIc');
     if(ic&&(ic.classList.contains('hide')||!ic.textContent.trim()&&!ic.querySelector('svg'))){
       let t='check';try{const rid=(typeof routineInputContext!=='undefined'&&routineInputContext&&routineInputContext.id)||window.__ipActRid;const r=rid&&loadLifeRoutines().find(x=>x.id===rid);if(r)t=rtTypeOf(r);else if(routineInputContext&&routineInputContext.mode)t={number:'numeric',count:'count',time:'time',mood:'mood'}[routineInputContext.mode]||'free';}catch(e){}
-      ic.textContent=TYPE_IC[t]||'⟪pencil⟫';ic.classList.remove('hide');
+      ic.textContent=TYPE_IC[t]||'';ic.classList.remove('hide');
     }
     el.querySelectorAll('.routineInputHint,.dailyCareNumericPopupHint,#olHint').forEach(h=>{h.classList.toggle('ipGen',GENERIC.test((h.textContent||'').trim()));});
     const cnt=el.id==='routineInputSheet'&&typeof routineInputContext!=='undefined'&&routineInputContext&&routineInputContext.mode==='count';

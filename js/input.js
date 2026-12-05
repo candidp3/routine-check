@@ -1380,7 +1380,7 @@
   const IDS=['routineInputSheet','oneOffLogModal','dailyCareNumericModal','routineActionSheet'];
   const TITLE={routineInputSheet:'routineInputTitle',oneOffLogModal:'olTitle',dailyCareNumericModal:'dailyCareNumericModalTitle',routineActionSheet:'routineActionTitle'};
   let CUR=null;
-  const TYPE_IC=new Proxy({},{get:()=>'⟪heart⟫'}); /* 1204-31: 아이콘 없으면 하트 */
+  const TYPE_IC=new Proxy({},{get:()=>''}); /* 1206-3: 아이콘을 없앤 항목은 빈 원 */
   const tok=s=>{const m=/⟪[a-z0-9_]+⟫/.exec(String(s||''));return m?m[0]:'';};
   function qlType(d){if(!d)return 'check';if(d.type==='mood')return 'mood';if(d.type==='meal'||d.type==='memo')return 'memo';if(d.type==='check')return 'check';
     let k='';try{k=(qkAll()||{})[d.id]||'';}catch(e){}return k==='time'?'time':k==='range'?'range':k==='count'?'count':'numeric';}
@@ -1390,7 +1390,7 @@
   const setQlByName=nm=>{try{const d=loadOneOffDefinitions().find(x=>x.name===nm);if(d)setQl(d.id);}catch(e){}};
   window.lgQlIcon=setQl;
   /* 1204-31 데일리케어도: 아이콘 있으면 그 아이콘, 없으면 하트 */
-  const setDc=id=>{try{const d=dailyCareDef(id)||(loadDailyCareDefinitions()||[]).find(x=>x.id===id);if(!d){CUR=null;return;}const raw=String(d.icon||'').trim();CUR={kind:'dc',id,name:d.name,icon:tok(raw)||raw||'⟪heart⟫',own:false,at:Date.now()};}catch(e){CUR=null;}};
+  const setDc=id=>{try{const d=dailyCareDef(id)||(loadDailyCareDefinitions()||[]).find(x=>x.id===id);if(!d){CUR=null;return;}const raw=String(d.icon||'').trim();CUR={kind:'dc',id,name:d.name,icon:tok(raw)||raw||'',own:false,at:Date.now()};}catch(e){CUR=null;}};
   window.lgIcDc=setDc;
   window.__lgIcDbg=()=>CUR;
   function apply(el){
@@ -1398,8 +1398,10 @@
     const t=document.getElementById(TITLE[el.id]);
     if(t&&CUR.name&&!(t.textContent||'').includes(CUR.name))return;
     /* 1204-32: 루틴도 고른 아이콘은 원 안에 (제목 앞 아이콘은 뺌) */
-    const I=CUR.icon;if(!I)return;
-    const ic=el.querySelector('.ipIc');if(ic&&!(ic.dataset.lgIc===I&&ic.querySelector('svg'))&&!ic.textContent.includes(I)){ic.textContent=I;ic.dataset.lgIc=I;ic.classList.remove('hide');}
+    const I=CUR.icon||'';
+    const ic=el.querySelector('.ipIc');
+    if(ic&&!I){if(ic.textContent.trim()||ic.querySelector('svg')){ic.textContent='';}ic.dataset.lgIc='';ic.classList.remove('hide');ic.classList.add('lgIcEmpty');}
+    else if(ic&&!(ic.dataset.lgIc===I&&(ic.querySelector('svg')||ic.textContent.trim()===I))&&!ic.textContent.includes(I)){ic.textContent=I;ic.dataset.lgIc=I;ic.classList.remove('hide','lgIcEmpty');}
     if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3){const nv=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'').replace(/^\s+/,'');if(nv!==n.nodeValue)n.nodeValue=nv;}}
   }
   function watch(){IDS.forEach(id=>{const m=document.getElementById(id);if(!m||m.__lgIc)return;m.__lgIc=1;
@@ -1472,8 +1474,8 @@
     document.addEventListener('input',e=>{
       if(!e.target||e.target.id!==nm)return;const i=$(ic);if(!i||i.dataset.lgNew!=='1'||i.dataset.lgNone==='1')return;
       if(i.value.trim()&&i.dataset.lgAuto!=='1')return;
-      const v=e.target.value.trim();let g='';try{g=v?swIco(v,'__no'):'';}catch(x){}
-      const nv=g&&g!=='__no'?`⟪${g}⟫`:'';if(i.value!==nv){i.value=nv;i.dataset.lgAuto=nv?'1':'';i.dispatchEvent(new Event('input',{bubbles:true}));}
+      const v=e.target.value.trim();let g='';try{g=v?swIco(v,'heart'):'';}catch(x){}
+      const nv=g&&g!=='heart'?`⟪${g}⟫`:'';if(i.value!==nv){i.value=nv;i.dataset.lgAuto=nv?'1':'';i.dispatchEvent(new Event('input',{bubbles:true}));}
     },true);
   });
   /* 아이콘 선택 창: 지금 아이콘이 있으면 '아이콘 없애기' */
@@ -1592,4 +1594,77 @@
   try{const q=quickLogItems;quickLogItems=function(k,cal){const a=q.apply(this,arguments);if(!cal||!Array.isArray(a))return a;
     try{const rl=new Set(loadLifeRoutines().map(r=>r.name));const ql=new Set(loadOneOffDefinitions().filter(d=>!String(d.id).startsWith('rl_')&&!d.hidden).map(d=>qlName?qlName(d):d.name));
       return a.filter(x=>{const c=String(x&&x.c||'');if(/'rl_/.test(c))return false;const n=x&&x.n;return !(n&&rl.has(n)&&!ql.has(n));});}catch(e){return a;}};}catch(e){}
+})();
+
+/* ===== 1206-1 편집 창: 꼭 쓰지 않아도 되는 칸은 제목 옆에 작은 '선택' · 예시는 '예: …' ===== */
+(function(){
+  const OPT=/^(단위|목표|하루 목표|목표 시간|목표 시간 \(이상\)|시작 이름|종료 이름|시작 시각|종료 시각|목표 시작 시각|목표 종료 시각|잠시 쉬기|색|빠른 입력|캘린더에 보일 짧은 이름)$/;
+  const MS=['routineModal','oneOffRecordModal','dailyCareItemModal'];
+  function fix(m){
+    m.querySelectorAll('.ufLabel,.rmSec,label,.edF>span,.edLab,.lgRgT,#dailyCareUnitLabel').forEach(x=>{
+      if(x.querySelector('input[type=radio],input[type=checkbox]'))return;
+      const n=[...x.childNodes].find(c=>c.nodeType===3&&c.nodeValue.trim());if(!n)return;
+      let t=n.nodeValue.trim();if(t==='하루 목표'){t='목표';n.nodeValue='목표';}if(!OPT.test(t))return;
+      if(x.classList.contains('lgLabT'))return;
+      const sib=n.nextSibling;const has=x.querySelector('.fieldHint,.lgOptHint')||(sib&&sib.nodeType===1&&/선택/.test(sib.textContent));
+      if(has){const h=x.querySelector('.fieldHint,.lgOptHint');if(h&&/선택/.test(h.textContent)&&h.previousSibling!==n){n.after(h);}return;}
+      const h=document.createElement('span');h.className='fieldHint lgOptHint';h.textContent='선택';
+      if(x.matches('label')&&x.querySelector('input,select,textarea,.subSel,div')){const w=document.createElement('span');w.className='lgLabT';n.replaceWith(w);w.append(document.createTextNode(t+' '),h);}
+      else{n.nodeValue=t+' ';n.after(h);}
+    });
+    /* 예시 문구 '예: …' 로 */
+    m.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{
+      let p=i.placeholder.trim();if(!p||/^예:/.test(p))return;
+      if(/^직접 넣기/.test(p)){i.placeholder='예: 5, -5';return;}
+      if(!/[()·:]/.test(p)&&!/^(시간|분|시|날짜)$/.test(p)&&/^[\w가-힣.,\s%]+$/.test(p)){i.placeholder='예: '+p;return;}
+      const mm=/^\(?예\s*[:)]?\s*(.+?)\)?$/.exec(p)||/^(.+?)\s*\(예\)$/.exec(p);
+      if(/^예\s/.test(p)||mm&&/^예/.test(p)){i.placeholder='예: '+p.replace(/^\(?예\s*[:)]?\s*/,'').replace(/\)$/,'');}
+    });
+  }
+  let q=0;
+  function run(){q=0;MS.forEach(id=>{const m=document.getElementById(id);if(m&&!m.classList.contains('hide'))try{fix(m);}catch(e){}});}
+  function watch(){MS.forEach(id=>{const m=document.getElementById(id);if(!m||m.__lgOpt)return;m.__lgOpt=1;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(run);}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  window.lgOptFix=run;
+})();
+
+
+/* ===== 1206-3 아이콘
+   · 새 항목을 아이콘 없이 저장하면 메뉴별 기본 아이콘 (일상 루틴 체크 · 프리타임 찻잔 · 퀵로그 말풍선 · 데일리케어 반짝이)
+   · '아이콘 없애기'를 고른 항목은 원만 두고 안은 비움
+   · 아이콘 선택 창에서 휴대폰 이모티콘도 쓸 수 있게 ===== */
+(function(){
+  try{if(typeof APP_ICON_MAP!=='undefined'&&!APP_ICON_MAP.chat){APP_ICON_MAP.chat=['chat','말풍선','M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'];
+    const c=(typeof ICON_CATS!=='undefined'&&ICON_CATS.find(x=>x[0]==='일상'))||(typeof ICON_CATS!=='undefined'&&ICON_CATS[ICON_CATS.length-1]);if(c&&!c[1].includes('chat'))c[1].push('chat');}}catch(e){}
+  const $=id=>document.getElementById(id);
+  const DEF=[['saveRoutineFromModal','rIcon',()=>($('rBlock')?.value==='free'?'cup':'checkc')],['saveOneOffRecordEditor','oneOffEditIcon',()=>'chat'],['saveDailyCareItemEditor','dailyCareEditIcon',()=>'sparkle']];
+  DEF.forEach(([fn,ic,pick])=>{try{lgWrapAny(fn,f=>function(){try{const i=$(ic);if(i&&!i.value.trim()&&i.dataset.lgNew==='1'&&i.dataset.lgNone!=='1')i.value=`⟪${pick()}⟫`;}catch(e){}return f.apply(this,arguments);});}catch(e){}});
+  /* 이모티콘 칸 */
+  function emo(){
+    const p=$('iconPickerPopup');if(!p||p.classList.contains('hide'))return;
+    const act=p.querySelector('.lgIcAct');if(!act||p.querySelector('.lgEmoRow'))return;
+    const r=document.createElement('div');r.className='lgEmoRow';r.innerHTML='<span>휴대폰 이모티콘</span><input type="text" inputmode="text" maxlength="8" placeholder="예: 🏊" aria-label="이모티콘">';
+    act.before(r);
+    const inp=r.querySelector('input');
+    inp.addEventListener('input',()=>{const v=inp.value.trim();let g=v;try{const seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});const it=[...seg.segment(v)];g=it.length?it[it.length-1].segment:'';}catch(e){g=[...v].slice(-2).join('');}
+      if(g&&!/(\p{Extended_Pictographic}|\p{Regional_Indicator})/u.test(g)){inp.value='';return;}
+      inp.value=g;p.querySelectorAll('.icPickBtn.on').forEach(x=>x.classList.remove('on'));p.dataset.lgEmo=g;});
+  }
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.icOpenBtn,.ufIco'))setTimeout(()=>{emo();const p=$('iconPickerPopup');if(p){p.dataset.lgEmo='';const i=p.querySelector('.lgEmoRow input');if(i)i.value='';}},60);},true);
+  /* 저장: 이모티콘을 넣었으면 그것으로 */
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#iconPickerPopup .lgIcSave');if(!b)return;const p=$('iconPickerPopup');const g=p&&p.dataset.lgEmo;if(!g)return;
+    e.stopPropagation();e.preventDefault();
+    const tid=['rIcon','oneOffEditIcon','dailyCareEditIcon'].find(id=>{const i=$(id);return i&&i._icRow&&!i.closest('.hide');});const t=tid&&$(tid);
+    if(t){t.value=g;t.dataset.lgAuto='';t.dataset.lgNone='';t.dispatchEvent(new Event('input',{bubbles:true}));}
+    p.dataset.lgEmo='';p.classList.add('hide');},true);
+  /* 아이콘 칸을 누르면 이모티콘 선택 해제 */
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#iconPickerPopup .icPickBtn, #iconPickerPopup .lgIcNone')){const p=$('iconPickerPopup');if(p){p.dataset.lgEmo='';const i=p.querySelector('.lgEmoRow input');if(i)i.value='';}}},true);
+})();
+/* 1206-3 목록: 아이콘이 없는 항목도 빈 원 */
+(function(){
+  let q=0;
+  function run(){q=0;document.querySelectorAll('.lifeRoutineName:not(.hasIco):not(.lgNoIco)').forEach(el=>{
+    if(el.querySelector(':scope>.rIco')||el.children.length)return;const t=el.textContent;if(/^\s*(⟪|\p{Extended_Pictographic})/u.test(t))return;
+    el.textContent='';el.classList.add('hasIco','lgNoIco');const i=document.createElement('span');i.className='rIco lgIcEmpty';const n=document.createElement('span');n.className='rTxt';n.textContent=t.trim();el.append(i,n);});}
+  try{new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(run);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();

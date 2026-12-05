@@ -426,3 +426,50 @@ html #oneOffLogModal.lifeModal.lgMemoMode{align-items:center!important;padding:1
 #viewToday .dailyCareItemCard .lgDcMeta .dcFace{display:flex;justify-content:center;height:16px}
 #viewToday .dailyCareItemCard .lgMoodMini{display:inline-flex;width:16px;height:16px;color:var(--rc-solid)}
 #viewToday .dailyCareItemCard .lgMoodMini svg{width:16px;height:16px}
+/* ===== 1206-1 항목 추가 · 편집 창 간격 통일 (일상 루틴 · 프리타임 · 퀵로그 · 데일리케어)
+   입력칸 세트 사이 16px, 입력칸 제목 ~ 입력칸 5px (일상 루틴 '구분' ~ 구분 상자와 같게) ===== */
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .ufNameRow{margin-bottom:16px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .dailyCareFormGrid{margin-top:0!important;row-gap:16px!important}
+#routineModal .life2col.ufOne{display:grid!important;grid-template-columns:minmax(0,1fr)!important;row-gap:16px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) :is(.ufTypeBox,.lifeField,.ufQuick,.dailyCareScheduleEditor,#lgRgBox,.qlNumRow,#qlTimeRow){margin-top:0!important;margin-bottom:0!important}
+#routineModal .edRow2.edRecRow{margin-top:16px!important}
+#routineModal .edRow2.edRecRow>.lifeField{margin:0!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .ufLabel,:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .rmSec{margin-bottom:5px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) :is(label,.edF):not(:has(>input[type=checkbox])):not(:has(>input[type=radio])){row-gap:5px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .lifeField>label{margin-bottom:5px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .ufTypeBox>.rmBox{margin-top:0!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .lgRgEd{display:grid!important;row-gap:16px!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .lgRgEd>*{margin-top:0!important;margin-bottom:0!important}
+#routineModal #lgRgBox{margin-top:0!important}
+:is(#routineModal,#oneOffRecordModal,#dailyCareItemModal) .lgOptHint{display:inline!important;margin-left:4px;font-size:12px;font-weight:400;color:var(--rc-mu)}
+/* 1206-3 이모티콘: 원 크기는 그대로, 이모티콘만 작게 */
+#iconPickerPopup .lgEmoRow{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:13px;color:var(--rc-mu)}
+#iconPickerPopup .lgEmoRow input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--rc-line2);background:var(--rc-card);font-size:20px;text-align:center}
+.ipIc,.dcIco,.rIco,.ufIco,.lgCwHd .ipIc{overflow:hidden}
+.ipIc:not(:has(svg)),.dcIco:not(:has(svg)),.rIco:not(:has(svg)){font-size:18px!important;line-height:1!important}
+.ufIco .ufEmoji,.ufIco:not(:has(svg)):not(:has(.ufPlus)){font-size:22px!important;line-height:1!important}
+/* 1206-4 데일리케어 편집 창 */
+#dailyCareItemModal .dailyCareScheduleEditor{display:none!important}
+#dailyCareItemModal[data-lg-mode="min"] #dailyCareDurationFields{display:none!important}
+#dailyCareItemModal #dcTimeRow{grid-template-columns:minmax(0,1fr)!important}
+#dailyCareItemModal #dcTimeRow[hidden]{display:none!important}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;row-gap:16px!important}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid>label:nth-of-type(5){order:0;grid-column:1/-1}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid>label:nth-of-type(1){order:1}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid>label:nth-of-type(3){order:2}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid>label:nth-of-type(2){order:3}
+#dailyCareItemModal[data-lg-mode="range"] .dailyCareDurationEditorGrid>label:nth-of-type(4){order:4}
+#dailyCareItemModal .dailyCareDurationEditorGrid>label:nth-of-type(n+6){display:none!important}
+.lgLabT{display:block}
+/* 색 칸: 다른 칸처럼 제목 위 · 드롭박스 아래 */
+#dailyCareItemModal .ufMoreBody>label.dailyCareFormWide{display:grid!important;grid-template-columns:minmax(0,1fr)!important;row-gap:5px!important;align-items:stretch!important}
+#dailyCareItemModal .ufMoreBody>label.dailyCareFormWide>.lgLabT{font-size:13px}
+/* 버튼: 일상 루틴 편집 창과 같은 크기 */
+#dailyCareItemModal .lifeActions>button.lifeDelete:not(#dailyCareDeleteBtn):not(#dcDupBtn){flex:0 0 auto}
+#dailyCareItemModal .lifeActions>#dailyCareDeleteBtn,#dailyCareItemModal .lifeActions>#dcDupBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;background:none!important;border:0!important;padding:0 4px!important;box-shadow:none!important}
+#dailyCareItemModal .lifeActions>#dcDupBtn{color:var(--rc-tx2)!important;font-weight:500}
+#dailyCareItemModal .lifeActions>button.lifeDelete:not(#dailyCareDeleteBtn):not(#dcDupBtn){flex:0 0 80px!important;width:80px!important}
+#dailyCareItemModal .lifeActions>button.lifeSave{flex:1 1 auto!important}
+#dailyCareItemModal #dcTimeRow .edF>label{display:block!important;margin-bottom:5px}
+#dailyCareItemModal #dcTimeRow .fieldHint{display:inline!important;margin-left:4px}
+#dailyCareItemModal .ufMore{margin-top:16px!important}
