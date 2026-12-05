@@ -1326,11 +1326,11 @@
 (function(){
   window.swQuick=function(){
     if(!sw)return;const v=(document.getElementById('swName')?.value||'').trim();if(!v){document.getElementById('swName')?.focus();return;}
-    const def=SW_DEFS[sw.kind],d={...sw.d,name:v,type:'check'};if(!d.ic||!d.preset)d.ic=swIco(v,'pencil');
+    const def=SW_DEFS[sw.kind],d={...sw.d,name:v,type:'check'};if(!d.ic||!d.preset)d.ic=swIco(v,sw.kind==='dc'?'sparkle':'pencil');
     swClose();Promise.resolve(def.save(d)).catch(e=>console.warn(e));
   };
-  try{const st=SW_DEFS.ql.steps;SW_DEFS.ql.steps=function(d){const a=st.apply(this,arguments);try{const s0=a[0],r=s0.render;s0.render=function(){const o=r.apply(this,arguments);
-    o.f=o.f.replace('<div class="obNote"><button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>','<div class="obNote"><button type="button" class="obLink" onclick="swQuick()">이름만으로 바로 추가</button> · <button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>');return o;};}catch(e){}return a;};}catch(e){}
+  ['ql','dc'].forEach(K=>{try{const st=SW_DEFS[K].steps;SW_DEFS[K].steps=function(d){const a=st.apply(this,arguments);try{const s0=a[0],r=s0.render;s0.render=function(){const o=r.apply(this,arguments);
+    o.f=o.f.replace('<div class="obNote"><button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>','<div class="obNote"><button type="button" class="obLink" onclick="swQuick()">이름만으로 바로 추가</button> · <button type="button" class="obLink" onclick="swDetail()">자세히 설정</button></div>');return o;};}catch(e){}return a;};}catch(e){}});
 })();
 
 /* ===== 1204-6 · 7 · 8 퀵로그: 프리타임과 같게
@@ -1671,4 +1671,35 @@
     if(el.querySelector(':scope>.rIco')||el.children.length)return;const t=el.textContent;if(/^\s*(⟪|\p{Extended_Pictographic})/u.test(t))return;
     el.textContent='';el.classList.add('hasIco','lgNoIco');const i=document.createElement('span');i.className='rIco lgIcEmpty';const n=document.createElement('span');n.className='rTxt';n.textContent=t.trim();el.append(i,n);});}
   try{new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(run);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+
+/* ===== 1206-6 설정 › 퀵로그 관리: '여러 개 고르기' (루틴 관리 · 데일리케어 관리와 같게) ===== */
+(function(){
+  let SEL=null;
+  const idOf=row=>{const m=/openOneOffRecordEditor\('([^']+)'\)/.exec(row.getAttribute('onclick')||'');return m&&m[1]!=='__snack'?m[1]:'';};
+  function deco(){
+    const root=document.getElementById('oneOffSettingsList');if(!root)return;
+    let bar=root.parentNode.querySelector('.mgTop[data-k="ql"]');
+    if(!bar){bar=document.createElement('div');bar.className='mgTop';bar.dataset.k='ql';root.parentNode.insertBefore(bar,root);}
+    bar.innerHTML=SEL?`<span>${SEL.size}개 골랐어요</span><button type="button" class="mgCancel">취소</button><button type="button" class="mgDelMany" ${SEL.size?'':'disabled'}>삭제</button>`:`<button type="button" class="mgPick">여러 개 고르기</button>`;
+    bar.querySelector('.mgPick')&&(bar.querySelector('.mgPick').onclick=()=>{SEL=new Set();deco();});
+    bar.querySelector('.mgCancel')&&(bar.querySelector('.mgCancel').onclick=()=>{SEL=null;renderOneOffSettings();});
+    bar.querySelector('.mgDelMany')&&(bar.querySelector('.mgDelMany').onclick=async()=>{
+      const ids=[...SEL];if(!ids.length)return;
+      if(!await appConfirm(`${ids.length}개를 삭제할까요?\n지난 기록은 그대로 보관해요.`,{ok:'삭제'}))return;
+      saveOneOffDefinitions(loadOneOffDefinitions().filter(d=>!ids.includes(d.id)));
+      try{syncOneOffNumericDefs();}catch(e){}
+      SEL=null;renderOneOffSettings();try{renderOneOffQuick();}catch(e){}try{appToast(`${ids.length}개 삭제했어요`);}catch(e){}
+    });
+    root.classList.toggle('mgSelecting',!!SEL);
+    root.querySelectorAll('.oneOffSettingRow').forEach(row=>{
+      const id=idOf(row);row.querySelectorAll('.mgCk').forEach(x=>x.remove());
+      if(!id){row.classList.toggle('mgOff',!!SEL);return;}
+      if(SEL){const ck=document.createElement('span');ck.className='mgCk'+(SEL.has(id)?' on':'');row.insertBefore(ck,row.firstChild);row.classList.toggle('mgOn',SEL.has(id));}
+      else row.classList.remove('mgOn');
+      if(!row.__mg){row.__mg=1;row.addEventListener('click',e=>{if(!SEL)return;e.stopImmediatePropagation();e.preventDefault();SEL.has(id)?SEL.delete(id):SEL.add(id);deco();},true);}
+    });
+  }
+  try{lgWrapAny('renderOneOffSettings',f=>function(){const r=f.apply(this,arguments);try{deco();}catch(e){}return r;});}catch(e){}
+  try{lgWrapAny('closeOneOffManage',f=>function(){SEL=null;return f.apply(this,arguments);});}catch(e){}
 })();

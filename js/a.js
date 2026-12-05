@@ -8113,6 +8113,8 @@ const RW_ICON_WORDS=[ /* 1204-32: 이름 → 아이콘 (구체적인 말부터 �
   [/음악|노래|피아노|기타|악기|우쿨렐레/,'music'],[/그림|드로잉|미술|스케치|색칠/,'palette'],[/사진/,'camera'],[/영상|유튜브|브이로그/,'video'],[/영화|드라마|넷플릭스/,'cinema'],[/보드게임/,'dice'],[/게임/,'gamepad'],[/뜨개|코바늘/,'yarn'],
   [/꽃|화분|식물/,'flower'],[/나무|숲/,'tree'],[/텃밭|정원|원예/,'leaf'],[/청소|정리|빨래|설거지/,'sparkle'],[/집안일|^집/,'home'],[/여행|비행/,'plane'],[/놀이공원/,'ferris'],
   [/전화|연락|통화/,'phone'],[/체중|몸무게|인바디/,'scale'],[/감사|마음/,'heart'],[/기분|감정|웃/,'smile'],[/두통|통증|아픔/,'alert'],[/타이머/,'timer'],[/일정|약속|달력/,'calendar']];
+/* 1206-7: 일상 루틴 · 프리타임 마법사에서 맞는 아이콘이 없으면 체크 · 찻잔 */
+function rwFb(name){const g=rwGuessIcon(name);return g!=='heart'?g:((typeof rw!=='undefined'&&rw&&rw.isFree)?'cup':'checkc');}
 function rwGuessIcon(name){const n=String(name||'');for(const [re,ic] of RW_ICON_WORDS)if(re.test(n)&&APP_ICON_MAP[ic])return ic;return 'heart';} /* 1206-3: 맞는 아이콘이 없으면 하트 */
 const RW_TYPES=[
   {id:'check',ic:'star',name:'체크',desc:'했는지만 톡 표시',ex:'영양제 ✓'},
@@ -8134,7 +8136,7 @@ function rwSteps(){return rw.isFree?['name','type']:(rw.fromPreset?['name','when
 function rwBack(){if(!rw)return;if(rw.step===0){rwClose();return;}rw.step--;if(rw.step===0)rw.fromPreset=false;rwRender();}
 function rwNext(){
   if(!rw)return;const st=rwSteps();
-  if(st[rw.step]==='name'){const v=(document.getElementById('rwName')?.value||'').trim();if(!v){document.getElementById('rwName')?.focus();return;}rw.name=v;if(!rw.ic)rw.ic=rwGuessIcon(v);}
+  if(st[rw.step]==='name'){const v=(document.getElementById('rwName')?.value||'').trim();if(!v){document.getElementById('rwName')?.focus();return;}rw.name=v;if(!rw.ic)rw.ic=rwFb(v);}
   if(rw.step>=st.length-1){rwSave();return;}
   rw.step++;rwRender();
 }
@@ -8146,7 +8148,7 @@ function rwPick(i){
 }
 function rwQuick(){ /* 이름만 쓰고 바로 추가: 체크 · 매일 */
   const v=(document.getElementById('rwName')?.value||'').trim();if(!v){document.getElementById('rwName')?.focus();return;}
-  Object.assign(rw,{name:v,ic:rw.ic||rwGuessIcon(v)});rwSave();
+  Object.assign(rw,{name:v,ic:rw.ic||rwFb(v)});rwSave();
 }
 function rwDetail(){ /* 세부 옵션은 기존 편집 화면에서 */
   const v=(document.getElementById('rwName')?.value||rw.name||'').trim();const b=rw.block;const snap={...rw,name:v};rwClose();
@@ -8186,14 +8188,14 @@ function rwRender(){
   body.innerHTML=`<div class="obPane">${h}</div>`;foot.innerHTML=f;
   if(key==='name'){rwIcoPreview();setTimeout(()=>{const i=document.getElementById('rwName');if(i&&rw&&!rw.name)i.focus();},50);}
 }
-function rwIcoPreview(){const el=document.getElementById('rwIcoPreview');if(!el)return;const n=(rw.name||'').trim();el.innerHTML=n?`<span class="obPvIc">${obIcon(rw.ic||rwGuessIcon(n))}</span> 아이콘은 이름을 보고 골랐어요`:'';}
+function rwIcoPreview(){const el=document.getElementById('rwIcoPreview');if(!el)return;const n=(rw.name||'').trim();el.innerHTML=n?`<span class="obPvIc">${obIcon(rw.ic||rwFb(n))}</span> 아이콘은 이름을 보고 골랐어요`:'';}
 function rwSave(){
   const r=rw;if(!r||!r.name)return;
   if(!r.isFree&&r.rec==='weekdays'&&!r.days.length){r.rec='daily';}
   rwClose();
   RW_ORIG_OPEN(null,r.block);
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-  set('rName',r.name);set('rIcon',`⟪${r.ic||rwGuessIcon(r.name)}⟫`);
+  set('rName',r.name);set('rIcon',`⟪${r.ic||rwFb(r.name)}⟫`);
   set('rType',r.type);set('rBlock',r.block);
   set('rRecurrence',r.isFree?'free':r.rec);
   document.querySelectorAll('input[name="rDay"]').forEach(x=>x.checked=r.rec==='weekdays'&&r.days.includes(Number(x.value)));
@@ -8228,7 +8230,7 @@ function swNext(){
   sw.step++;swRender();
 }
 function swPreset(i){const def=SW_DEFS[sw.kind];const p=def.presets()[i];if(!p)return;Object.assign(sw.d,p,{preset:true});if(def.afterPreset){sw.step=def.afterPreset(sw.d);}else sw.step++;swRender();}
-function swDetail(){const def=SW_DEFS[sw.kind],d={...sw.d};const n=document.getElementById('swName');if(n)d.name=n.value.trim();swClose();def.detail(d);}
+function swDetail(){const def=SW_DEFS[sw.kind],d={...sw.d,__detail:1};const n=document.getElementById('swName');if(n)d.name=n.value.trim();swClose();def.detail(d);}
 function swNameStep(o){
   return {check:d=>{const v=(document.getElementById('swName')?.value||'').trim();if(!v){document.getElementById('swName')?.focus();return false;}d.name=v;if(!d.ic||!d.preset)d.ic=swIco(v,o.icon);return true;},
     render:d=>{const ps=o.presets?o.presets():[];
@@ -8271,7 +8273,7 @@ const SW_DEFS={
        check:d=>true} /* 1206-4: 데일리케어 단위도 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openDailyCareItemEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-      set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${(d.preset&&d.ic)||'sparkle'}⟫`);
+      set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${(d.__detail&&!d.preset)?'sparkle':(d.ic||swIco(d.name,'sparkle'))}⟫`);
       if(d.type){set('dailyCareEditType',d.type);try{updateDailyCareEditorFields();}catch(e){}}
       if(d.type==='duration'){const m=Number(d.target)||0;set('dailyCareDurationGoalHours',m?Math.floor(m/60):'');set('dailyCareDurationGoalMinutes',m?m%60:'');}
       else{set('dailyCareEditUnit',d.unit||'');set('dailyCareEditTarget',d.target||'');const st=Math.abs(Number(d.step)||1);set('dailyCareQuickValues',d.type==='cumulative'?`-${st}, +${st}`:'');}},
@@ -8296,7 +8298,7 @@ const SW_DEFS={
         check:d=>{if(!d.type)d.type='check';return true;}}) /* 1206-2: 퀵로그 수치 단위는 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openOneOffRecordEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-      set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${(d.preset&&d.ic)||'chat'}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
+      set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${(d.__detail&&!d.preset)?'chat':(d.ic||swIco(d.name,'pencil'))}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
       const am=document.getElementById('oneOffAsMeal');if(am)am.checked=!!d.asMeal;try{updateOneOffEditorFields();}catch(e){}},
     save:d=>{SW_DEFS.ql.fill(d);saveOneOffRecordEditor();try{renderOneOffQuick();}catch(e){}if(document.getElementById('oneOffRecordModal')?.classList.contains('hide'))appToast(`'${d.name}' 추가했어요`);},
     detail:d=>{SW_DEFS.ql.fill(d);}

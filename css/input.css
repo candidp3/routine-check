@@ -473,3 +473,4 @@ html #oneOffLogModal.lifeModal.lgMemoMode{align-items:center!important;padding:1
 #dailyCareItemModal #dcTimeRow .edF>label{display:block!important;margin-bottom:5px}
 #dailyCareItemModal #dcTimeRow .fieldHint{display:inline!important;margin-left:4px}
 #dailyCareItemModal .ufMore{margin-top:16px!important}
+#oneOffSettingsList.mgSelecting .oneOffSettingRow.mgOff{opacity:.4;pointer-events:none}
