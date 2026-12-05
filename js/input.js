@@ -1470,9 +1470,13 @@
   const PAIRS=[['rName','rIcon','openRoutineModal'],['oneOffEditName','oneOffEditIcon','openOneOffRecordEditor'],['dailyCareEditName','dailyCareEditIcon','openDailyCareItemEditor']];
   const $=id=>document.getElementById(id);
   PAIRS.forEach(([nm,ic,fn])=>{
-    try{lgWrapAny(fn,f=>function(id){const r=f.apply(this,arguments);try{const i=$(ic);if(i){i.dataset.lgNew=id?'':'1';i.dataset.lgAuto='';i.dataset.lgNone='';}}catch(e){}return r;});}catch(e){}
+    try{lgWrapAny(fn,f=>function(id){const r=f.apply(this,arguments);try{const i=$(ic);if(i){i.dataset.lgNew=id?'':'1';i.dataset.lgAuto='';i.dataset.lgNone='';
+      /* 1206-5: 새 항목 = 구분 '체크', 아이콘은 메뉴 기본 (일상 루틴 체크 · 프리타임 찻잔 · 퀵로그 말풍선 · 데일리케어 반짝이) */
+      if(!id){const pk=()=>{try{const b=document.querySelector('#'+({openRoutineModal:'routineModal',openOneOffRecordModal:'oneOffRecordModal',openOneOffRecordEditor:'oneOffRecordModal',openDailyCareItemEditor:'dailyCareItemModal'})[fn]+' .rmBox');if(b&&!b.closest('.hide')&&!b.dataset.lgPk){b.dataset.lgPk='1';rmPick('check');}}catch(e){}};document.querySelectorAll('.rmBox[data-lg-pk]').forEach(x=>delete x.dataset.lgPk);pk();setTimeout(pk,0);setTimeout(pk,80);
+        const dflt=fn==='openRoutineModal'?(($('rBlock')?.value||arguments[1])==='free'?'cup':'checkc'):fn==='openOneOffRecordEditor'?'chat':'sparkle';
+        i.value=`⟪${dflt}⟫`;i.dataset.lgAuto='';i.dispatchEvent(new Event('input',{bubbles:true}));}}}catch(e){}return r;});}catch(e){}
     document.addEventListener('input',e=>{
-      if(!e.target||e.target.id!==nm)return;const i=$(ic);if(!i||i.dataset.lgNew!=='1'||i.dataset.lgNone==='1')return;
+      return; /* 1206-5: 자세히 설정에서는 이름으로 고르지 않음 (메뉴 기본 아이콘) */
       if(i.value.trim()&&i.dataset.lgAuto!=='1')return;
       const v=e.target.value.trim();let g='';try{g=v?swIco(v,'heart'):'';}catch(x){}
       const nv=g&&g!=='heart'?`⟪${g}⟫`:'';if(i.value!==nv){i.value=nv;i.dataset.lgAuto=nv?'1':'';i.dispatchEvent(new Event('input',{bubbles:true}));}

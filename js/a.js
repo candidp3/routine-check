@@ -8151,7 +8151,7 @@ function rwQuick(){ /* 이름만 쓰고 바로 추가: 체크 · 매일 */
 function rwDetail(){ /* 세부 옵션은 기존 편집 화면에서 */
   const v=(document.getElementById('rwName')?.value||rw.name||'').trim();const b=rw.block;const snap={...rw,name:v};rwClose();
   window.__lgDirect=1;try{openRoutineModal(null,b);}finally{window.__lgDirect=0;}
-  if(snap.name){document.getElementById('rName').value=snap.name;document.getElementById('rIcon').value=`⟪${snap.ic||rwGuessIcon(snap.name)}⟫`;try{document.getElementById('rIcon').dispatchEvent(new Event('input'));}catch(e){}}
+  if(snap.name){document.getElementById('rName').value=snap.name;document.getElementById('rIcon').value=`⟪${(snap.fromPreset&&snap.ic)||(b==='free'?'cup':'checkc')}⟫`;try{document.getElementById('rIcon').dispatchEvent(new Event('input'));}catch(e){}}
 }
 function rwSet(k,v){rw[k]=v;const y=document.getElementById('rwBody').scrollTop;rwRender();document.getElementById('rwBody').scrollTop=y;}
 function rwDay(d){const i=rw.days.indexOf(d);if(i>=0)rw.days.splice(i,1);else rw.days.push(d);rwRender();}
@@ -8211,7 +8211,7 @@ let sw=null;
 function swEsc(v){return escapeLife(String(v??''));}
 function swIco(name,fallback){const g=rwGuessIcon(name);if(g!=='heart')return g;const n=String(name||'');
   if(/체중|몸무게/.test(n))return 'scale';if(/걸음/.test(n))return 'shoe';if(/술|음주|맥주|와인/.test(n))return 'cup';if(/간식|과자/.test(n))return 'cookie';if(/기분|감정/.test(n))return 'smile';if(/두통|아픔|통증/.test(n))return 'alert';
-  return 'heart';}
+  return fallback==='pencil'?'chat':(fallback||'heart');} /* 1206-5: 퀵로그 말풍선 · 데일리케어 반짝이 */
 function swOpen(kind,init){
   sw={kind,step:0,d:Object.assign({},init||{})};
   let el=document.getElementById('swRoot');
@@ -8271,7 +8271,7 @@ const SW_DEFS={
        check:d=>true} /* 1206-4: 데일리케어 단위도 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openDailyCareItemEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-      set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${d.ic||swIco(d.name,'sparkle')}⟫`);
+      set('dailyCareEditName',d.name||'');set('dailyCareEditIcon',`⟪${(d.preset&&d.ic)||'sparkle'}⟫`);
       if(d.type){set('dailyCareEditType',d.type);try{updateDailyCareEditorFields();}catch(e){}}
       if(d.type==='duration'){const m=Number(d.target)||0;set('dailyCareDurationGoalHours',m?Math.floor(m/60):'');set('dailyCareDurationGoalMinutes',m?m%60:'');}
       else{set('dailyCareEditUnit',d.unit||'');set('dailyCareEditTarget',d.target||'');const st=Math.abs(Number(d.step)||1);set('dailyCareQuickValues',d.type==='cumulative'?`-${st}, +${st}`:'');}},
@@ -8296,7 +8296,7 @@ const SW_DEFS={
         check:d=>{if(!d.type)d.type='check';return true;}}) /* 1206-2: 퀵로그 수치 단위는 선택 */
     ],
     fill:d=>{window.__lgDirect=1;try{openOneOffRecordEditor('');}finally{window.__lgDirect=0;}const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-      set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${d.ic||swIco(d.name,'pencil')}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
+      set('oneOffEditName',d.name||'');set('oneOffEditIcon',`⟪${(d.preset&&d.ic)||'chat'}⟫`);if(d.type)set('oneOffEditType',d.type);set('oneOffEditUnit',d.unit||'');
       const am=document.getElementById('oneOffAsMeal');if(am)am.checked=!!d.asMeal;try{updateOneOffEditorFields();}catch(e){}},
     save:d=>{SW_DEFS.ql.fill(d);saveOneOffRecordEditor();try{renderOneOffQuick();}catch(e){}if(document.getElementById('oneOffRecordModal')?.classList.contains('hide'))appToast(`'${d.name}' 추가했어요`);},
     detail:d=>{SW_DEFS.ql.fill(d);}
