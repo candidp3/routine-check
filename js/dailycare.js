@@ -525,6 +525,17 @@
     w.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{inp.value=String(Math.max(0,(Number(inp.value)||0)+Number(b.dataset.n)));});
     setTimeout(()=>{try{inp.focus();}catch(e){}},80);
   }
+  /* 수면 = 구간 기록: 다른 구간 기록과 같은 창 (취침 ~ 기상) */
+  function sleepWin(){
+    const k=K();ic('sleep');let cur=null;
+    try{const st=getStateForKey(k);const hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};if(st.sleepStartAt&&st.sleepEndAt)cur={start:hm(st.sleepStartAt),end:hm(st.sleepEndAt)};}catch(e){}
+    let goal=0;try{const d=normalizeDailyCareDefinition(dailyCareDef('sleep'));goal=Number(d.durationGoalMinutes)||(Number(d.target)>0?Number(d.target)*60:0);}catch(e){}
+    rmRangeOpen(def('sleep').name||'수면',cur,v=>{if(!v)return;
+      const $=x=>document.getElementById(x);if(!$('sleepManualRecordDate'))return;
+      $('sleepManualRecordDate').value=k;$('sleepManualStartTime').value=v.start;$('sleepManualEndTime').value=v.end;saveManualSleepFromModal();refresh();
+    },{sl:'취침',el:'기상',goal,noDel:true});
+  }
+  try{manualSleep=function(){sleepWin();};}catch(e){}
   async function delCum(id){
     const k=K(),meal=mealPart(k,id);
     setTotal(id,k,(id==='protein'||id==='water')?meal:(meal||null));setEntries(k,id,[]);
@@ -545,7 +556,7 @@
     if(kind==='num')return openCustomDailyCareNumericPopup(id);
     if(kind==='mood')return moodWin(id);
     if(kind==='min')return minWin(id);
-    if(kind==='sleep')return manualSleep();
+    if(kind==='sleep')return sleepWin();
     if(kind==='dur')return openCustomDailyCareDurationModal(id);
     if(kind==='cum')return cumWin(id);
   }
@@ -557,6 +568,7 @@
     if(kind==='cum'){const t=total(id,K()),tg=Number(d.target)||0;txt=`${fmt(t)}${tg?' / '+fmt(tg):''}${d.unit||''}`;}
     if(kind==='num'){const v=dailyCareNumericValue(K(),id);if(v!=null)txt=fmt(v)+(d.unit||'');}
     if(kind==='mood'){const v=Number(dailyCareNumericValue(K(),id));const L=typeof LG_MOOD_LABEL!=='undefined'?LG_MOOD_LABEL:MOOD_LABELS;if(v)txt=L[v]||txt;}
+    if(kind==='sleep'){try{const st=getStateForKey(K());const hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};if(st.sleepStartAt&&st.sleepEndAt)txt=`${hm(st.sleepStartAt)}~${hm(st.sleepEndAt)} · ${lgDurText(Number(st.sleepMinutes)||0)}`;}catch(e){}}
     if(kind==='min'||kind==='dur'){const r=readDailyCareMetricValue(K(),id);if(r&&typeof r==='object'){const m=Number(r.minutes)||0;txt=(r.start&&r.end&&kind==='dur'?`${r.start}~${r.end} · `:'')+(m?((typeof lgDurText==='function')?lgDurText(m):formatDurationMin(m)):'');}}
     ic(id);
     window.lgReSheet(d.name||'',[{txt:txt||'기록',edit:()=>recordWin(id)}],async()=>{await delRec(id);refresh();});
@@ -606,4 +618,46 @@
     });
   }
   ['openDailyCareItemEditor','updateDailyCareEditorFields'].forEach(fn=>{try{lgWrapAny(fn,f=>function(){const r=f.apply(this,arguments);setTimeout(fix,0);setTimeout(fix,60);return r;});}catch(e){}});
+})();
+
+
+/* ===== 1204-33 데일리케어 상자 모양 통일
+   1) 아이콘 원  2) 이름  3) 기록 없음 / 기록값(체크 '했어요' · 메모 '남김' · 그 밖 '값 단위')  4) 목표가 있으면 '목표 …' · 단계는 작은 얼굴 ===== */
+(function(){
+  const E=s=>escapeLife(String(s==null?'':s));
+  const fmt=v=>{try{return formatDailyCareNumber(v);}catch(e){return String(v);}};
+  const icH=I=>{const m=/^⟪([a-z0-9_]+)⟫$/.exec(I);try{if(m&&APP_ICON_MAP[m[1]])return `<span class="appIco" role="img">${appIconSvg(m[1])}</span>`;}catch(e){}return E(I);};
+  const dur=m=>{try{return lgDurText(m);}catch(e){return formatDurationMin(m);}};
+  function info(id,c){
+    const k=activeDateKey,d=normalizeDailyCareDefinition(dcDefOf(id)||dailyCareDef(id)||{id}),u=d.unit||'';
+    let has=false;try{has=dcHasRecord(id,c);}catch(e){}
+    let val='',goal='';const tg=Number(d.target)||0;
+    if(id==='sleep'||d.type==='duration'){
+      let m=0;if(id==='sleep'){try{m=Number(getStateForKey(k).sleepMinutes)||0;}catch(e){}}else{const r=readDailyCareMetricValue(k,id);m=r&&typeof r==='object'?Number(r.minutes)||0:Number(r)||0;}
+      if(m)val=dur(m);const gm=Number(d.durationGoalMinutes)||(id==='sleep'&&tg?tg*60:0);goal=gm?'목표 '+dur(gm):(c.querySelector('.dcGoal')?.textContent||'');
+      if(!m)has=false;
+    }else if(d.special==='check'){val='했어요';}
+    else if(d.special==='memo'){val='남김';}
+    else if(typeof lgIsMood==='function'&&lgIsMood(d)){const v=Number(dailyCareNumericValue(k,id))||0;has=!!v;const L=typeof LG_MOOD_LABEL!=='undefined'?LG_MOOD_LABEL:MOOD_LABELS;val=L[v]||'';goal=v?`<span class="lgMoodMini">${appIconSvg('mood'+v)}</span>`:'';return {has,val,goal,raw:true};}
+    else if(d.type==='numeric'){const v=dailyCareNumericValue(k,id);has=v!==null&&v!==undefined&&v!=='';val=has?fmt(v)+u:'';if(tg)goal=`목표 ${fmt(tg)}${u}`;}
+    else{let t=0;try{t=lgDcTotal(id,k);}catch(e){}has=t>0;val=fmt(t)+u;if(tg)goal=`목표 ${fmt(tg)}${u}`;}
+    return {has,val,goal:goal?E(goal):''};
+  }
+  function norm(){
+    document.querySelectorAll('#viewToday .dailyCareItemCard[data-daily-care-id]').forEach(c=>{
+      try{
+        const id=c.dataset.dailyCareId,d=dcDefOf(id)||dailyCareDef(id)||{};
+        const nm=c.querySelector('.dailyCareName');if(!nm)return;
+        if(!nm.querySelector('.dcIco')){const raw=String(d.icon||'').trim(),I=(/⟪[a-z0-9_]+⟫/.exec(raw)||[])[0]||raw||'⟪heart⟫';nm.querySelectorAll('.appIco').forEach(x=>x.remove());const t=nm.textContent.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'').replace(/^\s*(\p{Extended_Pictographic}\uFE0F?)\s*/u,'').trim();nm.innerHTML=`<span class="dcIco">${icH(I)}</span><span class="dcTxt">${E(t)}</span>`;}
+        const x=info(id,c);
+        let meta=c.querySelector('.dailyCareMeta');if(!meta){meta=document.createElement('div');nm.after(meta);}
+        const html=`<span class="dcVal${x.has?'':' dcNone'}">${x.has?E(x.val):'기록 없음'}</span>${x.goal?`<span class="dcGoal${x.raw?' dcFace':''}">${x.raw?x.goal:x.goal}</span>`:''}`;
+        if(meta.dataset.lg!==html){meta.className='dailyCareMeta dcTwo lgDcMeta';meta.innerHTML=html;meta.dataset.lg=html;}
+        c.querySelector('.lgMoodNow')?.remove();
+      }catch(e){}
+    });
+  }
+  window.lgDcNorm=norm;
+  ['renderCustomDailyCare','update','render','renderDailyCareDashboard'].forEach(fn=>{try{const f=window[fn];if(typeof f!=='function')return;window[fn]=function(){const r=f.apply(this,arguments);try{norm();}catch(e){}return r;};}catch(e){}});
+  try{norm();}catch(e){}
 })();

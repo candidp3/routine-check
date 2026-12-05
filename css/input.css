@@ -421,3 +421,8 @@ html #oneOffLogModal.lifeModal.lgMemoMode{align-items:center!important;padding:1
 .lgCwClose .rasClose{border:0!important;background:none!important;box-shadow:none!important;color:var(--rc-mu)!important;font:inherit;font-size:14px;padding:8px 16px;outline:0}
 .lgDcMoodPick{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 4px}
 #dailyCareItemModal label>.fieldHint{display:inline!important;margin:0 0 0 4px!important;font-size:12px;font-weight:400;color:var(--rc-mu)}
+/* 1204-33 데일리케어 상자: 3번째 줄 = 기록값(단백질 52g 글씨), 기록 없음 = 흐린 글씨, 4번째 줄 = 목표 · 작은 얼굴 */
+#viewToday .dailyCareItemCard .lgDcMeta .dcVal.dcNone{font-size:13px!important;font-weight:400!important;color:var(--rc-mu)!important}
+#viewToday .dailyCareItemCard .lgDcMeta .dcFace{display:flex;justify-content:center;height:16px}
+#viewToday .dailyCareItemCard .lgMoodMini{display:inline-flex;width:16px;height:16px;color:var(--rc-solid)}
+#viewToday .dailyCareItemCard .lgMoodMini svg{width:16px;height:16px}

@@ -1386,7 +1386,7 @@
     let k='';try{k=(qkAll()||{})[d.id]||'';}catch(e){}return k==='time'?'time':k==='range'?'range':k==='count'?'count':'numeric';}
   function rtType(r){if(!r)return 'check';if(r.lt==='numeric')return 'numeric';if(r.lt==='mood')return 'mood';if(r.type==='time')return r.range?'range':'time';return r.type||'check';}
   const setQl=id=>{try{const d=loadOneOffDefinitions().find(x=>x.id===id);CUR=d?{kind:'ql',id,name:d.name,icon:tok(d.icon)||TYPE_IC[qlType(d)],own:!!tok(d.icon),at:Date.now()}:null;}catch(e){CUR=null;}};
-  const setRt=id=>{try{const r=loadLifeRoutines().find(x=>x.id===id);CUR=r?{kind:'rt',id,name:r.name,icon:tok(r.icon)||(String(r.icon||'').trim()?'':TYPE_IC[rtType(r)]),own:!!String(r.icon||'').trim(),at:Date.now()}:null;}catch(e){CUR=null;}};
+  const setRt=id=>{try{const r=loadLifeRoutines().find(x=>x.id===id);CUR=r?{kind:'rt',id,name:r.name,icon:tok(r.icon)||String(r.icon||'').trim()||TYPE_IC[rtType(r)],own:!!String(r.icon||'').trim(),at:Date.now()}:null;}catch(e){CUR=null;}};
   const setQlByName=nm=>{try{const d=loadOneOffDefinitions().find(x=>x.name===nm);if(d)setQl(d.id);}catch(e){}};
   window.lgQlIcon=setQl;
   /* 1204-31 데일리케어도: 아이콘 있으면 그 아이콘, 없으면 하트 */
@@ -1397,10 +1397,10 @@
     if(!CUR||Date.now()-CUR.at>8000)return;
     const t=document.getElementById(TITLE[el.id]);
     if(t&&CUR.name&&!(t.textContent||'').includes(CUR.name))return;
-    if(CUR.kind==='rt'&&CUR.own)return; /* 내가 고른 루틴 아이콘은 원래대로 */
+    /* 1204-32: 루틴도 고른 아이콘은 원 안에 (제목 앞 아이콘은 뺌) */
     const I=CUR.icon;if(!I)return;
     const ic=el.querySelector('.ipIc');if(ic&&!(ic.dataset.lgIc===I&&ic.querySelector('svg'))&&!ic.textContent.includes(I)){ic.textContent=I;ic.dataset.lgIc=I;ic.classList.remove('hide');}
-    if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3)n.nodeValue=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'');}
+    if(t){t.querySelectorAll('.appIco').forEach(x=>x.remove());const n=t.firstChild;if(n&&n.nodeType===3){const nv=n.nodeValue.replace(/^\s*⟪[a-z0-9_]+⟫\s*/,'').replace(/^\s+/,'');if(nv!==n.nodeValue)n.nodeValue=nv;}}
   }
   function watch(){IDS.forEach(id=>{const m=document.getElementById(id);if(!m||m.__lgIc)return;m.__lgIc=1;
     new MutationObserver(()=>{if(!m.classList.contains('hide'))[20,80,200,420,700].forEach(ms=>setTimeout(()=>apply(m),ms));}).observe(m,{attributes:true,attributeFilter:['class']});

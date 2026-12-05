@@ -8099,10 +8099,21 @@ const RW_FREE_PRESETS=[
   {name:'독서',ic:'book',type:'time'},{name:'산책',ic:'shoe',type:'time'},{name:'운동',ic:'dumbbell',type:'check'},{name:'음악 듣기',ic:'music',type:'check'},
   {name:'그림 그리기',ic:'palette',type:'time'},{name:'게임',ic:'gamepad',type:'time'},{name:'영화·드라마',ic:'cinema',type:'check'},{name:'자전거',ic:'bike',type:'time'},{name:'그냥 쉬기',ic:'cloud',type:'check'}
 ];
-const RW_ICON_WORDS=[[/물|수분/,'drop'],[/약|영양|비타민/,'pill'],[/책|독서|읽/,'book'],[/걷|산책/,'shoe'],[/스트레칭|요가/,'pulse'],[/운동|헬스|근력|스쿼트|푸시업|플랭크|런지/,'dumbbell'],[/폴/,'poledance'],
-  [/명상|호흡/,'wind'],[/일기|메모|쓰기|글/,'pencil'],[/양치|치실/,'tooth'],[/잠|수면|취침/,'bed'],[/커피/,'coffee'],[/청소|정리/,'sparkle'],[/밥|식사|아침|점심|저녁/,'bowl'],
-  [/영어|외국어|말하기|회화/,'speak'],[/공부|업무|일하기|코딩/,'laptop'],[/샤워|목욕/,'shower'],[/세안|스킨|팩/,'facecare'],[/음악|노래|피아노|기타/,'music'],[/그림|드로잉/,'palette'],
-  [/자전거/,'bike'],[/게임/,'gamepad'],[/영화|드라마/,'cinema'],[/사진/,'camera'],[/강아지|고양이|산책시키/,'paw'],[/과일|사과/,'apple'],[/채소|샐러드/,'salad'],[/뜨개/,'yarn'],[/휴식|쉬기/,'cloud'],[/전화|연락/,'phone']];
+const RW_ICON_WORDS=[ /* 1204-32: 이름 → 아이콘 (구체적인 말부터 확인. 예: '산책'이 '책'보다 먼저) */
+  [/수영|아쿠아/,'swim'],[/프리다이빙|다이빙|스태틱|숨\s*참/,'divemask'],[/등산|하이킹|트레킹|클라이밍|암벽/,'mountain'],[/테니스/,'tennis'],[/배드민턴/,'badminton'],[/농구/,'basketball'],[/복싱|권투|킥복싱|주짓수/,'boxing'],[/골프/,'golf'],[/줄넘기/,'jumprope'],
+  [/필라테스|리포머/,'reformer'],[/발레/,'ballet'],[/요가/,'yoga'],[/폴댄스|폴\s*연습|^폴/,'poledance'],[/자전거|사이클|라이딩|따릉이/,'bike'],
+  [/강아지|반려견|댕댕/,'dog'],[/고양이|냥이|반려묘/,'cat'],[/토끼/,'rabbit'],[/거북/,'turtle'],[/달팽이/,'snail'],[/반려|펫|동물/,'paw'],
+  [/산책|걷기|걸음|만보|러닝|달리기|조깅|런닝/,'shoe'],[/스트레칭|폼롤러/,'pulse'],[/맨몸|푸시업|팔굽혀|스쿼트|플랭크|런지|버피|턱걸이/,'bodyweight'],[/근력|웨이트|헬스|덤벨|바벨|운동/,'dumbbell'],
+  [/금연|담배/,'nosmoke'],[/건강검진|검진|병원|진료/,'checkup'],[/주사|백신|인슐린/,'syringe'],[/안약|시력|눈\s*운동|눈\s*마사지/,'eye'],[/손\s*씻|핸드크림/,'hand'],
+  [/치실|양치|칫솔|가글/,'toothbrush'],[/치아|치과|스케일링/,'tooth'],[/영양제|비타민|오메가|유산균|철분|복약|약\s*먹|^약$|약$/,'pill'],
+  [/프로틴|단백질|쉐이크/,'shaker'],[/우유/,'milk'],[/커피|라떼|아메리카노|카페인/,'coffee'],[/맥주|와인|소주|음주|^술|술$/,'beer'],[/녹차|홍차|티타임|음료|주스|스무디/,'cup'],[/물병|텀블러/,'bottle'],[/물구나무/,'bodyweight'],[/물\s*마시|물마시|수분|^물($|\s|\d)|물$/,'drop'],
+  [/찌개|수프|국물|^국|국$/,'soup'],[/피자/,'pizza'],[/햄버거|버거/,'burger'],[/팝콘/,'popcorn'],[/빵|베이킹|토스트/,'bread'],[/치즈/,'cheese'],[/계란|달걀/,'egg'],[/생선|연어|참치/,'fish'],[/고기|삼겹|스테이크|닭가슴살/,'meat'],[/견과|아몬드|호두/,'nut'],
+  [/샐러드/,'salad'],[/채소|야채|브로콜리/,'broccoli'],[/레몬/,'lemon'],[/과일|사과|바나나|딸기/,'apple'],[/간식|과자|쿠키|디저트/,'cookie'],[/밥|식사|아침|점심|저녁|식단|도시락/,'bowl'],
+  [/명상|호흡/,'wind'],[/일본어|일어/,'japan'],[/중국어/,'china'],[/영어|외국어|회화|말하기|스피킹/,'speak'],[/독서|책|읽기|읽/,'book'],[/일기|메모|글쓰기|필사|쓰기|글/,'pencil'],[/공부|시험|자격증|강의|수업/,'pencil'],[/업무|일하기|코딩|회사|출근|프로젝트|작업/,'laptop'],
+  [/낮잠|잠|수면|취침|기상/,'bed'],[/휴식|쉬기|멍/,'cloud'],[/샤워|목욕|반신욕/,'shower'],[/마스크팩|팩/,'facemask'],[/세안|스킨|로션|선크림|피부/,'facecare'],[/마스크/,'mask'],
+  [/음악|노래|피아노|기타|악기|우쿨렐레/,'music'],[/그림|드로잉|미술|스케치|색칠/,'palette'],[/사진/,'camera'],[/영상|유튜브|브이로그/,'video'],[/영화|드라마|넷플릭스/,'cinema'],[/보드게임/,'dice'],[/게임/,'gamepad'],[/뜨개|코바늘/,'yarn'],
+  [/꽃|화분|식물/,'flower'],[/나무|숲/,'tree'],[/텃밭|정원|원예/,'leaf'],[/청소|정리|빨래|설거지/,'sparkle'],[/집안일|^집/,'home'],[/여행|비행/,'plane'],[/놀이공원/,'ferris'],
+  [/전화|연락|통화/,'phone'],[/체중|몸무게|인바디/,'scale'],[/감사|마음/,'heart'],[/기분|감정|웃/,'smile'],[/두통|통증|아픔/,'alert'],[/타이머/,'timer'],[/일정|약속|달력/,'calendar']];
 function rwGuessIcon(name){const n=String(name||'');for(const [re,ic] of RW_ICON_WORDS)if(re.test(n)&&APP_ICON_MAP[ic])return ic;return 'star';}
 const RW_TYPES=[
   {id:'check',ic:'star',name:'체크',desc:'했는지만 톡 표시',ex:'영양제 ✓'},
