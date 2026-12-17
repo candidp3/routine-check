@@ -474,3 +474,112 @@ html #oneOffLogModal.lifeModal.lgMemoMode{align-items:center!important;padding:1
 #dailyCareItemModal #dcTimeRow .fieldHint{display:inline!important;margin-left:4px}
 #dailyCareItemModal .ufMore{margin-top:16px!important}
 #oneOffSettingsList.mgSelecting .oneOffSettingRow.mgOff{opacity:.4;pointer-events:none}
+
+/* 1209 B4·B5: 데일리케어 구간 칸 글자·입력칸을 다른 메뉴 편집창과 같게 */
+#dailyCareItemModal .dailyCareDurationEditorGrid label,#dailyCareItemModal .dailyCareDurationEditorGrid label>.lgLabT{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
+#dailyCareItemModal .dailyCareDurationEditorGrid input{font-size:15px!important;font-weight:400!important}
+#dailyCareItemModal .dailyCareDurationEditorGrid label span:not(.lgLabT):not(.fieldHint){font-size:14px!important;font-weight:400!important;color:var(--rc-tx2)!important}
+/* 1209 C: 식사 기록에 넣기 · 캘린더에 보일 짧은 이름 */
+#oneOffMealBox[hidden]{display:none!important}
+.lgCalRow.hide,#dcMealBox.hide{display:none!important}
+.lgCalRow label{display:flex!important;flex-direction:column;gap:5px}
+/* 1211: 추천 캡슐 양쪽 맞춤 (네 메뉴 마법사 공통) */
+/* (1211 양쪽 맞춤은 1215 두 칸 같은 너비로 바뀜) */
+/* 1211: 데일리케어 편집창 칸 이름·입력 글꼴을 일상 루틴 편집창과 같게 (13px 600 / 입력 400) */
+#dailyCareItemModal label:not(.edChk):not(#dailyCareColorField),#dailyCareItemModal label:not(.edChk):not(#dailyCareColorField)>.lgLabT{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
+#dailyCareItemModal label input:not([type=checkbox]):not([type=radio]),#dailyCareItemModal label select{font-weight:400!important}
+/* 1211: '캘린더에 보일 짧은 이름' 왼쪽 맞춤 */
+.lgCalRow,.lgCalRow label,.lgCalRow .lgLabT{text-align:left!important;align-items:stretch!important;justify-content:flex-start!important}
+.lgCalRow .lgLabT{align-self:flex-start}
+/* 1215: 데일리케어 마법사 '조금만 정해 볼까요?' — 항목 편집창과 같은 칸 모양 */
+#swRoot .swForm{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;margin-top:18px}
+#swRoot .swF{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;text-align:left}
+#swRoot .swF.swW{grid-column:1 / -1}
+#swRoot .swL{font-size:13px;font-weight:600;color:var(--rc-tx2)}
+#swRoot .swIU{position:relative;display:block}
+#swRoot .swI{width:100%;box-sizing:border-box;height:48px;border:1px solid transparent;border-radius:12px;background:var(--rc-soft);padding:0 44px 0 12px;font:inherit;font-size:15.75px;font-weight:400;color:var(--rc-tx);outline:none}
+#swRoot .swI:focus{border-color:var(--rc-g)}
+#swRoot .swU{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--rc-tx2);pointer-events:none}
+#swRoot .swHelp{margin:12px 2px 0;font-size:12.5px;color:var(--rc-tx2)}
+/* 1215: 추천 캡슐 — 두 칸 같은 너비 (글자 길이와 상관없이 같은 크기) */
+/* 1215 다시: 캡슐은 글자 길이만큼 (늘리지 않음), 왼쪽부터 자연스럽게 줄바꿈 · 여백·높이는 모두 같게 */
+.rwChips{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important}
+.rwChips .rwChip{flex:0 0 auto!important;width:auto!important;max-width:100%;min-height:38px;padding:0 14px!important;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 1215: 취미 고르기 — 고른 칸도 글씨가 잘 보이게 (옅은 테마색 바탕 + 진한 글씨) */
+.hbStc button.on{background:var(--rc-gl)!important;color:var(--rc-tx)!important;border-color:var(--rc-g)!important}
+.hbStc button.on small{color:var(--rc-tx2)!important}
+
+/* 1215 지울 기록 고르기 */
+#routineActionButtons.lgDelPick .lgDpHd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--rc-tx2);margin:2px 2px 8px}
+#routineActionButtons.lgDelPick .lgDpHd>span{flex:1;min-width:0}
+#routineActionButtons.lgDelPick .lgDpAll{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;min-height:0!important;height:auto!important;flex:none!important;color:var(--rc-gs)!important;font-size:13px!important;font-weight:600!important;padding:6px 4px!important;margin:0!important;cursor:pointer}
+#routineActionButtons.lgDelPick .lgDpList{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+#routineActionButtons.lgDelPick .lgDpRow{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-radius:12px;background:var(--rc-soft);border:1px solid transparent;font-size:15px;color:var(--rc-tx);text-align:left;cursor:pointer}
+#routineActionButtons.lgDelPick .lgDpRow.on{border-color:var(--rc-g);background:var(--rc-gl)}
+#routineActionButtons.lgDelPick .lgDpRow input{width:18px;height:18px;accent-color:var(--rc-gs);flex:none}
+#routineActionButtons.lgDelPick .lgDpRow span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+#routineActionButtons.lgDelPick .rasRed:disabled{opacity:.4}
+/* 1215 항목 추가·편집 창 메뉴 이름표 */
+.lifeSheetHead .lgMenuTag{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:10px;background:var(--rc-gl);color:var(--rc-gs);font-size:11px;font-weight:600;letter-spacing:0;white-space:nowrap;flex:none;vertical-align:middle}
+.lifeSheetHead:has(.lgMenuTag){justify-content:flex-start}
+.lifeSheetHead:has(.lgMenuTag) .lifeClose{margin-left:auto}
+/* 1215 퀵로그·데일리케어 '캘린더에 보일 짧은 이름'을 일상 루틴(메모·태그 기록)과 같은 글꼴로 */
+.lgCalRow .lgLabT{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
+.lgCalRow .lgLabT .fieldHint{font-size:12.375px!important;font-weight:400!important;color:var(--rc-tx3,#7b8981)!important}
+.lgCalRow input{font-size:15px!important;font-weight:400!important;height:46px!important;min-height:46px!important}
+/* 1215 창 머리(아이콘 원 + 제목) 가운데 맞춤: 제목 글자 위 여백 때문에 위로 떠 보이던 것 */
+.ipHd{align-items:center!important}
+.ipHd .routineActionTitle{margin:0!important;padding:0!important;line-height:1.3!important;align-self:center!important}
+.ipHd .ipIc{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;overflow:hidden}
+/* 1215 아이콘 선택: 휴대폰 이모티콘 칸을 아이콘 버튼 크기로 작게, 예시 없음 */
+#iconPickerPopup .lgEmoRow input{flex:0 0 52px!important;width:52px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:20px!important}
+/* 1215 기록 입력창에서 '기록 틀 만들기'를 누르면 기록 틀 창이 맨 앞에 */
+#mtEdSheet.routineActionOverlay{z-index:345!important}
+/* 1215 기록 입력창 메모 칸 이름 */
+#olMemoLab,.lgCwMemo>label{font-size:13px!important;font-weight:600!important;color:var(--rc-tx2)!important}
+#olMemoLab .fieldHint,.lgCwMemo>label .fieldHint{font-weight:400!important;font-size:12.375px!important;color:var(--rc-tx3,#7b8981)!important;margin-left:2px}
+/* 1215 데일리케어 시간 직접 입력 칸을 일상 루틴 '시간 직접 입력'과 같게 */
+#lgDcMin .lgCwIn input{background:var(--rc-soft)!important;border:1px solid #e6ece9!important;border-radius:14px!important;font-size:24px!important;font-weight:700!important;outline:none!important}
+#lgDcMin .lgCwIn input:focus{border-color:#8fd1b5!important;box-shadow:0 0 0 3px var(--rc-gl)!important}
+/* 1215 달력 MEALS: 이름이 길어도 줄이 바뀌지 않게 이름 칸은 최대 6글자 정도까지 늘고 나머지는 … · 이름을 누르면 짧은 이름 고치기 */
+.calMealRow{grid-template-columns:minmax(42px,max-content) minmax(0,1fr) auto!important}
+.calMealRow .calMealLabel{max-width:6.5em;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--rc-line2,#d3ded8)}
+.ipDay{cursor:pointer}
+#dcMultiBox.hide{display:none!important}
+/* 1217 날짜 캡슐: 모든 기록창 같은 크기 · 글자 가운데 */
+.ipDay,.lgCwHd .ipDay{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;height:26px;min-width:84px;padding:0 10px!important;font-size:12px!important;line-height:1!important;font-weight:600;text-align:center;border-radius:99px;white-space:nowrap}
+.ipDay:empty{display:none!important}
+/* 1217 퀵로그 시간 직접 입력칸: 다른 메뉴 시간 칸과 같은 색 */
+#dailyCareNumericModal.lgTimeSheet input#dailyCareNumericPopupInput{background:var(--rc-soft)!important}
+#dailyCareNumericModal.lgTimeSheet input#dailyCareNumericPopupInput:focus{border-color:#8fd1b5!important;box-shadow:0 0 0 3px var(--rc-gl)!important}
+/* 1217 이모티콘 아이콘: 체크해도 둘러싼 원 색은 그대로 */
+.lifeRoutine:has(.lifeCheck.done) .rIco:not(:has(svg)){background:var(--rc-soft)!important}
+/* 1217 오늘 기록 캡슐은 빼고 아래 '최근 7일'로 (프리타임 · 퀵로그) */
+.ftTodayLogs,.ftTodayLogs.ftPeek,#oneOffTodayLogs,#oneOffTodayLogs.ftPeek,#tdsMain .ftTodayLogs.ftPeek{display:none!important}
+/* 1217 퀵로그 타이머가 도는 중: 프리타임처럼 초록 테두리 · 깜빡이는 점 · 지난 시간 */
+.snackQuickBtn.qtRun,#tdsMain #quickLogBlock .snackQuickBtn.qtRun{position:relative;border-color:var(--rc-gs)!important;box-shadow:none}
+.snackQuickBtn.qtRun::after{content:"";position:absolute;left:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--rc-gs);animation:timingPulse 1.4s ease-in-out infinite}
+.snackQuickBtn.qtRun .qtTag{display:block!important;color:var(--rc-gs)!important;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.snackQuickBtn.qtRun::after{animation:none}}
+/* 1217 최근 7일: 오른쪽 '장소 |' + 시각(줄마다 세로로 맞춤) */
+.ftwR{display:flex;align-items:center;justify-content:flex-end;gap:.3em;min-width:0}
+.ftwR .ftwP{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+.ftwR .ftwT{flex:none;width:2.9em;text-align:right;font-variant-numeric:tabular-nums}
+/* 1217 '|'와 시각 사이 한 칸만 (시각은 모두 00:00 꼴이라 세로로 맞음) */
+.ftwR{gap:.25em!important}
+.ftwR .ftwT{width:auto!important;min-width:0}
+/* 1217 고치는 창의 타이머 이어서 */
+.lgTmGo{display:block;width:100%;margin:10px 0 2px;height:42px;border:1px solid #8fd1b5;border-radius:12px;background:var(--rc-gl);color:var(--rc-gs);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+/* 1217 퀵로그 타이머가 돌 때도 상자 크기 그대로 */
+#tdsMain #quickLogBlock .snackQuickBtn.qtRun{padding-top:.45rem!important;padding-bottom:.3rem!important;gap:.25rem!important}
+#tdsMain #quickLogBlock .snackQuickBtn.qtRun .qtTag{position:static;text-align:center;margin:0;line-height:14px;font-size:12px}
+/* 1217 #82 기록 추가·고치기 창: 작품(책) 고르기 */
+.lgWkRow{margin:4px 0 12px}
+.lgWkT{font-size:13px;font-weight:700;color:var(--rc-tx2);margin:0 0 7px}
+.lgWkL{display:flex;flex-wrap:wrap;gap:6px}
+.lgWk{border:1px solid #d6e4dc;background:var(--rc-soft);color:var(--rc-tx);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.lgWk.on{background:var(--rc-gl);border-color:var(--rc-gs);color:var(--rc-gs);font-weight:700}
+/* 1217 #82 HOBBY 이번 달 작품별 · 퀵로그 안내 */
+.hbByWk{margin-top:8px;padding-top:8px;border-top:1px dashed #dfe9e3}
+.hbByWkT{font-size:12px;font-weight:700;color:var(--rc-tx2);margin:0 0 4px}
+.hbQlNote{font-size:12px;line-height:1.5;color:#9a6a12;background:#fff7e8;border-radius:10px;padding:8px 10px;margin:4px 0 8px}

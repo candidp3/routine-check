@@ -410,7 +410,7 @@
     if(!t||!t.m||!t.fields.some(isX))return F0.apply(this,arguments);
     const base={...t,fields:t.fields.map(f=>isX(f)?{...f,x:0,label:'\u0000'+f.label}:f)};
     const o=F0.call(this,base,String(raw||'').split(/\s*\|\s*/).filter(s=>!t.fields.some(f=>isX(f)&&s.startsWith(String(f.label)+':'))).join(' | '));
-    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s?`${f.label} ${s}`:'';}).filter(Boolean);if(ex.length){const m=/^(.*?)\s+(with\s+.+)$/.exec(o.left||'');const core=m?m[1]:o.left,who=m?m[2]:'';o.left=[core].concat(ex).filter(Boolean).join(' | ')+(who?' '+who:'');}}catch(e){}
+    try{const v=tplParse(t,raw);const ex=t.fields.map((f,i)=>{if(!isX(f))return '';const s=xFmt(f,v[i]);return s||''; /* 1216: 추가 칸은 칸 이름 없이 내용만 */}).filter(Boolean);if(ex.length){const m=/^(.*?)\s+(with\s+.+)$/.exec(o.left||'');const core=m?m[1]:o.left,who=m?m[2]:'';o.left=[core].concat(ex).filter(Boolean).join(' | ')+(who?' '+who:'');}}catch(e){}
     return o;
   };
   const I0=mtInfer;mtInfer=function(t){const s=I0.apply(this,arguments);try{s.order=t&&t.m?t.fields.map(f=>f.label):null;}catch(e){}return s;};
@@ -595,7 +595,14 @@
     /* 일상루틴 메모 기록은 한 항목에 하루 하나: 추가 없음 (태그 기록과 같게). 프리타임은 추가 있음 (1202-14) */
     if(rt&&rt.type==='free'&&rt.block!=='free')[...adds].forEach(b=>{if(/추가/.test(b.textContent)){adds.splice(adds.indexOf(b),1);b.remove();}});
     adds.forEach(b=>{b.className='rasTxt';b.textContent=b.textContent.replace(/\s*›$/,'').replace(/^기록 추가$|^새 기록 추가$/,'추가').trim();r3.appendChild(b);});
-    dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='기록 삭제';b.onclick=()=>{closeRoutineActionSheet();askDel(()=>run&&run.call(b));};r3.appendChild(b);});
+    dels.forEach(b=>{const run=b.onclick;b.className='rasTxt rasRed';b.textContent='기록 삭제';b.onclick=()=>{closeRoutineActionSheet();
+      /* 기록이 여러 개면 지울 기록을 고름 (1215) */
+      if(ents.length>1&&rt&&typeof lgDelPick==='function'){lgDelPick(rt.name,ents.map(x=>x.t||x.e),idx=>{
+        if(idx.length>=ents.length){window.__noAsk=true;try{run&&run.call(b);}finally{window.__noAsk=false;}return;}
+        const all=loadLifeLogs(),k=lifeLogKey(),log=(all[k]||[]).find(x=>x&&x.routineId===rt.id);if(!log)return;
+        const rem=freeLogEntries(log).filter((e,j)=>!idx.includes(j));log.memo=rem[0]||'';if(rem.length>1)log.extra=rem.slice(1);else delete log.extra;
+        saveLifeLogs(all);try{ltSync([k]);}catch(e){}try{render();}catch(e){}});return;}
+      askDel(()=>run&&run.call(b));};r3.appendChild(b);});
     if(r3.children.length)box.appendChild(r3);
     const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();
     const r4=document.createElement('div');r4.className='rasL4';r4.appendChild(c);box.appendChild(r4);
@@ -1091,9 +1098,9 @@
   const $=id=>document.getElementById(id);
   let BY=0,REPLAY=null;
   const by=fn=>{BY++;try{return fn();}finally{setTimeout(()=>{BY=Math.max(0,BY-1);},350);}};
-  window.lgReBypass=by;window.lgReSheet=(t,i,d,x)=>sheet(t,i,d,x);
+  window.lgReBypass=by;window.lgReSheet=(t,i,d,x,s)=>sheet(t,i,d,x,s);
   const PEN='<span class="rasSumTx"></span><span class="rasPen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span>';
-  function sheet(title,items,del,extras){
+  function sheet(title,items,del,extras,delSome){
     const rp=REPLAY;
     showRoutineActionSheet(title,[{label:'닫기',run:()=>{}}],{summary:''});
     const card=document.querySelector('#routineActionSheet .routineActionCard'),box=$('routineActionButtons');if(!box)return;
@@ -1105,7 +1112,7 @@
     const r3=document.createElement('div');r3.className='rasL3';
     (extras||[]).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='rasTxt';b.textContent=x.label;b.onclick=()=>{closeRoutineActionSheet();x.run();};r3.appendChild(b);});
     const d=document.createElement('button');d.type='button';d.className='rasTxt rasRed';d.textContent='기록 삭제';
-    d.onclick=()=>{closeRoutineActionSheet();askDel(async()=>{await del();refresh();});};r3.appendChild(d);box.appendChild(r3);
+    d.onclick=()=>{closeRoutineActionSheet();if(items.length>1&&delSome){lgDelPick(title,items.map(x=>x.txt),async idx=>{if(idx.length>=items.length)await del();else await delSome(idx);refresh();});return;}askDel(async()=>{await del();refresh();});};r3.appendChild(d);box.appendChild(r3);
     const r4=document.createElement('div');r4.className='rasL4';const c=document.createElement('button');c.type='button';c.className='rasTxt rasClose';c.textContent='닫기';c.onclick=()=>closeRoutineActionSheet();r4.appendChild(c);box.appendChild(r4);
   }
   function refresh(){try{ltSync([lifeLogKey()]);}catch(e){}['renderCustomDailyCare','renderDailyCareDashboard','renderOneOffQuick','renderOneOffTodayLogs','renderLifeGuide','render'].forEach(n=>{try{if(typeof window[n]==='function')window[n]();}catch(e){}});}
@@ -1136,6 +1143,7 @@
         const v=dailyCareNumericValue(activeDateKey,id);
         if(v!==null&&v!==undefined&&v!==''&&isFinite(Number(v))){
           const a=arguments,s=this;
+          if(window.lgNumMulti&&lgNumMulti.ok(id)&&window.lgNumSheet&&lgNumSheet(id))return; /* 1216 숫자 여러 개 */
           sheet(String(d.name||'').replace(/⟪[a-z0-9_]+⟫\s*/g,'').trim(),[{txt:fmt(v)+unitOf(id,d),edit:()=>f.apply(s,a)}],()=>dcClearNumeric(id));return;
         }
       }
@@ -1152,6 +1160,13 @@
   function moodSheet(defId,name){
     const a=moodLogs(defId);if(!a.length)return false;
     const txt=o=>`${MOOD_LABELS[o.x.value]||''}${o.x.memo?' · '+o.x.memo:''}`;
+    /* 1216 규칙: 프리타임 · 퀵로그 단계는 여러 개 (추가 · 골라서 삭제), 일상 루틴은 하루 1개 */
+    const multi=String(defId).startsWith('rl_')?(()=>{try{const r=loadLifeRoutines().find(x=>'rl_'+x.id===defId);return !!(r&&r.block==='free');}catch(e){return false;}})():true;
+    const kk=activeDateKey;
+    if(multi){sheet(name,a.map(o=>({txt:txt(o),edit:()=>openOneOffLog(defId,o.i,kk)})),()=>{const all=loadOneOffLogs();all[kk]=(all[kk]||[]).filter(x=>x&&x.defId!==defId);if(!all[kk].length)delete all[kk];saveOneOffLogs(all);try{oneOffLogsRefresh();}catch(e){}try{ltSync([kk]);renderLifeGuide();}catch(e){}},
+      [{label:'추가',run:()=>by(()=>openOneOffLog(defId,null,kk))}],
+      idx=>{const drop=new Set(idx.map(j=>a[j]&&a[j].i));const all=loadOneOffLogs();all[kk]=(all[kk]||[]).filter((x,i)=>!drop.has(i));if(!all[kk].length)delete all[kk];saveOneOffLogs(all);try{oneOffLogsRefresh();}catch(e){}try{ltSync([kk]);renderLifeGuide();}catch(e){}});
+      return true;}
     sheet(name,a.map(o=>({txt:txt(o),edit:()=>openOneOffLog(defId,o.i,activeDateKey)})),()=>{const all=loadOneOffLogs(),k=activeDateKey;all[k]=(all[k]||[]).filter(x=>x&&x.defId!==defId);if(!all[k].length)delete all[k];saveOneOffLogs(all);try{oneOffLogsRefresh();}catch(e){}});
     return true;
   }
@@ -1356,17 +1371,18 @@
         if(d.asMeal!==false){const ent=snackIdx(k,d);if(ent.length){
           lgReSheet(nm,ent.map(o=>({txt:(String(o.r.text||'').trim()||nm),edit:()=>openSnackRecord(k,o.i)})),async()=>{
             for(const o of ent.slice().sort((a,b)=>b.i-a.i)){try{routineInputContext={mode:'snack',dateKey:k,index:o.i};await deleteSnackRecordFromSheet();}catch(e){}}refresh();},
-            [{label:'추가',run:()=>f.call(this,id)}]);return;}}
-        else{const ex=oneOffLogsOn(k,id);if(ex.length){
+            [{label:'추가',run:()=>{/* 1217 추가는 바로 기록 입력창 (데일리케어 메모도 프리타임 · 퀵로그와 같게) */const go=()=>openRoutineInputSheet({mode:'snack',title:nm,hint:'간단히 적어주세요.',dateKey:k,index:null,value:'',label:d.name,calendarEdit:false});if(window.lgReBypass)lgReBypass(go);else go();}}],async idx=>{const sel=idx.map(j=>ent[j]).filter(Boolean).sort((a,b)=>b.i-a.i);window.__noAsk=true;try{for(const o of sel){try{routineInputContext={mode:'snack',dateKey:k,index:o.i};await deleteSnackRecordFromSheet();}catch(e){}}}finally{window.__noAsk=false;}});return;}}
+        /* 1217 데일리케어 메모(숨은 dm_)처럼 메모 기록으로 남은 것도 같은 창 */
+        {const ex=oneOffLogsOn(k,id);if(ex.length){
           lgReSheet(nm,ex.map(o=>({txt:((()=>{try{return oneOffLogText(o.x,d);}catch(e){return String(o.x.memo||'');}})()||nm),edit:()=>openOneOffLog(id,o.i,k)})),()=>{const all=loadOneOffLogs();all[k]=(all[k]||[]).filter(x=>x&&x.defId!==id);if(!all[k].length)delete all[k];saveOneOffLogs(all);refresh();},
-            [{label:'추가',run:()=>openOneOffLog(id,null,k)}]);return;}}
+            [{label:'추가',run:()=>{const go=()=>{if(d.asMeal!==false)openRoutineInputSheet({mode:'snack',title:nm,hint:'간단히 적어주세요.',dateKey:k,index:null,value:'',label:d.name,calendarEdit:false});else openOneOffLog(id,null,k);};if(window.lgReBypass)lgReBypass(go);else go();}}],idx=>{const drop=new Set(idx.map(j=>ex[j]&&ex[j].i));const all=loadOneOffLogs();all[k]=(all[k]||[]).filter((x,i)=>!drop.has(i));if(!all[k].length)delete all[k];saveOneOffLogs(all);});return;}}
       }
       /* 시간(얼마나) */
       if(typeof qkOf==='function'&&qkOf(id)==='time'){
         const t=qtGet(),v=Number(dailyCareNumericValue(k,id))||0;
         if(v>0&&!(t&&t.id===id)){
           lgReSheet(nm,[{txt:`오늘 ${formatDurationMin(v)}`,edit:()=>openCustomDailyCareNumericPopup(id)}],()=>dcClearNumeric(id),
-            t?[]:[{label:'타이머 이어서',run:()=>{qtSet({id,start:Date.now()});refresh();try{appToast(`${nm} 타이머를 시작했어요`);}catch(e){}}}]);return;}
+            t?[]:[{label:'추가',run:()=>window.lgAddPick&&lgAddPick(nm,()=>{qtSet({id,start:Date.now()});refresh();try{appToast(`${nm} 타이머를 시작했어요`);}catch(e){}},()=>window.lgAddMin&&lgAddMin(id))}]);return;}
       }
     }catch(e){console.warn(e);}
     return f.apply(this,arguments);
@@ -1450,7 +1466,7 @@
       if(target&&!(hint&&hint.offsetParent&&/목표/.test(hint.textContent))){const g=document.createElement('div');g.className='dailyCareNumericPopupHint lgNumGoal';g.textContent=`목표 ${fmt(target)}${unit}`;const w=inp&&(inp.closest('.dailyCarePopupInputWrap,.routineInputUnitRow')||inp);if(w)w.before(g);}
     }
     sheet.querySelector('.lgMoveRow.lgNumMv')?.remove();
-    if(has){const row=document.createElement('div');row.className='lgMoveRow lgNumMv';row.innerHTML=`<span>${lgMD(k)} 기록</span><button type="button">다른 날로 옮기기</button>`;
+    if(has){const row=document.createElement('div');row.className='lgMoveRow lgNumMv';row.dataset.k=k;row.dataset.id=id;row.innerHTML=`<span>${lgMD(k)} 기록</span><button type="button">다른 날로 옮기기</button>`;
       row.querySelector('button').onclick=async()=>{
         const to=await lgPickDate('어느 날로 옮길까요?',k);if(!to||to===k)return;
         const all=getDailyCareValues(),src=all[k]||{},val=src[id];if(val===undefined)return;
@@ -1647,7 +1663,7 @@
   function emo(){
     const p=$('iconPickerPopup');if(!p||p.classList.contains('hide'))return;
     const act=p.querySelector('.lgIcAct');if(!act||p.querySelector('.lgEmoRow'))return;
-    const r=document.createElement('div');r.className='lgEmoRow';r.innerHTML='<span>휴대폰 이모티콘</span><input type="text" inputmode="text" maxlength="8" placeholder="예: 🏊" aria-label="이모티콘">';
+    const r=document.createElement('div');r.className='lgEmoRow';r.innerHTML='<span>휴대폰 이모티콘</span><input type="text" inputmode="text" maxlength="8" placeholder="" aria-label="이모티콘">';
     act.before(r);
     const inp=r.querySelector('input');
     inp.addEventListener('input',()=>{const v=inp.value.trim();let g=v;try{const seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});const it=[...seg.segment(v)];g=it.length?it[it.length-1].segment:'';}catch(e){g=[...v].slice(-2).join('');}
@@ -1703,3 +1719,445 @@
   try{lgWrapAny('renderOneOffSettings',f=>function(){const r=f.apply(this,arguments);try{deco();}catch(e){}return r;});}catch(e){}
   try{lgWrapAny('closeOneOffManage',f=>function(){SEL=null;return f.apply(this,arguments);});}catch(e){}
 })();
+
+/* ===== 1209 검수센터 1차 수정 (데일리케어 편집창 · 식사 기록 연동 · 달력)
+   B1 목표 칸 '선택' · B2 예시(한 번 재기 kg·50, 더해 가기 ml·2000) · B3 구간 칸 이름에서 '목표'·'(이상)' 빼기 · B4 시작·끝 이름 예시
+   C1·C2 퀵로그 '식사 기록에 넣기'(일상 루틴과 같은 체크) + 켜면 '캘린더에 보일 짧은 이름'
+   C3 데일리케어 메모에도 같은 체크 + 짧은 이름 (숨은 퀵로그 dm_ 의 asMeal) · 짧은 이름은 qlCalLabel_v1 {퀵로그 id: 이름}
+   D1 달력 식사: 짧은 이름이 없으면 아침·점심·저녁 대신 항목 이름 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const CK='qlCalLabel_v1';
+  const calAll=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(e){return {};}};
+  const calSet=(id,v)=>{if(!id)return;const a=calAll();v=String(v||'').trim();if(v)a[id]=v;else delete a[id];try{localStorage.setItem(CK,JSON.stringify(a));}catch(e){}};
+  function hint(l){
+    if(!l||l.querySelector('.lgOptHint,.fieldHint'))return;
+    let w=l.querySelector(':scope>.lgLabT');
+    if(!w){const n=[...l.childNodes].find(c=>c.nodeType===3&&c.nodeValue.trim());if(!n)return;w=document.createElement('span');w.className='lgLabT';w.textContent=n.nodeValue.trim()+' ';n.replaceWith(w);}
+    else w.textContent=w.textContent.trim()+' ';
+    const h=document.createElement('span');h.className='fieldHint lgOptHint';h.textContent='선택';w.append(h);
+  }
+  function calRow(id,inp){
+    const w=document.createElement('div');w.id=id;w.className='dailyCareFormWide lgCalRow';
+    w.innerHTML=`<label class="lgCalLab"><span class="lgLabT">캘린더에 보일 짧은 이름 <span class="fieldHint lgOptHint">선택</span></span><input id="${inp}" maxlength="12" placeholder="예: 아침, 점심, 저녁, 단백질"></label>`;
+    return w;
+  }
+  /* ---------- 데일리케어 편집창 ---------- */
+  const REN={'목표 시작 시각':'시작 시각','목표 종료 시각':'종료 시각','목표 시간 (이상)':'목표 시간'};
+  function dcMode(){const on=document.querySelector('#rmBoxDc .rmM.on'),sub=document.querySelector('#rmBoxDc .rmS.on');const m=on&&/rmPick\('(\w+)'\)/.exec(on.getAttribute('onclick')||'');const s=sub&&/rmSub\('(\w*)'\)/.exec(sub.getAttribute('onclick')||'');return (m?m[1]:'')+(s&&s[1]?'.'+s[1]:'');}
+  function dcFix(){
+    const m=$('dailyCareItemModal');if(!m||m.classList.contains('hide'))return;
+    m.querySelectorAll('label').forEach(l=>{const host=l.querySelector(':scope>.lgLabT')||l;const n=[...host.childNodes].find(c=>c.nodeType===3&&c.nodeValue.trim());if(!n)return;const v=n.nodeValue.trim();if(REN[v])n.nodeValue=REN[v]+' ';});
+    hint($('dailyCareTargetField'));
+    const md=dcMode(),u=$('dailyCareEditUnit'),t=$('dailyCareEditTarget');
+    if(md==='num.once'){if(u)u.placeholder='예: kg';if(t)t.placeholder='예: 50';}
+    else if(md==='num.add'){if(u)u.placeholder='예: ml';if(t)t.placeholder='예: 2000';}
+    /* 1215: 목표에 자동으로 들어간 0은 비워서 예시만 보이게 (비워 두면 지금처럼 목표 없음으로 저장) */
+    if(t&&t.value!==''&&Number(t.value)===0&&document.activeElement!==t)t.value='';
+    const sl=$('dailyCareDurationStartLabel'),el=$('dailyCareDurationEndLabel');if(sl)sl.placeholder='예: 취침';if(el)el.placeholder='예: 기상';
+    /* 1211: 시작·종료 이름에 미리 채워진 기본값('시작'·'종료')은 비워서 예시만 보이게 (저장하면 비운 칸은 지금처럼 '시작'·'종료'로 저장) */
+    if(m.dataset.lgRgClr!==($('dailyCareEditId')?.value||'new')){m.dataset.lgRgClr=$('dailyCareEditId')?.value||'new';if(sl&&sl.value==='시작')sl.value='';if(el&&el.value==='종료')el.value='';}
+    /* C3 메모: 식사 기록에 넣기 + 짧은 이름 */
+    const box=$('rmBoxDc');
+    if(box&&!$('dcMealBox')){
+      const lb=document.createElement('label');lb.id='dcMealBox';lb.className='dailyCareFormWide edChk';lb.innerHTML='<input id="dcAsMeal" type="checkbox">식사 기록에 넣기';
+      const row=calRow('dcCalRow','dcCalLabel');
+      box.after(lb);lb.after(row); /* 1211: 구분 선택 바로 아래 (퀵로그와 같은 자리) */
+      $('dcAsMeal').addEventListener('change',dcFix);
+      const id=$('dailyCareEditId')?.value||'';let on=false;
+      if(id){const q=loadOneOffDefinitions().find(x=>x.id==='dm_'+id);on=!!(q&&q.asMeal!==false&&(loadDailyCareDefinitions().find(x=>x.id===id)||{}).special==='memo');}
+      $('dcAsMeal').checked=on;$('dcCalLabel').value=id?(calAll()['dm_'+id]||''):'';
+    }
+    const memo=md==='memo';$('dcMealBox')?.classList.toggle('hide',!memo);$('dcCalRow')?.classList.toggle('hide',!(memo&&$('dcAsMeal')?.checked));
+  }
+  ['openDailyCareItemEditor','updateDailyCareEditorFields'].forEach(fn=>{try{lgWrapAny(fn,f=>function(){
+    if(fn==='openDailyCareItemEditor'){$('dcMealBox')?.remove();$('dcCalRow')?.remove();const mm=$('dailyCareItemModal');if(mm)delete mm.dataset.lgRgClr;}
+    const r=f.apply(this,arguments);setTimeout(dcFix,150);setTimeout(dcFix,300);return r;});}catch(e){}});
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#rmBoxDc'))setTimeout(dcFix,120);},true);
+  try{lgWrapAny('saveDailyCareItemEditor',f=>function(){
+    const oldId=$('dailyCareEditId')?.value||'',name=($('dailyCareEditName')?.value||'').trim(),memo=dcMode()==='memo';
+    const meal=!!$('dcAsMeal')?.checked,lab=$('dcCalLabel')?.value||'';const before=new Set(loadDailyCareDefinitions().map(d=>d.id));
+    const r=f.apply(this,arguments);
+    if(memo)try{const defs=loadDailyCareDefinitions();const d=oldId?defs.find(x=>x.id===oldId):[...defs].reverse().find(x=>!before.has(x.id)&&x.name===name);
+      if(d){const qd=loadOneOffDefinitions(),i=qd.findIndex(x=>x.id==='dm_'+d.id);if(i>=0&&(qd[i].asMeal!==false)!==meal){qd[i]={...qd[i],asMeal:meal};saveOneOffDefinitions(qd);}calSet('dm_'+d.id,lab);}}catch(e){console.warn(e);}
+    return r;});}catch(e){}
+  /* ---------- 퀵로그 편집창 ---------- */
+  function qlFix(){
+    const mb=$('oneOffMealBox');if(!mb)return;
+    if(!mb.classList.contains('edChk')){mb.classList.add('edChk');mb.classList.remove('oneOffCheckRow');}
+    const sp=mb.querySelector('span');if(sp&&sp.textContent!=='식사 기록에 넣기')sp.textContent='식사 기록에 넣기';
+    if(!$('qlCalRow')){const row=calRow('qlCalRow','qlCalLabel');mb.after(row);$('oneOffAsMeal')?.addEventListener('change',qlVis);
+      const id=$('oneOffEditId')?.value||'';$('qlCalLabel').value=id?(calAll()[id]||''):'';}
+    qlVis();
+  }
+  function qlVis(){const mb=$('oneOffMealBox'),row=$('qlCalRow');if(row)row.classList.toggle('hide',!(mb&&!mb.hidden&&$('oneOffAsMeal')?.checked));}
+  try{lgWrapAny('openOneOffRecordEditor',f=>function(){$('qlCalRow')?.remove();const r=f.apply(this,arguments);setTimeout(qlFix,0);setTimeout(qlFix,150);return r;});}catch(e){}
+  try{lgWrapAny('updateOneOffEditorFields',f=>function(){const r=f.apply(this,arguments);try{qlVis();}catch(e){}return r;});}catch(e){}
+  try{lgWrapAny('saveOneOffRecordEditor',f=>function(){
+    const oldId=$('oneOffEditId')?.value||'',name=($('oneOffEditName')?.value||'').trim(),lab=$('qlCalLabel')?.value;const before=new Set(loadOneOffDefinitions().map(d=>d.id));
+    const r=f.apply(this,arguments);
+    if(lab!==undefined)try{let id=oldId;if(!id){const n=loadOneOffDefinitions().filter(d=>!before.has(d.id)&&d.name===name);id=n.length?n[n.length-1].id:'';}calSet(id,lab);}catch(e){}
+    return r;});}catch(e){}
+  /* ---------- 달력 식사 ---------- */
+  try{lgWrapAny('calendarMealSummary',f=>function(k,routines,logs){
+    try{routines=(routines||[]).map(r=>(isMealFreeRoutine(r)&&!String(r.calendarLabel||'').trim()&&r.name)?{...r,calendarLabel:r.name}:r);}catch(e){}
+    let h=f.call(this,k,routines,logs);
+    try{const a=calAll();if(Object.keys(a).length){const defs=loadOneOffDefinitions();(loadSnackRecords()[k]||[]).forEach((x,i)=>{
+      const d=defs.find(q=>q.name===x?.label&&a[q.id]);if(!d)return;
+      h=h.replace(`onclick="openSnackRecord('${k}',${i})"><span class="calMealLabel">${escapeLife(x.label)}</span>`,`onclick="openSnackRecord('${k}',${i})"><span class="calMealLabel">${escapeLife(a[d.id])}</span>`);});}}catch(e){}
+    return h;});}catch(e){}
+})();
+
+
+/* ===== 1215 '다른 날로 복제' — '다른 날로 옮기기'가 있는 기록 수정 창마다 옆에 붙임
+   루틴·프리타임 기록(시간·메모·식사), 간식, 퀵로그 기록, 데일리케어 숫자. 원래 날짜 기록은 그대로 두고 같은 기록을 고른 날에 하나 더 만듦 ===== */
+(function(){
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  async function pick(from){const pr=lgPickDate('어느 날로 복제할까요?',from);const b=document.querySelector('#lgDatePick [data-x="1"]');if(b)b.textContent='복제하기';return pr;}
+  const done=to=>{lgAfterMove();appToast(`${lgMD(to)}에 복제했어요`);};
+  function copyLife(from,id,to){
+    const all=loadLifeLogs(),log=(all[from]||[]).find(x=>x&&x.routineId===id);if(!log)return false;
+    const r=loadLifeRoutines().find(x=>x.id===id),meal=isMealFreeRoutine(r),c=clone(log);
+    const dst=Array.isArray(all[to])?all[to]:[],ex=dst.find(x=>x&&x.routineId===id);
+    if(ex&&meal){appAlert(`${lgMD(to)}에 이미 ${r?r.name:'이 식사'} 기록이 있어요.`);return false;}
+    if(ex){if(Number(c.duration)>0)ex.duration=(Number(ex.duration)||0)+Number(c.duration);const ents=freeLogEntries(ex).concat(freeLogEntries(c));if(ents.length){ex.memo=ents[0];if(ents.length>1)ex.extra=ents.slice(1);else delete ex.extra;}ex.completed=true;}
+    else{dst.push(c);all[to]=dst;}
+    saveLifeLogs(all);
+    if(meal)try{mealAdjustAll(to,c,1);}catch(e){}
+    try{if(rasIsReading(r)){const rl=loadReadingLogs();if(Array.isArray(rl[from])&&rl[from].length){rl[to]=(Array.isArray(rl[to])?rl[to]:[]).concat(clone(rl[from]));saveReadingLogs(rl);}}}catch(e){}
+    return true;
+  }
+  function copyList(load,save,from,idx,to){const all=load(),x=(all[from]||[])[idx];if(!x)return false;const c=clone(x);if(c&&typeof c.id==='string')c.id=c.id+'c'+Date.now().toString(36);(all[to]=Array.isArray(all[to])?all[to]:[]).push(c);return save(all)!==false;}
+  async function run(kind,row){
+    if(kind==='rt'){const c=(typeof routineInputContext!=='undefined'&&routineInputContext)||{},k=c.dateKey||lifeLogKey();
+      if(c.mode==='snack'&&c.index!=null){const to=await pick(k);if(!to||to===k)return;try{closeRoutineInputSheet();}catch(e){}if(copyList(loadSnackRecords,saveSnackRecords,k,c.index,to))done(to);return;}
+      if(!c.id)return;const to=await pick(k);if(!to||to===k)return;try{closeRoutineInputSheet();}catch(e){}if(copyLife(k,c.id,to))done(to);return;}
+    if(kind==='ql'){const c=typeof olCtx!=='undefined'?olCtx:null;if(!c||c.idx==null)return;const to=await pick(c.k);if(!to||to===c.k)return;if(copyList(loadOneOffLogs,saveOneOffLogs,c.k,c.idx,to)){try{closeOneOffLog();}catch(e){}done(to);}return;}
+    if(kind==='dc'){const k=row.dataset.k,id=row.dataset.id;if(!k||!id)return;const to=await pick(k);if(!to||to===k)return;
+      const all=getDailyCareValues(),val=(all[k]||{})[id];if(val===undefined)return;
+      if(all[to]&&all[to][id]!==undefined&&!await appConfirm(`${lgMD(to)}에 이미 기록이 있어요. 바꿀까요?`,{ok:'바꾸기'}))return;
+      (all[to]=all[to]||{})[id]=clone(val);localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));try{ltSync([to]);}catch(e){}
+      try{closeCustomDailyCareNumericPopup();}catch(e){}done(to);}
+  }
+  function deco(row){
+    if(!row||row.__lgCp||row.querySelector('.lgCopyBtn'))return;const mv=[...row.querySelectorAll('button')].find(b=>/다른 날로 옮기기/.test(b.textContent));if(!mv)return;
+    const kind=row.classList.contains('lgNumMv')?'dc':row.closest('#oneOffLogModal')?'ql':row.closest('#routineInputSheet')?'rt':'';if(!kind)return;
+    row.__lgCp=1;const i=document.createElement('i');i.textContent='·';const b=document.createElement('button');b.type='button';b.className='lgCopyBtn';b.textContent='다른 날로 복제';
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();run(kind,row);};mv.after(i,b);
+  }
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.classList&&n.classList.contains('lgMoveRow'))deco(n);else if(n.querySelector){const r=n.querySelector('.lgMoveRow');if(r)deco(r);}}}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
+
+/* ===== 1215 기록이 여러 개일 때 '기록 삭제' → 지울 기록 고르기 (하나씩 / 전체 선택) ===== */
+window.lgDelPick=function(title,texts,onDel){
+  showRoutineActionSheet(title,[{label:'닫기',run:()=>{}}],{summary:''});
+  const card=document.querySelector('#routineActionSheet .routineActionCard'),box=document.getElementById('routineActionButtons');if(!box)return;
+  card?.querySelectorAll('.routineActionSummary,.rasSummary').forEach(x=>x.remove());
+  box.innerHTML='';box.className='routineActionButtons rasU rasOne rasV2 lgDelPick';card?.classList.add('rasUCard');
+  const hd=document.createElement('div');hd.className='lgDpHd';hd.innerHTML='<span>지울 기록을 골라 주세요</span><button type="button" class="lgDpAll">전체 선택</button>';box.appendChild(hd);
+  const list=document.createElement('div');list.className='lgDpList';
+  texts.forEach((t,i)=>{const l=document.createElement('label');l.className='lgDpRow';const c=document.createElement('input');c.type='checkbox';c.value=i;const sp=document.createElement('span');sp.textContent=t;l.append(c,sp);list.appendChild(l);});
+  box.appendChild(list);
+  const r=document.createElement('div');r.className='rasL3';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='rasTxt';cancel.textContent='취소';cancel.onclick=()=>closeRoutineActionSheet();
+  const del=document.createElement('button');del.type='button';del.className='rasTxt rasRed';
+  r.append(cancel,del);box.appendChild(r);
+  const cbs=()=>[...list.querySelectorAll('input')],all=hd.querySelector('.lgDpAll');
+  const upd=()=>{const n=cbs().filter(c=>c.checked).length;del.textContent=n?`${n}개 삭제`:'삭제';del.disabled=!n;all.textContent=n===texts.length?'선택 해제':'전체 선택';list.querySelectorAll('.lgDpRow').forEach(l=>l.classList.toggle('on',l.firstChild.checked));};
+  list.onchange=upd;all.onclick=()=>{const on=cbs().every(c=>c.checked);cbs().forEach(c=>c.checked=!on);upd();};
+  del.onclick=async()=>{const idx=cbs().filter(c=>c.checked).map(c=>+c.value);if(!idx.length)return;closeRoutineActionSheet();
+    const msg=idx.length>=texts.length?'기록을 모두 삭제할까요?':`고른 기록 ${idx.length}개를 삭제할까요?`;
+    if(!(await appConfirm(msg,{danger:true,ok:'삭제'})))return;await onDel(idx);};
+  upd();
+};
+
+/* ===== 1215 항목 추가·편집 창 제목 옆 작은 메뉴 이름표 (일상 루틴 · 프리타임 · 퀵로그 · 데일리케어)
+   창 구성은 네 메뉴가 같고, 어느 메뉴 항목인지 이름표로만 구분 ===== */
+(function(){
+  function tag(tid,name){const t=document.getElementById(tid);if(!t)return;let g=t.parentNode.querySelector(':scope>.lgMenuTag');
+    if(!g){g=document.createElement('span');g.className='lgMenuTag';t.after(g);}g.textContent=name;}
+  const SET=[
+    ['openRoutineModal',(id,block)=>{const rt=id?loadLifeRoutines().find(x=>x.id===id):null;const free=rt?rt.block==='free':block==='free';tag('routineModalTitle',free?'프리타임':'일상 루틴');}],
+    ['openOneOffRecordEditor',()=>tag('oneOffEditorTitle','퀵로그')],
+    ['openDailyCareItemEditor',()=>tag('dailyCareItemEditorTitle','데일리케어')]
+  ];
+  SET.forEach(([fn,set])=>{
+    const run=a=>{try{set(...a);}catch(e){}};
+    if(typeof LG_WRAPS!=='undefined'&&LG_WRAPS[fn]&&LG_WRAPS[fn].base){lgWrap(fn,9000500,o=>function(){const r=o.apply(this,arguments);run(arguments);return r;});return;}
+    const o=window[fn];if(typeof o!=='function')return;
+    window[fn]=function(){const r=o.apply(this,arguments);if(r&&typeof r.then==='function')r.then(()=>run(arguments));else run(arguments);return r;};
+  });
+  /* 같은 창이 다른 경로(마법사의 자세히 설정 등)로 열려도 이름표가 빠지지 않게: 처음 그릴 때 기본값 */
+  try{[['oneOffEditorTitle','퀵로그'],['dailyCareItemEditorTitle','데일리케어']].forEach(([t,n])=>tag(t,n));}catch(e){}
+})();
+
+/* ===== 1215 기록 입력창 '메모 (선택)' → '메모 선택' (선택은 얇은 글씨, 항목 편집창 칸 이름과 같은 모양) ===== */
+(function(){
+  const fix=l=>{if(l&&/^메모\s*\(선택\)$/.test(l.textContent.trim()))l.innerHTML='메모 <span class="fieldHint">선택</span>';};
+  const go=()=>fix(document.getElementById('olMemoLab'));
+  new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true,characterData:true});go();
+})();
+
+/* ===== 1215 누적 기록(숫자 · 더해 가기)은 데일리케어에서만 고를 수 있게
+   (이미 누적 기록인 항목은 편집할 때 그대로 보이고 쓸 수 있음) ===== */
+try{const al=rmAllowed;rmAllowed=function(cat,m,s){
+  if(cat!=='dc'&&m==='num'&&s==='add'&&!(typeof RMS!=='undefined'&&RMS&&RMS.cat===cat&&RMS.m==='num'&&RMS.s==='add'))return false;
+  return al.apply(this,arguments);};}catch(e){}
+
+/* ===== 1215 달력 MEALS 이름을 누르면 '캘린더에 보일 짧은 이름'을 바로 고침
+   일상 루틴 식사 → 항목의 calendarLabel · 퀵로그/데일리케어 식사 → qlCalLabel_v1 (항목 편집창의 같은 칸과 연결) ===== */
+(function(){
+  const CK='qlCalLabel_v1';
+  const calAll=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(e){return {};}};
+  function target(row){
+    const oc=row.getAttribute('onclick')||'';let m=/editCalendarRoutineRecord\('([^']+)','([^']+)'\)/.exec(oc);
+    if(m){const r=loadLifeRoutines().find(x=>x.id===m[2]);if(!r)return null;return {k:m[1],name:r.name,cur:String(r.calendarLabel||'').trim(),save:v=>{const L=loadLifeRoutines();const x=L.find(q=>q.id===r.id);if(!x)return;if(v)x.calendarLabel=v;else delete x.calendarLabel;saveLifeRoutines(L);}};}
+    m=/openSnackRecord\('([^']+)',(\d+)\)/.exec(oc);
+    if(m){const x=(loadSnackRecords()[m[1]]||[])[+m[2]];if(!x)return null;const d=loadOneOffDefinitions().find(q=>q.name===x.label);if(!d)return null;
+      return {k:m[1],name:String(d.name||'').replace(/⟪[a-z0-9_]+⟫\s*/g,'').trim(),cur:String(calAll()[d.id]||'').trim(),save:v=>{const a=calAll();if(v)a[d.id]=v;else delete a[d.id];localStorage.setItem(CK,JSON.stringify(a));}};}
+    return null;
+  }
+  function win(t,done){
+    document.getElementById('lgCalNameWin')?.remove();
+    const w=document.createElement('div');w.id='lgCalNameWin';w.className='routineActionOverlay';
+    w.innerHTML=`<div class="routineActionCard lgCwCard"><div class="routineActionTitle">캘린더에 보일 짧은 이름</div>
+      <div class="lifeField lgCalRow"><label class="lgCalLab"><span class="lgLabT">${escapeLife(t.name)} <span class="fieldHint lgOptHint">비우면 항목 이름</span></span><input maxlength="12" placeholder="예: 아침, 점심, 저녁"></label></div>
+      <div class="lifeActions lgGpAct"><button type="button" data-x="0">취소</button><button type="button" class="lifeSave" data-x="1">저장</button></div></div>`;
+    const inp=w.querySelector('input');inp.value=t.cur;
+    w.querySelector('[data-x="0"]').onclick=()=>w.remove();
+    w.querySelector('[data-x="1"]').onclick=()=>{t.save(String(inp.value||'').trim());w.remove();done();};
+    w.addEventListener('click',e=>{if(e.target===w)w.remove();});
+    document.body.appendChild(w);setTimeout(()=>{try{inp.focus();}catch(e){}},80);
+  }
+  document.addEventListener('click',e=>{
+    const lab=e.target.closest&&e.target.closest('.calMealRow .calMealLabel');if(!lab)return;
+    const t=target(lab.closest('.calMealRow'));if(!t)return;
+    e.stopPropagation();e.preventDefault();
+    win(t,()=>{try{appToast('짧은 이름을 바꿨어요');}catch(e){}try{renderCalendarDetail(t.k);}catch(e){}try{renderLifeCalendar();}catch(e){}});
+  },true);
+})();
+
+/* ===== 1216 기록 입력창의 날짜(오늘 · 12/16 수)를 누르면 다른 날에 기록
+   날짜를 고르면 그날 기준으로 같은 기록 창을 다시 열고, 창이 닫히면(저장·취소) 오늘로 돌아옴 ===== */
+(function(){
+  let last=null;
+  /* 함수는 감싸지 않고, 누른 카드의 onclick 에서 어떤 항목인지만 읽어 둠 */
+  document.addEventListener('click',e=>{if(window.__lgDayRe)return;const el=e.target.closest&&e.target.closest('[onclick]');if(!el)return;const oc=el.getAttribute('onclick')||'';
+    let m=/handleRoutineRowTap\([^,]*,\s*'([^']+)'\)/.exec(oc);if(m){last={fn:'handleRoutineRowTap',id:m[1]};return;}
+    m=/(openOneOffQuick|openCustomDailyCareNumericPopup)\('([^']+)'\)/.exec(oc);if(m)last={fn:m[1],id:m[2]};},true);
+
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.dailyCareItemCard[data-daily-care-id]');if(c&&!window.__lgDayRe)last={fn:'dc',id:c.dataset.dailyCareId};},true);
+  const REC='#routineInputSheet:not(.hide),#dailyCareNumericModal:not(.hide),#oneOffLogModal:not(.hide),.routineActionOverlay.lgCw,#lgDcMood,#lgDcMin,#lgCumWin';
+  const anyOpen=()=>[...document.querySelectorAll(REC)].some(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none');
+  function closeAll(){['closeRoutineInputSheet','closeCustomDailyCareNumericPopup','closeOneOffLog','closeRoutineActionSheet'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});
+    document.querySelectorAll('.routineActionOverlay.lgCw,#lgDcMood,#lgDcMin,#lgCumWin').forEach(e=>e.remove());}
+  function refresh(){['renderLifeGuide','renderCustomDailyCare','renderDailyCareDashboard','renderOneOffTodayLogs','renderOneOffQuick','renderLifeCalendar','renderRecordDashboard'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+  document.addEventListener('click',async e=>{
+    const d=e.target.closest&&e.target.closest('.ipDay');if(!d||!d.textContent.trim())return;
+    if(!last||d.closest('#routineActionSheet'))return;
+    e.preventDefault();e.stopPropagation();
+    const keep=activeDateKey,cur=lifeLogKey(),today=getLocalDateKey(new Date());
+    const p=lgPickDate('어느 날에 기록할까요?',cur);
+    setTimeout(()=>{const b=document.querySelector('#lgDatePick [data-x="1"]');if(b)b.textContent='이 날로';},0);
+    const k=await p;if(!k||k===cur)return;
+    const it=last;closeAll();
+    activeDateKey=k;window.__lgDayRe=1;
+    try{if(it.fn==='dc'){if(!(window.lgDcTap&&window.lgDcTap(it.id)))openCustomDailyCareNumericPopup(it.id);}else window[it.fn](...(it.fn==='handleRoutineRowTap'?[null,it.id]:[it.id]));}catch(x){console.warn(x);}finally{window.__lgDayRe=0;}
+    const lab=(()=>{try{const dd=parseDateKeyLocal(k),W='일월화수목금토';return `${dd.getMonth()+1}/${dd.getDate()} ${W[dd.getDay()]}`;}catch(x){return k;}})();
+    [60,250,600].forEach(ms=>setTimeout(()=>document.querySelectorAll('.ipDay').forEach(x=>{if(x.offsetParent!==null&&x.textContent.trim())x.textContent=lab;}),ms));
+    try{appToast(`${lgMD(k)}에 기록해요`);}catch(x){}
+    await new Promise(r=>setTimeout(r,400));
+    const iv=setInterval(()=>{if(anyOpen()||document.getElementById('lgDatePick'))return;clearInterval(iv);
+      activeDateKey=(keep&&keep!==k)?keep:today;refresh();},300);
+  },true);
+})();
+
+/* ===== 1216 저장 합치기 4단계: 시작~끝 기록을 하루에 여러 개 (일상 루틴·프리타임·퀵로그·데일리케어)
+   - 기록이 있으면 다시 눌렀을 때 [기록 목록] · 추가 · 기록 삭제(여러 개면 골라서) · 닫기
+   - 저장: 첫 기록은 지금 자리 그대로, 둘째부터는 같은 기록 안의 목록(ranges / more / list)에 · 시간 합계는 모두 더한 값 ===== */
+(function(){
+  const span=(a,b)=>{try{return lgRangeSpan(a,b);}catch(e){const t=x=>{const[h,m]=String(x).split(':').map(Number);return h*60+m;};let d=t(b)-t(a);if(d<0)d+=1440;return d;}};
+  const norm=v=>({start:v.start,end:v.end,minutes:Number(v.minutes)>0?Number(v.minutes):span(v.start,v.end)});
+  const sum=l=>l.reduce((a,x)=>a+(Number(x.minutes)||0),0);
+  const K=()=>(typeof activeDateKey!=='undefined'&&activeDateKey)?activeDateKey:lifeLogKey();
+  const RG={
+    get(m,id,k){
+      if(m==='rt'){const x=(loadLifeLogs()[k]||[]).find(l=>l&&l.routineId===id);if(!x)return [];
+        if(Array.isArray(x.ranges)&&x.ranges.length)return x.ranges.map(norm);
+        const g=/^(\d\d:\d\d)~(\d\d:\d\d)/.exec(x.memo||'');return g?[norm({start:g[1],end:g[2],minutes:Number(x.duration)||0})]:[];}
+      if(m==='ql'){const e=((qrAll()[id]||{})[k]);if(!e||!e.start)return [];return [norm({start:e.start,end:e.end,minutes:Array.isArray(e.more)&&e.more.length?0:Number(dailyCareNumericValue(k,id))||0})].concat((e.more||[]).map(norm));}
+      if(m==='dc'){const v=readDailyCareMetricValue(k,id);if(!v||typeof v!=='object')return [];
+        if(Array.isArray(v.list)&&v.list.length)return v.list.map(norm);return v.start&&v.end?[norm({start:v.start,end:v.end,minutes:Number(v.minutes)||0})]:[];}
+      return [];
+    },
+    set(m,id,k,l){
+      l=l.map(norm);
+      if(m==='rt'){const all=loadLifeLogs(),arr=Array.isArray(all[k])?all[k]:[],i=arr.findIndex(x=>x&&x.routineId===id);
+        if(!l.length){if(i>=0)arr.splice(i,1);}
+        else{const row={routineId:id,completed:true,value:null,duration:sum(l),memo:`${l[0].start}~${l[0].end}`,loggedAt:new Date().toISOString()};
+          const nx=i>=0?{...arr[i],...row}:row;if(l.length>1)nx.ranges=l;else delete nx.ranges;if(i>=0)arr[i]=nx;else arr.push(nx);}
+        if(arr.length)all[k]=arr;else delete all[k];saveLifeLogs(all);return;}
+      if(m==='ql'){const map=qrAll();map[id]=map[id]||{};
+        if(!l.length){delete map[id][k];const all=getDailyCareValues();if(all[k]){delete all[k][id];if(!Object.keys(all[k]).length)delete all[k];localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));}}
+        else{map[id][k]={start:l[0].start,end:l[0].end};if(l.length>1)map[id][k].more=l.slice(1);writeDailyCareMetricValue(k,id,sum(l));}
+        try{localStorage.setItem('qlRange_v1',JSON.stringify(map));}catch(e){}return;}
+      if(m==='dc'){
+        if(!l.length){const all=getDailyCareValues();if(all[k]){delete all[k][id];if(!Object.keys(all[k]).length)delete all[k];localStorage.setItem(DAILY_CARE_VALUES_KEY,JSON.stringify(all));}return;}
+        const old=readDailyCareMetricValue(k,id),keep=old&&typeof old==='object'&&l.length===1&&old.start===l[0].start&&old.end===l[0].end;
+        const v={start:l[0].start,end:l[0].end,minutes:sum(l)};if(keep){if(old.startAt)v.startAt=old.startAt;if(old.endAt)v.endAt=old.endAt;}if(l.length>1)v.list=l;
+        writeDailyCareMetricValue(k,id,v);}
+    }
+  };
+  window.lgRanges=RG;
+  function refresh(){['renderLifeGuide','renderCustomDailyCare','renderDailyCareDashboard','renderOneOffQuick','renderLifeCalendar','renderRecordDashboard'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+  function meta(m,id){
+    if(m==='rt'){const r=loadLifeRoutines().find(x=>x.id===id)||{};return {name:r.name||'',opt:{id,sl:r.rsl||'',el:r.rel||'',gs:r.rgs,ge:r.rge,goal:Number(r.target)>0?Number(r.target):0}};}
+    if(m==='ql'){const d=loadOneOffDefinitions().find(x=>x.id===id)||{};return {name:d.name||'',opt:undefined};}
+    const d=normalizeDailyCareDefinition(dailyCareDef(id)||{});return {name:d.name||'',opt:{sl:d.durationStartLabel||'시작',el:d.durationEndLabel||'끝',goal:Number(d.durationGoalMinutes)||0,noDel:true}};
+  }
+  function sheet(m,id){
+    const k=K(),l=RG.get(m,id,k);if(!l.length)return false;
+    const {name,opt}=meta(m,id);const D=x=>{try{return lgDurText(x);}catch(e){return x+'분';}};
+    const save=nl=>{RG.set(m,id,k,nl);refresh();};
+    lgReSheet(name,l.map((r,i)=>({txt:`${r.start}~${r.end} · ${D(r.minutes)}`,edit:()=>rmRangeOpen(name,{start:r.start,end:r.end},v=>{const nl=l.slice();if(v)nl[i]=norm(v);else nl.splice(i,1);save(nl);},opt)})),
+      ()=>save([]),
+      [{label:'추가',run:()=>rmRangeOpen(name,null,v=>{if(!v)return;save(l.concat([norm(v)]));},opt)}],
+      idx=>save(l.filter((x,i)=>!idx.includes(i))));
+    return true;
+  }
+  window.lgRangeSheet=sheet;
+  /* 함수는 감싸지 않음(감싸면 다른 창 순서가 바뀜): 카드를 누를 때 먼저 확인해서 기록 목록 창을 띄움 */
+  document.addEventListener('click',e=>{
+    if(window.__lgDayRe)return;const el=e.target.closest&&e.target.closest('[onclick]');if(!el)return;const oc=el.getAttribute('onclick')||'';
+    let m=/handleRoutineRowTap\([^,]*,\s*'([^']+)'\)/.exec(oc),ok=false;
+    try{if(m){const r=loadLifeRoutines().find(x=>x.id===m[1]);if(r&&r.range&&r.block==='free')ok=sheet('rt',m[1]); /* 1216 규칙: 일상 루틴은 하루 1개, 프리타임만 여러 개 */}
+      else{m=/openOneOffQuick\('([^']+)'\)/.exec(oc);if(m&&typeof qkOf==='function'&&qkOf(m[1])==='range')ok=sheet('ql',m[1]);}}catch(x){console.warn(x);}
+    if(ok){e.stopPropagation();e.preventDefault();}
+  },true);
+})();
+
+/* ===== 1216 데일리케어 '숫자 · 한 번 재기'에 '하루 여러 번 재기' (혈압처럼 아침·저녁) — 켜면 기록을 여러 개, 카드에는 마지막 값 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  function mode(){const on=document.querySelector('#rmBoxDc .rmM.on'),sub=document.querySelector('#rmBoxDc .rmS.on');const m=on&&/rmPick\('(\w+)'\)/.exec(on.getAttribute('onclick')||'');const s=sub&&/rmSub\('(\w*)'\)/.exec(sub.getAttribute('onclick')||'');return (m?m[1]:'')+(s&&s[1]?'.'+s[1]:'');}
+  function fix(){
+    const m=$('dailyCareItemModal');if(!m||m.classList.contains('hide'))return;
+    const box=$('rmBoxDc');if(!box)return;
+    if(!$('dcMultiBox')){const lb=document.createElement('label');lb.id='dcMultiBox';lb.className='dailyCareFormWide edChk';lb.innerHTML='<input id="dcMulti" type="checkbox">하루 여러 번 재기 <span class="fieldHint">아침·저녁 혈압처럼</span>';
+      if(mode()!=='num.once')lb.classList.add('hide');box.after(lb);const id=$('dailyCareEditId')?.value||'';$('dcMulti').checked=!!(id&&(loadDailyCareDefinitions().find(x=>x.id===id)||{}).multi);}
+    $('dcMultiBox').classList.toggle('hide',mode()!=='num.once');
+  }
+  ['openDailyCareItemEditor','updateDailyCareEditorFields'].forEach(fn=>{try{lgWrapAny(fn,f=>function(){
+    if(fn==='openDailyCareItemEditor')$('dcMultiBox')?.remove();
+    const r=f.apply(this,arguments);try{fix();}catch(e){}setTimeout(fix,0);setTimeout(fix,160);setTimeout(fix,320);return r;});}catch(e){}});
+  new MutationObserver(()=>{try{if($('dcMultiBox'))$('dcMultiBox').classList.toggle('hide',mode()!=='num.once');}catch(e){}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#rmBoxDc'))setTimeout(fix,140);},true);
+  try{lgWrapAny('saveDailyCareItemEditor',f=>function(){
+    const oldId=$('dailyCareEditId')?.value||'',name=($('dailyCareEditName')?.value||'').trim(),on=mode()==='num.once'&&!!$('dcMulti')?.checked;
+    const before=new Set(loadDailyCareDefinitions().map(d=>d.id));
+    const r=f.apply(this,arguments);
+    try{const defs=loadDailyCareDefinitions();const i=oldId?defs.findIndex(x=>x.id===oldId):defs.map((x,j)=>(!before.has(x.id)&&x.name===name)?j:-1).filter(j=>j>=0).pop();
+      if(i!=null&&i>=0&&!!defs[i].multi!==on){if(on)defs[i].multi=true;else delete defs[i].multi;saveDailyCareDefinitions(defs);}}catch(e){console.warn(e);}
+    return r;});}catch(e){}
+})();
+
+/* ===== 1217 누적 기록(숫자 · 더해 가기)은 데일리케어에서만
+   - 일상 루틴 · 프리타임 · 퀵로그에서는 고를 수 없음 (편집 중인 항목도)
+   - 이미 있던 누적 항목은 처음 열 때 '한 번 재기'로 바꾸고 그날 합계를 값으로 옮김 ===== */
+try{const al=rmAllowed;rmAllowed=function(cat,m,s){if(cat!=='dc'&&m==='num'&&s==='add')return false;return al.apply(this,arguments);};}catch(e){}
+try{const mt=rmMount;rmMount=function(box,cat){const r=mt.apply(this,arguments);
+  try{if(RMS&&cat!=='dc'&&RMS.m==='num'&&RMS.s==='add'){RMS.s='once';rmApply();}}catch(e){console.warn(e);}return r;};}catch(e){}
+(function lgCountToNumV1(){
+  const FLAG='lgCountToNumV1';
+  try{if(localStorage.getItem(FLAG))return;
+    const DK='dailyCareValues_v1';let dv={};try{dv=JSON.parse(localStorage.getItem(DK)||'{}')||{};}catch(e){dv={};}
+    let dvCh=false;const keys=new Set();
+    /* 일상 루틴 · 프리타임 */
+    const rs=loadLifeRoutines(),cs=rs.filter(r=>r&&r.type==='count');
+    if(cs.length){
+      const all=loadLifeLogs();
+      cs.forEach(r=>{r.type='check';r.lt='numeric';r.ltUnit=String(r.unit||'');
+        Object.keys(all).forEach(k=>{(Array.isArray(all[k])?all[k]:[]).forEach(l=>{if(!l||l.routineId!==r.id)return;const v=Number(l.value);
+          if(isFinite(v)&&v>0){(dv[k]=dv[k]||{})['rl_'+r.id]=v;dvCh=true;keys.add(k);}
+          l.value=null;l.linked=true;});});});
+      saveLifeRoutines(rs);saveLifeLogs(all);
+    }
+    /* 퀵로그 */
+    let qd=[];try{qd=JSON.parse(localStorage.getItem(ONE_OFF_DEFS_KEY)||'[]')||[];}catch(e){qd=[];}
+    const qc=qd.filter(d=>d&&d.type==='count'&&!String(d.id).startsWith('rl_'));
+    if(qc.length){
+      const ol=JSON.parse(localStorage.getItem('oneOffLogs_v1')||'{}')||{};
+      qc.forEach(d=>{d.type='numeric';
+        Object.keys(ol).forEach(k=>{const a=Array.isArray(ol[k])?ol[k]:[];let sum=0,hit=false;
+          ol[k]=a.filter(x=>{if(x&&x.defId===d.id&&!x.mealRec){hit=true;sum+=Number(x.value)||Number(x.count)||0;return false;}return true;});
+          if(hit&&sum>0){(dv[k]=dv[k]||{})[d.id]=sum;dvCh=true;}});});
+      localStorage.setItem(ONE_OFF_DEFS_KEY,JSON.stringify(qd));localStorage.setItem('oneOffLogs_v1',JSON.stringify(ol));
+    }
+    if(dvCh)localStorage.setItem(DK,JSON.stringify(dv));
+    cs.forEach(r=>{try{ltEnsureDef(r);}catch(e){}});
+    if(qc.length){try{syncOneOffNumericDefs();}catch(e){}}
+    if(keys.size){try{ltSync([...keys]);}catch(e){}}
+    localStorage.setItem(FLAG,'1');
+    if(cs.length||qc.length){try{renderLifeRoutines&&renderLifeRoutines();}catch(e){}}
+  }catch(e){console.warn('lgCountToNumV1',e);}
+})();
+
+
+/* ===== 1217 시간(얼마나) 다시 누를 때 '직접 입력' (프리타임 · 퀵로그)
+   - 타이머 이어서 옆에 [직접 입력]: 적은 시간만큼 그날 기록에 더함 (일상 루틴은 하루 1개라 그대로) ===== */
+(function(){
+  /* 퀵로그: 시간 칸을 비운 채로 열고, 저장할 때 그날 시간에 더함 */
+  window.lgAddMin=function(id){
+    const k=(typeof activeDateKey!=='undefined'&&activeDateKey)?activeDateKey:lifeLogKey(),base=Number(dailyCareNumericValue(k,id))||0;
+    window.__lgAddMin={id,base};if(window.lgReBypass)lgReBypass(()=>openCustomDailyCareNumericPopup(id));else openCustomDailyCareNumericPopup(id);
+    [0,80,200,400].forEach(ms=>setTimeout(()=>{const a=window.__lgAddMin;if(!a||a.id!==id)return;const i=document.getElementById('dailyCareNumericPopupInput');if(i&&i.dataset.lgAddSet!=='1'){i.value='';i.dataset.lgAddSet='1';}
+      const h=document.getElementById('dailyCareNumericPopupHint');if(h)h.textContent=`더할 시간 · 지금 ${formatDurationMin(base)}`;},ms));
+  };
+  try{const sv=saveCustomDailyCareNumericPopup;saveCustomDailyCareNumericPopup=function(){
+    const a=window.__lgAddMin,i=document.getElementById('dailyCareNumericPopupInput');
+    if(a&&a.id===dailyCareNumericPopupId&&i){const v=Number(String(i.value||'').replace(',','.'));if(!(v>0))return;i.value=String(a.base+v);}
+    window.__lgAddMin=null;if(i)delete i.dataset.lgAddSet;return sv.apply(this,arguments);};}catch(e){}
+  try{const cl=closeCustomDailyCareNumericPopup;closeCustomDailyCareNumericPopup=function(){window.__lgAddMin=null;const i=document.getElementById('dailyCareNumericPopupInput');if(i)delete i.dataset.lgAddSet;return cl.apply(this,arguments);};}catch(e){}
+  /* 프리타임: 일상 루틴 '시간 더하기' 입력창(add)을 씀 */
+  try{const ot=openTimeRoutineActions;openTimeRoutineActions=function(id){
+    const r=loadLifeRoutines().find(x=>x.id===id);if(!r||r.block!=='free')return ot.apply(this,arguments);
+    const s0=showRoutineActionSheet;showRoutineActionSheet=function(t,acts){try{const j=Array.isArray(acts)?acts.findIndex(a=>a.label==='타이머 이어서'):-1;
+      if(j>=0)acts.splice(j,1,{label:'추가',run:()=>lgAddPick(r.name,()=>startActivityTimer(id),()=>setRoutineMinutes(id,'add'))});}catch(e){}return s0.apply(this,arguments);};
+    try{return ot.apply(this,arguments);}finally{showRoutineActionSheet=s0;}};}catch(e){}
+})();
+
+
+/* ===== 1217 시간(얼마나) 다시 누를 때 (프리타임 · 퀵로그): [기록 상자] · 추가 · 기록 삭제 · 닫기
+   - 추가 → [타이머 시작 / 직접 입력] 고르기 (타이머는 그날 시간에 더해짐)
+   - 기록 고치는 창에도 [타이머 이어서]
+   - 퀵로그 시간 기록에 기록한 시각을 남김 (최근 7일 오른쪽) ===== */
+(function(){
+  window.lgAddPick=function(nm,timer,manual){setTimeout(()=>showRoutineActionSheet(nm,[{label:'타이머 시작',kind:'primary',run:timer},{label:'직접 입력',run:manual}]),60);};
+  const QTA='qlTimeAt_v1';
+  const qta=()=>{try{return JSON.parse(localStorage.getItem(QTA)||'{}')||{};}catch(e){return {};}};
+  window.lgQlTimeAt=(id,k)=>((qta()[id]||{})[k])||'';
+  try{const w=writeDailyCareMetricValue;writeDailyCareMetricValue=function(k,id,v){const r=w.apply(this,arguments);
+    try{if(typeof qkOf==='function'&&qkOf(id)==='time'&&loadOneOffDefinitions().some(d=>d.id===id)){const m=qta();m[id]=m[id]||{};if(v==null||v===''||!(Number(v)>0))delete m[id][k];else m[id][k]=new Date().toISOString();localStorage.setItem(QTA,JSON.stringify(m));}}catch(e){}
+    return r;};}catch(e){}
+  /* 고치는 창의 [타이머 이어서] */
+  function btn(host,before,run){if(!host||host.querySelector('.lgTmGo'))return;const b=document.createElement('button');b.type='button';b.className='lgTmGo';b.textContent='타이머 이어서';b.onclick=run;host.insertBefore(b,before||null);}
+  const drop=host=>host&&host.querySelectorAll('.lgTmGo').forEach(x=>x.remove());
+  try{lgWrapAny('openRoutineInputSheet',o=>function(ctx){const r=o.apply(this,arguments);
+    try{const card=document.querySelector('#routineInputSheet .routineInputCard');drop(card);
+      const rt=ctx&&ctx.mode==='time'&&ctx.timeMode!=='add'&&loadLifeRoutines().find(x=>x.id===ctx.id);
+      const today=!ctx.dateKey||ctx.dateKey===getLocalDateKey(new Date());
+      if(rt&&rt.block==='free'&&today&&!(typeof isTimerRunningFor==='function'&&isTimerRunningFor(rt.id)))[0,120,300].forEach(ms=>setTimeout(()=>{const c=document.querySelector('#routineInputSheet .routineInputCard');if(!c||document.getElementById('routineInputSheet').classList.contains('hide'))return;
+        btn(c,c.querySelector('.lgMoveRow')||c.querySelector('.routineInputActions'),()=>{try{closeRoutineInputSheet();}catch(e){}startActivityTimer(rt.id);});},ms));}catch(e){console.warn(e);}
+    return r;});}catch(e){}
+  try{lgWrapAny('openCustomDailyCareNumericPopup',o=>function(id){const r=o.apply(this,arguments);
+    try{const sh=document.querySelector('#dailyCareNumericModal .lifeSheet');drop(sh);
+      const isQl=typeof qkOf==='function'&&qkOf(id)==='time'&&loadOneOffDefinitions().some(d=>d.id===id);
+      const today=(typeof activeDateKey==='undefined'||!activeDateKey||activeDateKey===getLocalDateKey(new Date()));
+      setTimeout(()=>{try{if(!isQl||window.__lgAddMin||!today)return;const t=qtGet();if(t)return;if(!(Number(dailyCareNumericValue(lifeLogKey(),id))>0))return;
+        btn(sh,sh.querySelector('.lgMoveRow')||sh.querySelector('.lifeActions'),()=>{try{closeCustomDailyCareNumericPopup();}catch(e){}qtSet({id,start:Date.now()});try{renderOneOffQuick();}catch(e){}});}catch(e){}},30);}catch(e){console.warn(e);}
+    return r;});}catch(e){}
+})();
+
+/* ===== 1217 누구랑이 여러 명이면 '홍길동·이영자' (구분은 ·) ===== */
+try{const F=mtFormat;mtFormat=function(){const o=F.apply(this,arguments);try{if(o&&o.left)o.left=o.left.replace(/with\s+(.+)$/,(m,a)=>'with '+a.split(/\s*[,，]\s*/).filter(Boolean).join(' · '));}catch(e){}return o;};}catch(e){}
