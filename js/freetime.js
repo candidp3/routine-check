@@ -500,3 +500,23 @@
     return r;});}catch(e){console.warn(e);}
   window.lgRelinkAsk=ask;
 })();
+
+/* ===== 1217 예전 독서 기록 맞추기 (한 번만)
+   책별 시간을 직접 적을 수 없던 때의 기록 중 책별 합이 그날 합계보다 긴 날은 그날 합계를 맞는 값으로 보고
+   책별 시간을 합계에 맞춰 줄임 (책 1권이면 합계 그대로, 여러 권이면 비율대로). 합계 · 다른 날은 그대로 ===== */
+(function lgReadFixV1(){
+  const FLAG='lgReadFixV1';
+  try{if(localStorage.getItem(FLAG))return;
+    const RL=JSON.parse(localStorage.getItem('readingLogs_v1')||'{}')||{},L=loadLifeLogs(),FS=JSON.parse(localStorage.getItem('freeSessions_v1')||'{}')||{};
+    const rid=(loadLifeRoutines().find(r=>r.id==='free_read'||String(r.name||'').trim()==='독서')||{}).id||'free_read';
+    let n=0;
+    Object.keys(RL).forEach(k=>{const a=Array.isArray(RL[k])?RL[k]:[];if(!a.length)return;if(FS[k]&&FS[k][rid])return;
+      const log=(L[k]||[]).find(x=>x&&x.routineId===rid);const d=Number(log&&log.duration)||0;if(!(d>0))return;
+      const s=a.reduce((t,e)=>t+(Number(e.minutes)||0),0);if(!(s-d>0.05))return;
+      if(a.length===1)a[0].minutes=Math.round(d*10)/10;
+      else{let left=d;a.forEach((e,i)=>{const m=i===a.length-1?left:Math.round((Number(e.minutes)||0)*d/s*10)/10;e.minutes=Math.max(0,Math.round(m*10)/10);left-=e.minutes;});}
+      n++;});
+    if(n)localStorage.setItem('readingLogs_v1',JSON.stringify(RL));
+    localStorage.setItem(FLAG,String(n));
+  }catch(e){console.warn('lgReadFixV1',e);}
+})();
